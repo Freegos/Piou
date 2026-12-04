@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Piou – home trainer</title>
+<meta name="theme-color" content="#141a3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +56,8 @@ input[type=number]{font:inherit;font-size:18px;width:120px;min-height:48px;borde
 .progs button{flex:none;text-align:left;padding:10px 12px;display:grid;gap:2px;align-content:start}
 .progs b{font-size:16px}.progs span{font-size:12.5px;opacity:.8;line-height:1.3}
 .progs svg{width:100%;height:26px;margin-top:4px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.grid3 button{flex:none}
+.stats.mini div{font-size:22px;padding:10px}
 .help{font-size:14px;color:var(--mute)}.help summary{cursor:pointer;min-height:32px}.help p{margin:6px 0}
 button:focus{outline:3px solid var(--honey);outline-offset:2px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}
@@ -70,16 +76,26 @@ small.n{font-size:13px;color:var(--mute)}
       <div class="conn"><button id="btnConn" class="primary">Connecter le Kickr</button><button id="btnDemo" class="ghost">Essayer en démo</button><span class="chip"><i class="dot" id="hdot"></i><span id="hstat">Non connecté</span></span></div>
       <p id="msg" class="msg">Chrome sur PC ou Android. Ferme Zwift et l’appli Wahoo avant de connecter.</p>
     </div>
+    <div class="row"><span class="lab">Cardio (optionnel)</span>
+      <div class="conn"><button id="btnHR" class="ghost">Connecter la cardio (Garmin)</button><span class="chip"><i class="dot" id="hrdot"></i><span id="hrstat">Pas de cardio</span></span></div>
+      <small class="n">Sur ta montre : menu des commandes (appui long sur LIGHT) → « Diffuser la fréquence cardiaque ». Selon le modèle, l’option est aussi dans Réglages → Capteurs.</small></div>
     <div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre, sans jeu</button></div></div>
-    <div class="row gameRow"><span class="lab">Jeu</span><div class="seg" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="rotation">Rotation</button></div>
+    <div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
       <small class="n" id="gameHelp"></small></div>
     <div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div>
-    <div class="row" id="ctrlRow"><span class="lab">Pilotage</span><div class="seg" data-k="ctrl"><button data-v="pow">Watts, résistance libre</button><button data-v="cad">Cadence, ERG</button></div>
+    <div class="row"><span class="lab">Largeur des cibles (portes, couloirs)</span><div class="seg" data-k="tolw"><button data-v="etroite">Étroite</button><button data-v="normale">Normale</button><button data-v="large">Large</button></div></div>
+    <div class="row" id="ctrlRow"><span class="lab">Pilotage</span><div class="seg" data-k="ctrl"><button data-v="pow">Watts, résistance libre</button><button data-v="cad">Cadence, ERG</button><button data-v="hr">Cardio</button></div>
       <small class="n" id="ctrlHelp"></small></div>
     <div class="row"><span class="lab">Programme</span><div class="seg progs" data-k="prog" id="progs"></div></div>
     <div class="row"><span class="lab">Durée</span><div class="seg" data-k="dur"><button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button></div></div>
     <div class="row"><span class="lab">Intensité</span><div class="seg" data-k="inten"><button data-v="douce">Douce</button><button data-v="normale">Normale</button><button data-v="costaud">Costaud</button></div></div>
-    <div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><small class="n">Pas sûr ? Mets ~2,5 × ton poids, le jeu s’adapte.</small></div></div>
+    <div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><button id="btnTest" class="ghost">Faire le test FTP (~20 min)</button></div>
+      <small class="n">Le test : 5 min d’échauffement puis des paliers d’1 min qui montent de 6 % en ERG, jusqu’à ce que tu ne tiennes plus. FTP = 75 % de ta meilleure minute.</small></div>
+    <div class="row"><label for="hrmax">Ta FC max (pour le pilotage cardio)</label><div class="conn"><input id="hrmax" type="number" min="140" max="220" step="1" inputmode="numeric"><small class="n">Le cardio réagit avec 20 à 40 s de retard : idéal pour Endurance et Tempo.</small></div></div>
+    <div class="row"><span class="lab">Ambiance</span><div class="seg" data-k="amb"><button data-v="normale">Normale</button><button data-v="douce">Douce</button><button data-v="nuit">Nuit (muet)</button></div>
+      <small class="n">Douce : sons très bas. Nuit : aucun son et écran tamisé, pour ne réveiller personne.</small></div>
+    <div class="row gameRow"><span class="lab">Course contre ton fantôme</span><div class="seg" data-k="ghost"><button data-v="false">Non</button><button data-v="true">Oui</button></div>
+      <small class="n" id="ghostInfo"></small></div>
     <div class="row"><span class="lab">Télécommande (optionnel)</span>
       <div class="conn"><button id="btnClick" class="ghost">Connecter un Zwift Click</button></div>
       <details class="help"><summary>Comment ça marche ?</summary>
@@ -88,12 +104,15 @@ small.n{font-size:13px;color:var(--mute)}
         <p><b>Click v2 (kit Cog)</b> : il passe par une liaison chiffrée de Zwift que Piou ne contourne pas. Deux solutions : une télécommande de présentation Bluetooth (Page ↑ / Page ↓) ou l’appli BikeControl réglée sur ces touches. Au clavier : flèches ou + / −, Espace = pause.</p>
       </details></div>
     <button id="btnStart" class="primary" disabled>C’est parti</button>
+    <div class="row"><span class="lab">Tes progrès</span><div class="stats mini" id="prog3"></div><ul class="hist" id="recs"></ul></div>
     <div class="row"><span class="lab">Dernières séances</span><ul class="hist" id="hist"></ul></div>
   </div>
 </section>
 
 <style>
 #ride{position:fixed;inset:0;background:#0b1030;overflow:hidden}
+#ride.nuit #game,#ride.nuit #dash{filter:brightness(.62) saturate(.85)}
+#ride.test .tbtn,#ride.test #gearBox{visibility:hidden}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:0;right:0;top:0;padding:10px max(3vw,12px) 0;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
 .hud>*{pointer-events:auto}
@@ -140,7 +159,7 @@ small.n{font-size:13px;color:var(--mute)}
   <div id="dash" class="hide">
     <div></div>
     <div class="dmain"><div class="dtgt" id="dblk"></div><div class="dval" id="dval">0</div><div class="dtgt" id="dtgt"></div><div class="gauge"><i id="gband"></i><b id="gmark"></b></div>
-      <div class="dside" style="margin-top:14px"><div id="dcad">–<small>cadence</small></div><div id="dblkt">–<small>fin du bloc</small></div><div id="davg">–<small>moyenne</small></div></div></div>
+      <div class="dside" style="margin-top:14px"><div id="dcad">–<small>cadence</small></div><div id="dblkt">–<small>fin du bloc</small></div><div id="davg">–<small>moyenne</small></div><div id="dhr" class="hide">–<small>cardio</small></div></div></div>
     <canvas id="dprof"></canvas>
   </div>
   <div class="hud"><div class="blk" id="hblk">–</div><div><div class="clock" id="hclock">0:00</div><div style="text-align:right"><button class="chip" id="hchip"><i class="dot" id="rdot"></i><span id="rstat">–</span></button></div></div></div>
@@ -174,6 +193,10 @@ small.n{font-size:13px;color:var(--mute)}
 <section id="end" class="hide"><div class="endbox">
   <h2 id="eTitle">Bravo !</h2><p class="msg" id="eTxt"></p>
   <div class="stats" id="eStats"></div>
+  <div id="eExtra" class="msg"></div>
+  <button class="primary hide" id="eFtp">Enregistrer ma FTP</button>
+  <button id="eFit">Exporter la séance (.fit) pour Garmin</button>
+  <small class="n">Garmin Connect : sur connect.garmin.com (version ordinateur), icône nuage → « Importer des données ». Strava et intervals.icu acceptent aussi le .fit.</small>
   <button class="primary" id="eAgain">Une autre !</button><button class="ghost" id="eHome">Accueil</button>
 </div></section>
 
@@ -188,13 +211,13 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
 const savePrefs = () => store.set('prefs', prefs);
 
 /* ---------- Données en direct (Kickr ou démo) ---------- */
-const live = { p: 0, c: 0, at: 0 };
+const live = { p: 0, c: 0, at: 0, hr: 0, hrAt: 0 };
 function feed(p, c) { if (p != null) live.p = Math.max(0, p); if (c != null) live.c = Math.max(0, c); live.at = performance.now(); }
-function cur() { return performance.now() - live.at > 3000 ? { p: 0, c: 0 } : { p: live.p, c: live.c }; }
+function cur() { const n = performance.now(), hr = n - live.hrAt > 6000 ? 0 : live.hr; return n - live.at > 3000 ? { p: 0, c: 0, hr } : { p: live.p, c: live.c, hr }; }
 
 /* ---------- Bluetooth FTMS ----------
    Leçons tirées d'Auuki et croissant-ride :
@@ -312,28 +335,34 @@ function applyResistance(force) {
   let key, bytes;
   const simBytes = pct => { const g = Math.round(pct * 100); return [0x11, 0, 0, g & 255, (g >> 8) & 255, 40, 51]; };
   if (!ride || ride.paused || ride.done) { key = 'rest'; bytes = simBytes(-2); }
-  else if (ride.ctrl === 'cad' && !ride.ergRel) { const w = Math.round(targetAt(ride.t).f * ride.ftp / 5) * 5; key = 'e' + w; bytes = [0x05, w & 255, (w >> 8) & 255]; }
-  else { const g = gearGrade(ride.gear); key = 'g' + g; bytes = simBytes(g); }
+  else if ((ride.ctrl === 'cad' || ride.test) && !ride.ergRel) { const w = Math.round(targetAt(ride.t).f * ride.ftp / 5) * 5; key = 'e' + w; bytes = [0x05, w & 255, (w >> 8) & 255]; }
+  else { let g = gearGrade(ride.gear); if (ride.mode === 'jeu' && gameAt(ride) === 'col') g += colGrade(targetAt(ride.t).f); g = Math.round(g * 2) / 2; key = 'g' + g; bytes = simBytes(g); }
   if (key !== ble.lastKey || force) { ble.lastKey = key; write(bytes); }
 }
 
 /* Démo : un home trainer imaginaire avec un peu d'inertie */
 setInterval(() => {
   if (!sim.on) return;
-  const erg = ride && ride.ctrl === 'cad' && !ride.paused && !ride.ergRel;
+  const erg = ride && (ride.ctrl === 'cad' || ride.test) && !ride.paused && !ride.ergRel;
   let tp, tc;
   if (sim.e < 0.03) { tp = 0; tc = 0; }
-  else if (erg) { tc = 50 + sim.e * 50; tp = targetAt(ride.t).f * ride.ftp; }
+  else if (erg) { tc = ride.test ? 95 - Math.max(0, ride.t - 900) / 12 : 50 + sim.e * 50; tp = targetAt(ride.t).f * ride.ftp; }
   else { tp = sim.e * prefs.ftp; tc = 70 + sim.e * 22; }
   sim.p += (tp - sim.p) * 0.3; sim.c += (tc - sim.c) * 0.35;
   const n = tp > 0 ? (Math.random() - 0.5) : 0;
   feed(sim.p + n * prefs.ftp * 0.03, sim.c + n * 2);
+  if (hrm.status !== 'ok') { sim.hr = (sim.hr || 70) + ((62 + 125 * Math.min(sim.p / prefs.ftp, 1.15)) - (sim.hr || 70)) * .012; live.hr = Math.round(sim.hr); live.hrAt = performance.now(); }
 }, 250);
 
 /* ---------- Séances ---------- */
 const SPEED = { calme: [7, 3.5], rapide: [4, 2.5], turbo: [2.8, 2] }; // [secondes visibles devant, secondes entre deux portes]
-const GAMES = ['piou', 'orbite', 'corde'], GNAME = { piou: 'Piou', orbite: 'Orbite', corde: 'Tir à la corde' };
-const gameAt = r => r.game === 'rotation' ? GAMES[Math.floor(r.t / 180) % 3] : (r.game || 'piou');
+const GAMES = ['piou', 'orbite', 'corde', 'runner', 'col', 'rythme'];
+const GNAME = { piou: 'Piou', orbite: 'Orbite', corde: 'Tir à la corde', runner: 'Runner', col: 'Le Col', rythme: 'Rythme' };
+const gameAt = r => r.game === 'rotation' ? GAMES[Math.floor(r.t / 180) % GAMES.length] : (r.game || 'piou');
+const TOLW = { etroite: .7, normale: 1, large: 1.4 }, VOL = { normale: 1, douce: .25, nuit: 0 };
+const colGrade = f => clamp((f - .5) * 16, 0, 10);
+const rangeOf = r => r.ctrl === 'pow' ? [.3, 1.55] : r.ctrl === 'hr' ? [90, (r.hrmax || 185) + 5] : [55, 122];
+const fmtV = (r, v) => r.ctrl === 'pow' ? Math.round(v * r.ftp) + ' W' : Math.round(v) + (r.ctrl === 'hr' ? ' bpm' : ' rpm');
 const K = { douce: 0.9, normale: 1, costaud: 1.08 };
 const S = (name, dur, p0, p1, cad, kind = 'main') => ({ name, dur, p0, p1, cad, kind });
 const rep = (n, a) => Array.from({ length: n }, () => a.map(s => ({ ...s }))).flat();
@@ -395,23 +424,32 @@ function targetAt(t) {
   const segs = ride.segs; let s = segs[segs.length - 1], i = segs.length - 1;
   for (let j = 0; j < segs.length; j++) if (t < segs[j].t0 + segs[j].dur) { s = segs[j]; i = j; break; }
   const f = lerp(s.p0, s.p1, clamp((t - s.t0) / s.dur, 0, 1)) * (ride.adj || 1);
-  const pow = ride.ctrl === 'pow';
-  return { s, i, f, v: pow ? f : s.cad, tol: pow ? (f >= 1 ? .12 : .08) : (s.cad >= 100 ? 9 : 7) };
+  const tw = TOLW[ride.tolw] || 1;
+  if (ride.ctrl === 'pow') return { s, i, f, v: f, tol: (f >= 1 ? .12 : .08) * tw };
+  if (ride.ctrl === 'hr') return { s, i, f, v: Math.round((ride.hrmax || 185) * clamp(.5 + .38 * f, .55, .95)), tol: 6 * tw };
+  return { s, i, f, v: s.cad, tol: (s.cad >= 100 ? 9 : 7) * tw };
 }
 const zoneCol = f => f < .6 ? '#5ec8e5' : f < .76 ? '#8ea2ff' : f < .9 ? '#ffc94d' : f < 1.05 ? '#ff8a4c' : '#ff5f8a';
 
 /* ---------- Séance en cours ---------- */
 let ride = null, screen = 'home';
-function newRide(snap) {
-  if (snap) {
+function newRide(snap, opt = {}) {
+  if (opt.test) {
+    ride = { mode: 'neutre', ctrl: 'pow', test: true, ftp: prefs.ftp, inten: 'normale', dur: 0, prog: 'test', adj: 1, game: 'piou', speed: 'calme', G: 4, tolw: 'large', hrmax: prefs.hrmax,
+      segs: [S('Échauffement', 300, .45, .6, 85, 'wu'), ...Array.from({ length: 30 }, (_, i) => C('Palier ' + (i + 1), 60, .5 + .06 * i, 90))],
+      t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3, lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gv: [], gsc: [],
+      gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null, seed: 0 };
+  } else if (snap) {
     ride = { ...snap, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
   } else {
-    const seed = Math.floor(Math.random() * 1e9);
-    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0,
+    const gh = prefs.ghost && prefs.mode === 'jeu' ? store.get(ghostKey(prefs), null) : null;
+    const seed = gh ? gh.seed : Math.floor(Math.random() * 1e9);
+    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
       segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
   recompute(); show('ride');
+  $('#ride').classList.toggle('test', !!ride.test); $('#ride').classList.toggle('nuit', prefs.amb === 'nuit');
   $('#dash').classList.toggle('hide', ride.mode !== 'neutre');
   $('#simbox').classList.toggle('hide', !sim.on);
   $('#prof').classList.toggle('hide', ride.mode === 'neutre');
@@ -430,6 +468,8 @@ function resume() {
 }
 function addFive() {
   if (!ride) return;
+  if (ride.test) return toast('Pas pendant le test FTP');
+  ride.modified = true;
   const ci = ride.segs.findIndex(s => s.kind === 'cd'); const cd = ride.segs[ci];
   const P = PROGS.find(x => x.id === ride.prog);
   const bonus = P && P.bonus ? scaleK(P.bonus(), K[ride.inten]) : fill(300, K[ride.inten], Math.random, 'Bonus · ');
@@ -442,6 +482,8 @@ function addFive() {
 }
 function cutTime(sec) {
   if (!ride) return;
+  if (ride.test) return toast('Pas pendant le test FTP');
+  ride.modified = true;
   let need = sec; const t = ride.t, ci = ride.segs.findIndex(x => x.kind === 'cd');
   for (let i = ci - 1; i >= 0 && need > 0; i--) {
     const x = ride.segs[i]; if (x.kind === 'wu' || x.t0 + x.dur <= t + 10) break;
@@ -454,20 +496,38 @@ function cutTime(sec) {
   toast(done > 0 ? `−${mmss(done)} · fin dans ${mmss(ride.total - ride.t)}` : 'Impossible de raccourcir davantage');
   beep(520, .12); saveSnap(); paintPause();
 }
+let last = null;
 function finish(early) {
-  ride.done = true; applyResistance(true); store.del('snap'); unlock();
-  const sm = ride.samples, n = sm.length || 1;
-  const avgP = sm.reduce((a, s) => a + s[0], 0) / n, cs = sm.filter(s => s[1] > 0), avgC = cs.reduce((a, s) => a + s[1], 0) / (cs.length || 1);
-  const kj = sm.reduce((a, s) => a + s[0], 0) / 1000, zone = ride.st.inz / Math.max(1, ride.t) * 100;
+  const r = ride; r.done = true; applyResistance(true); store.del('snap'); unlock();
+  const sm = r.samples, n = sm.length || 1, sum = sm.reduce((a, x) => a + x[0], 0);
+  const avgP = sum / n, cs = sm.filter(x => x[1] > 0), avgC = cs.reduce((a, x) => a + x[1], 0) / (cs.length || 1);
+  const hs = sm.filter(x => x[2] > 0), avgH = hs.reduce((a, x) => a + x[2], 0) / (hs.length || 1);
+  const kj = sum / 1000, zone = r.st.inz / Math.max(1, r.t) * 100;
   const hist = store.get('hist', []);
-  hist.unshift({ d: Date.now(), min: Math.round(ride.t / 60), p: Math.round(avgP), z: Math.round(zone), mode: ride.mode, sc: ride.score });
-  store.set('hist', hist.slice(0, 12));
-  $('#eTitle').textContent = early ? 'Séance arrêtée' : 'Bravo !';
-  $('#eTxt').textContent = ride.mode === 'jeu' ? `${ride.st.gok} réussites sur ${ride.st.g} (portes et manches) · meilleure série ×${ride.best}` : 'Séance terminée, bien joué.';
-  const cells = [[mmss(ride.t), 'durée'], [Math.round(avgP) + ' W', 'puissance moy.'], [Math.round(kj) + ' kJ', 'travail'], [Math.round(avgC) + ' rpm', 'cadence moy.'], [Math.round(zone) + ' %', 'temps dans la cible']];
-  if (ride.mode === 'jeu') cells.push([ride.score, 'étoiles']);
+  const prevBest = hist.filter(h => h.prog === r.prog && h.mode === 'jeu' && h.dur === r.dur).reduce((m, h) => Math.max(m, h.sc || 0), 0);
+  if (r.t >= 60) { hist.unshift({ d: Date.now(), min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test }); store.set('hist', hist.slice(0, 300)); }
+  let title = early ? 'Séance arrêtée' : 'Bravo !', extra = '';
+  $('#eFtp').classList.add('hide');
+  if (r.test) {
+    let best = 0, acc = 0; for (let i = 0; i < sm.length; i++) { acc += sm[i][0]; if (i >= 60) acc -= sm[i - 60][0]; if (i >= 59 && i >= 300) best = Math.max(best, acc / 60); }
+    r.ftpNew = Math.round(best * .75 / 5) * 5; title = 'Test terminé';
+    if (best > 0) { extra = `Meilleure minute : ${Math.round(best)} W. FTP estimée : <b>${r.ftpNew} W</b> (avant : ${r.ftp} W).`; $('#eFtp').textContent = `Enregistrer ${r.ftpNew} W comme FTP`; $('#eFtp').classList.remove('hide'); }
+    else extra = 'Pas assez de données après l’échauffement pour estimer ta FTP.';
+  } else if (r.mode === 'jeu' && !early && prevBest > 0 && r.score > prevBest) title = 'Nouveau record !';
+  if (!early && !r.test && !r.modified && r.mode === 'jeu' && r.score > 0) {
+    const k = ghostKey(r), g = store.get(k, null);
+    if (!g || r.score > g.score) { store.set(k, { d: Date.now(), seed: r.seed, score: r.score, v: r.gv, s: r.gsc }); extra += g ? ' Fantôme battu : c’est ta course qui devient le nouveau fantôme.' : ' Ta course devient le fantôme de ce réglage.'; }
+    else extra += ` Le fantôme garde son record (${g.score} ★).`;
+  }
+  $('#eTitle').textContent = title;
+  $('#eTxt').textContent = r.mode === 'jeu' ? `${r.st.gok} réussites sur ${r.st.g} · meilleure série ×${r.best}` : r.test ? '' : 'Séance terminée, bien joué.';
+  $('#eExtra').innerHTML = extra.trim();
+  const cells = [[mmss(r.t), 'durée'], [Math.round(avgP) + ' W', 'puissance moy.'], [Math.round(kj) + ' kJ', 'travail'], [Math.round(avgC) + ' rpm', 'cadence moy.']];
+  if (avgH > 0) cells.push([Math.round(avgH) + ' bpm', 'cardio moy.']);
+  if (!r.test) cells.push([Math.round(zone) + ' %', 'temps dans la cible']);
+  if (r.mode === 'jeu') cells.push([r.score, 'étoiles']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
-  ride = null; show('end');
+  last = r; ride = null; show('end');
 }
 function saveSnap() {
   if (!ride || ride.done) return;
@@ -479,11 +539,11 @@ function saveSnap() {
 const effects = { parts: [], flash: 0, shake: 0 };
 function step(dt) {
   const d = cur(), r = ride, G = r.G || 4;
-  const raw = r.ctrl === 'pow' ? d.p / r.ftp : d.c;
+  const raw = r.ctrl === 'pow' ? d.p / r.ftp : r.ctrl === 'hr' ? d.hr : d.c;
   r.val = r.val == null ? raw : r.val + (raw - r.val) * (1 - Math.exp(-dt / 0.7));
-  r.pw = d.p; r.cad = d.c;
+  r.pw = d.p; r.cad = d.c; r.hr = d.hr;
   const moving = d.p >= 15 || d.c >= 20;
-  if (!r.paused && r.cd <= 0) { r.still = moving ? 0 : (r.still || 0) + dt; if (r.still > 4) pause('auto'); }
+  if (!r.paused && r.cd <= 0) { r.still = moving ? 0 : (r.still || 0) + dt; if (r.still > 4) { if (r.test && r.t > 300) return finish(false); pause('auto'); } }
   if (r.paused && (r.pauseWhy === 'auto' || r.pauseWhy === 'back')) { r.moveFor = moving ? (r.moveFor || 0) + dt : 0; if (r.moveFor > 1.5 && (sim.on || ble.status === 'ok')) resume(); }
   if (r.paused) return;
   if (r.cd > 0) { const before = Math.ceil(r.cd); r.cd -= dt; const now = Math.ceil(r.cd); if (now !== before && now > 0) beep(660, .1); if (r.cd <= 0) beep(990, .2); paintCd(); return; }
@@ -491,12 +551,14 @@ function step(dt) {
     if (!r.ergRel && moving && d.c < 45) { r.low = (r.low || 0) + dt; if (r.low > 3) { r.ergRel = true; toast('ERG relâché : remonte la cadence'); applyResistance(); } } else r.low = 0;
     if (r.ergRel && d.c > 60) { r.ergRel = false; toast('ERG réactivé'); applyResistance(); }
   }
+  if (r.test && r.t > 300) { r.fail = d.c < 55 ? (r.fail || 0) + dt : 0; if (r.fail > 5) return finish(false); }
   r.t += dt;
   const tg = targetAt(r.t); r.inZone = Math.abs(r.val - tg.v) <= tg.tol;
   if (r.inZone) r.st.inz += dt;
   const game = r.mode === 'neutre' ? 'neutre' : gameAt(r);
   if (game !== r.curGame) { if (r.curGame && game !== 'neutre') { toast('Nouveau jeu : ' + GNAME[game]); beep(990, .1); } r.curGame = game; r.rope = 0; }
-  if (game === 'orbite' && r.inZone) { r.orb = (r.orb || 0) + dt; if (r.orb >= 1) { r.orb -= 1; r.score++; } }
+  gameStep(r, game, tg, dt);
+  if ((game === 'orbite' || game === 'col') && r.inZone) { r.orb = (r.orb || 0) + dt; if (r.orb >= 1) { r.orb -= 1; r.score++; } }
   if (game === 'corde') {
     const below = r.val < tg.v - tg.tol;
     r.rope += (r.inZone ? .12 : below ? -.15 : .05) * dt;
@@ -505,10 +567,10 @@ function step(dt) {
   }
   const k = Math.floor(r.t / G);
   while (r.lastGate < k) {
-    r.lastGate++; const tt = r.lastGate * G; if (game !== 'piou' || tt < 6 || tt > r.total - 2) continue;
+    r.lastGate++; const tt = r.lastGate * G; if (!['piou', 'runner', 'col'].includes(game) || tt < 6 || tt > r.total - 2) continue;
     const g = targetAt(tt); r.st.g++;
-    if (Math.abs(r.val - g.v) <= g.tol) { r.st.gok++; r.combo++; r.best = Math.max(r.best, r.combo); r.score += 5 * Math.min(r.combo, 5); burst('#ffe08a', 14); beep(880, .07); setTimeout(() => beep(1320, .09), 70); }
-    else { r.combo = 0; effects.flash = 1; effects.shake = .4; burst('#ffffff', 10); beep(150, .18, .2); }
+    if (Math.abs(r.val - g.v) <= g.tol) { r.st.gok++; r.combo++; r.best = Math.max(r.best, r.combo); r.score += 5 * Math.min(r.combo, 5); burst('#ffe08a', 14); beep(880, .07); setTimeout(() => beep(1320, .09), 70); if (game === 'runner') r.jumpT = 0; }
+    else { r.combo = 0; if (game !== 'col') { effects.flash = 1; effects.shake = .4; burst('#ffffff', 10); } beep(150, .18, .2); if (game === 'runner') r.trip = .6; }
   }
   const s2 = Math.floor(r.t * 2);
   while (r.lastStar < s2) {
@@ -518,7 +580,8 @@ function step(dt) {
   }
   r.acc = (r.acc || 0) + dt;
   if (r.acc >= 1) {
-    r.acc -= 1; r.samples.push([Math.round(d.p), Math.round(d.c)]);
+    r.acc -= 1; r.samples.push([Math.round(d.p), Math.round(d.c), Math.round(d.hr || 0), Math.round(Date.now() / 1000)]);
+    r.gv.push(Math.round((r.val ?? 0) * 100)); r.gsc.push(r.score);
     const nx = r.segs[tg.i + 1];
     if (nx) { const left = Math.ceil(nx.t0 - r.t); if (left >= 1 && left <= 3 && Math.abs(nx.p0 - tg.f) >= .08) beep(left === 1 ? 990 : 660, .08); }
   }
@@ -595,7 +658,7 @@ function particles(x, dt, bx, by) {
 function drawGame() {
   const c = $('#game'), [x, W, H] = fit(c), r = ride, dt = 1 / 60;
   const ground = H - (H < 520 ? 128 : 168), top = 74, prog = clamp(r.t / r.total, 0, 1);
-  const pow = r.ctrl === 'pow', lo = pow ? .3 : 55, hi = pow ? 1.55 : 122;
+  const pow = r.ctrl === 'pow', [lo, hi] = rangeOf(r);
   const yOf = v => ground - 14 - clamp((v - lo) / (hi - lo), 0, 1) * (ground - 14 - top);
   const sp = SPEED[r.speed] || SPEED.calme, G = r.G || 4;
   const bx = W * .24, ahead = sp[0], pps = (W - bx) / ahead, back = bx / pps;
@@ -603,6 +666,9 @@ function drawGame() {
   if (game === 'orbite') space(x, W, H, r.t * pps, ground); else sky(x, W, H, prog * .9, game === 'corde' ? 0 : r.t * pps, ground);
   if (game === 'neutre') return;
   if (game === 'corde') return drawCorde(x, W, H, ground, dt);
+  if (game === 'runner') return drawRunner(x, W, H, ground, dt, bx, pps, back, ahead, G);
+  if (game === 'col') return drawCol(x, W, H, ground, dt, bx, pps, back, ahead);
+  if (game === 'rythme') return drawRythme(x, W, H, ground, dt);
   if (game === 'piou') {
     const colW = clamp(W * .055, 30, 62);
     for (let s = Math.ceil((r.t - back) * 2) / 2; s <= r.t + ahead; s += .5) {
@@ -642,7 +708,9 @@ function drawGame() {
     }
   }
   x.font = '600 12px system-ui'; x.fillStyle = '#ffffffaa'; x.textAlign = 'right';
-  for (const v of pow ? [.5, .75, 1, 1.25] : [70, 85, 100, 115]) { const y = yOf(v); x.fillRect(W - 46, y, 40, 1); x.fillText(pow ? Math.round(v * r.ftp) + ' W' : v + ' rpm', W - 6, y - 4); }
+  for (const v of pow ? [.5, .75, 1, 1.25] : r.ctrl === 'hr' ? [110, 130, 150, 170] : [70, 85, 100, 115]) { const y = yOf(v); x.fillRect(W - 46, y, 40, 1); x.fillText(fmtV(r, v), W - 6, y - 4); }
+  const gvv = ghostVal(r);
+  if (gvv != null) { x.globalAlpha = .38; if (game === 'piou') bird(x, bx, yOf(gvv), clamp(H * .042, 15, 30), phase + 1, 0, false, GHOST); else rocket(x, bx, yOf(gvv), clamp(H * .042, 15, 30), 0, .3, false); x.globalAlpha = 1; }
   const by = yOf(r.val ?? lo), vy = lastBy == null ? 0 : (by - lastBy) / dt; lastBy = by;
   phase += (Math.max(r.cad || 0, 25) / 60) * Math.PI * 2 * dt;
   const sh = effects.shake > 0 ? Math.sin(performance.now() / 20) * 8 * effects.shake : 0; effects.shake = Math.max(0, effects.shake - dt);
@@ -656,7 +724,7 @@ function drawGame() {
 }
 const CROW = ['#9aa3d6', '#4b4f8a', '#d9dcf5', '#ff5f8a'];
 function drawCorde(x, W, H, ground, dt) {
-  const r = ride, g = targetAt(r.t), pow = r.ctrl === 'pow';
+  const r = ride, g = targetAt(r.t);
   const off = -r.rope * W * .16, cy = ground - 74, rad = clamp(H * .05, 18, 34);
   const lx = W * .24 + off, rx = W * .76 + off;
   // piquet central et lignes de victoire
@@ -671,16 +739,7 @@ function drawCorde(x, W, H, ground, dt) {
   x.save(); x.translate(rx, cy - 6); x.scale(-1, 1); bird(x, 0, 0, rad, performance.now() / 120, -.15, false, CROW); x.restore();
   x.font = '600 14px Fredoka,system-ui'; x.textAlign = 'center'; x.fillStyle = '#fff';
   x.fillText('Toi', lx, cy + rad + 22); x.fillText('Le corbeau', rx, cy + rad + 22);
-  // jauge : toi contre la cible
-  const gw = Math.min(W * .8, 520), gx = (W - gw) / 2, gy = Math.max(110, ground * .38), lo = pow ? .3 : 55, hi = pow ? 1.55 : 122, px = v => gx + clamp((v - lo) / (hi - lo), 0, 1) * gw;
-  x.fillStyle = '#ffffff22'; x.beginPath(); x.roundRect(gx, gy, gw, 20, 10); x.fill();
-  const col = zoneCol(g.f); x.fillStyle = col + '66'; x.strokeStyle = col; x.lineWidth = 2;
-  x.beginPath(); x.roundRect(px(g.v - g.tol), gy, px(g.v + g.tol) - px(g.v - g.tol), 20, 10); x.fill(); x.stroke();
-  x.fillStyle = '#ffb347'; x.fillRect(px(r.val ?? lo) - 3, gy - 8, 6, 36);
-  const below = (r.val ?? 0) < g.v - g.tol;
-  x.font = `600 ${Math.round(clamp(W * .05, 20, 32))}px Fredoka,system-ui`;
-  x.fillStyle = r.inZone ? '#ffe08a' : below ? '#ff9ab3' : '#c9d2ff';
-  x.fillText(r.inZone ? 'Tu tires !' : below ? 'Plus fort !' : 'Doucement, garde des forces', W / 2, gy - 18);
+  gauge(x, W, Math.max(176, ground * .38), r, g, ['Tu tires !', 'Plus fort !', 'Doucement, garde des forces']);
   particles(x, dt, lx, cy);
   if (effects.flash > 0) { x.fillStyle = `rgba(255,80,120,${effects.flash * .35})`; x.fillRect(0, 0, W, H); effects.flash = Math.max(0, effects.flash - dt * 2.5); }
 }
@@ -696,21 +755,23 @@ function drawProfile(c, big) {
 }
 function paintHud() {
   const r = ride, g = targetAt(r.t), nx = r.segs[g.i + 1], blkLeft = g.s.t0 + g.s.dur - r.t;
-  const tgtTxt = r.ctrl === 'pow' ? `${Math.round((g.f - g.tol) * r.ftp)}–${Math.round((g.f + g.tol) * r.ftp)} W` : `${g.s.cad - g.tol}–${g.s.cad + g.tol} rpm · ERG ${Math.round(g.f * r.ftp)} W`;
+  const tgtTxt = r.test ? `ERG ${Math.round(g.f * r.ftp)} W · tiens bon !` : `${fmtV(r, g.v - g.tol).replace(/ \S+$/, '')}–${fmtV(r, g.v + g.tol)}${r.ctrl === 'cad' ? ' · ERG ' + Math.round(g.f * r.ftp) + ' W' : ''}`;
   $('#hblk').innerHTML = `${esc(g.s.name)}<small>${tgtTxt}${nx ? ' · ensuite ' + esc(nx.name) + ' dans ' + mmss(blkLeft) : ''}</small>`;
-  $('#hclock').innerHTML = `${mmss(r.total - r.t)}${r.mode === 'jeu' ? `<small>★ ${r.score}</small>` : ''}`;
-  $('#hlive').innerHTML = r.mode === 'jeu' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${Math.round(r.cad || 0)}<small>rpm</small></span>` : '';
+  const gs = r.ghost && r.ghost.s.length ? r.ghost.s[Math.min(Math.floor(r.t), r.ghost.s.length - 1)] : null, gd = gs == null ? '' : ` · fantôme ${r.score - gs >= 0 ? '+' : ''}${r.score - gs}`;
+  $('#hclock').innerHTML = r.test ? `${mmss(r.t)}<small>test FTP</small>` : `${mmss(r.total - r.t)}${r.mode === 'jeu' ? `<small>★ ${r.score}${gd}</small>` : ''}`;
+  $('#hlive').innerHTML = r.mode === 'jeu' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${Math.round(r.cad || 0)}<small>rpm</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : '';
   if (r.mode === 'neutre') {
-    const pow = r.ctrl === 'pow', v = pow ? (r.pw || 0) : (r.cad || 0);
+    const pow = r.ctrl === 'pow', v = pow ? (r.pw || 0) : r.ctrl === 'hr' ? (r.hr || 0) : (r.cad || 0);
     $('#dblk').textContent = nx ? 'Ensuite : ' + nx.name : 'Dernier bloc';
-    $('#dval').innerHTML = `${Math.round(v)}<small>${pow ? ' W' : ' rpm'}</small>`;
+    $('#dval').innerHTML = `${Math.round(v)}<small>${pow ? ' W' : r.ctrl === 'hr' ? ' bpm' : ' rpm'}</small>`;
     $('#dtgt').textContent = 'Cible ' + tgtTxt;
-    const lo = pow ? .3 * r.ftp : 55, hi = pow ? 1.55 * r.ftp : 122, pc = u => clamp((u - lo) / (hi - lo) * 100, 0, 100);
-    const a = pow ? (g.f - g.tol) * r.ftp : g.s.cad - g.tol, b = pow ? (g.f + g.tol) * r.ftp : g.s.cad + g.tol;
+    const [lo, hi] = rangeOf(r), pc = u => clamp((u - lo) / (hi - lo) * 100, 0, 100);
+    const a = g.v - g.tol, b = g.v + g.tol;
     $('#gband').style.cssText = `left:${pc(a)}%;width:${pc(b) - pc(a)}%;border-color:${zoneCol(g.f)};background:${zoneCol(g.f)}44`;
-    $('#gmark').style.left = pc(r.val == null ? v : (pow ? r.val * r.ftp : r.val)) + '%';
+    $('#gmark').style.left = pc(r.val == null ? (pow ? v / r.ftp : v) : r.val) + '%';
     const sm = r.samples, avg = sm.length ? sm.reduce((t, s) => t + s[0], 0) / sm.length : 0;
-    $('#dcad').innerHTML = (pow ? Math.round(r.cad || 0) + ' rpm' : Math.round(r.pw || 0) + ' W') + `<small>${pow ? 'cadence' : 'puissance'}</small>`;
+    $('#dcad').innerHTML = (r.ctrl === 'cad' ? Math.round(r.pw || 0) + ' W' : Math.round(r.cad || 0) + ' rpm') + `<small>${r.ctrl === 'cad' ? 'puissance' : 'cadence'}</small>`;
+    $('#dhr').classList.toggle('hide', r.ctrl !== 'hr' && !r.hr); $('#dhr').innerHTML = (r.ctrl === 'hr' ? Math.round(r.pw || 0) + ' W<small>puissance</small>' : Math.round(r.hr || 0) + ' bpm<small>cardio</small>');
     $('#dblkt').innerHTML = mmss(blkLeft) + '<small>fin du bloc</small>';
     $('#davg').innerHTML = Math.round(avg) + ' W<small>moyenne</small>';
     drawProfile($('#dprof'), true);
@@ -757,8 +818,10 @@ function paintStatus() {
 function paintSeg() {
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(prefs[g.dataset.k]) === b.dataset.v)));
   document.querySelectorAll('.gameRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'jeu'));
-  $('#gameHelp').textContent = { piou: 'Passe dans les portes et ramasse les étoiles.', orbite: 'Garde la fusée dans le couloir lumineux : 1 étoile par seconde.', corde: 'Reste dans la cible pour tirer la corde. Trop faible, le corbeau gagne.', rotation: 'Les trois jeux tournent toutes les 3 minutes.' }[prefs.game];
-  $('#ctrlHelp').textContent = prefs.ctrl === 'pow' ? 'Pousse plus fort pour monter. Le Kickr reste en mode libre avec des vitesses virtuelles (+/−).' : 'Le Kickr impose les watts (ERG), tu montes en pédalant plus vite. Relâché automatiquement si ta cadence s’effondre.';
+  $('#gameHelp').textContent = { piou: 'Passe dans les portes et ramasse les étoiles.', orbite: 'Garde la fusée dans le couloir lumineux : 1 étoile par seconde.', corde: 'Reste dans la cible pour tirer la corde. Trop faible, le corbeau gagne.', runner: 'Cours devant l’orage. Dans la cible, Piou saute les haies ; les ravins arrivent pendant les sprints.', col: 'Le Kickr durcit vraiment avec la pente. Une étoile par seconde dans la cible, bonus à chaque lacet.', rythme: 'Des notes tombent au tempo de la cadence cible : pédale juste pour faire « Parfait ». Marche même en mode watts.', rotation: 'Les six jeux tournent toutes les 3 minutes.' }[prefs.game];
+  $('#ctrlHelp').textContent = { pow: 'Pousse plus fort pour monter. Le Kickr reste en mode libre avec des vitesses virtuelles (+/−).', cad: 'Le Kickr impose les watts (ERG), tu montes en pédalant plus vite. Relâché automatiquement si ta cadence s’effondre.', hr: 'L’oiseau suit ton cœur (montre Garmin). Résistance libre avec vitesses. Cibles calculées depuis ta FC max.' }[prefs.ctrl];
+  const gh = store.get(ghostKey(prefs), null);
+  $('#ghostInfo').textContent = gh ? `Record à battre pour ce réglage : ${gh.score} ★ (${new Date(gh.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}).` : 'Pas encore de fantôme pour ce programme, cette durée et ce jeu : ta prochaine séance complète le deviendra.';
 }
 function progSvg(id) {
   const segs = buildSession(30, 'normale', 7, id); let t = 0, d = '';
@@ -767,9 +830,11 @@ function progSvg(id) {
 }
 $('#progs').innerHTML = PROGS.map(x => `<button data-v="${x.id}"><b>${x.name}</b><span>${x.desc}</span>${progSvg(x.id)}</button>`).join('');
 function paintHome() {
-  paintSeg(); paintStatus(); $('#ftp').value = prefs.ftp;
+  paintSeg(); paintStatus(); $('#ftp').value = prefs.ftp; $('#hrmax').value = prefs.hrmax;
   const h = store.get('hist', []);
-  $('#hist').innerHTML = h.length ? h.slice(0, 5).map(s => `<li><span>${new Date(s.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${s.mode === 'jeu' ? 'Piou' : 'Neutre'}</span><span>${s.min} min · ${s.p} W · ${s.z} % cible</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
+  const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
+  $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
+  paintProgress(h);
   const snap = store.get('snap', null);
   const ok = snap && Date.now() - snap.savedAt < 3 * 3600e3 && snap.t > 30;
   $('#resumeBox').classList.toggle('hide', !ok);
@@ -791,8 +856,13 @@ function shift(d) { if (!ride) return; ride.gear = clamp(ride.gear + d, 1, 12); 
 
 document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const v = b.dataset.v; prefs[g.dataset.k] = isNaN(+v) ? v : +v; savePrefs(); paintSeg();
+  const v = b.dataset.v; prefs[g.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; savePrefs(); paintSeg();
 }));
+$('#hrmax').addEventListener('change', e => { prefs.hrmax = clamp(Math.round(+e.target.value || 185), 140, 220); e.target.value = prefs.hrmax; savePrefs(); });
+$('#btnTest').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return say('Connecte d’abord le Kickr (ou lance la démo).', true); unlockAudio(); newRide(null, { test: true }); });
+$('#btnHR').addEventListener('click', connectHR);
+$('#eFtp').addEventListener('click', () => { if (!last || !last.ftpNew) return; prefs.ftp = last.ftpNew; savePrefs(); $('#eFtp').textContent = 'FTP enregistrée ✓'; $('#eFtp').disabled = true; });
+$('#eFit').addEventListener('click', () => { if (last) downloadFit(last); });
 $('#ftp').addEventListener('change', e => { prefs.ftp = clamp(Math.round(+e.target.value || 200), 80, 500); e.target.value = prefs.ftp; savePrefs(); });
 $('#btnConn').addEventListener('click', () => { if (ble.status !== 'ok') connect(); });
 $('#btnDemo').addEventListener('click', () => { sim.on = true; paintStatus(); say('Mode démo : règle ton « effort » avec le curseur ou les flèches ↑ ↓.'); });
@@ -812,7 +882,7 @@ $('#gUp').addEventListener('click', () => harder(1));
 $('#gDn').addEventListener('click', () => harder(-1));
 $('#btnClick').addEventListener('click', connectClick);
 $('#simE').addEventListener('input', e => sim.e = +e.target.value);
-$('#eAgain').addEventListener('click', () => { newRide(null); });
+$('#eAgain').addEventListener('click', () => { $('#eFtp').disabled = false; newRide(null); });
 $('#eHome').addEventListener('click', () => show('home'));
 /* ---------- Télécommande : Zwift Click (v1), télécommande de présentation, clavier, BikeControl ----------
    En séance : + / − = plus dur / plus facile, appui long = pause.
@@ -903,11 +973,242 @@ function unlock() { try { wl && wl.release(); } catch {} wl = null; }
 let ac = null;
 function unlockAudio() { try { ac = ac || new AudioContext(); ac.resume(); } catch {} }
 function beep(f, d, v = .12) {
-  if (!prefs.sound || !ac) return;
+  v *= VOL[prefs.amb] ?? 1;
+  if (!prefs.sound || !ac || v <= 0) return;
   try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch {}
 }
+/* ---------- Jeux : logique propre à chacun ---------- */
+const GHOST = ['#e6e8ff', '#9aa3d6', '#ffffff', '#c9d2ff'];
+const ghostKey = o => `ghost.${o.prog}.${o.dur}.${o.ctrl}.${o.inten}.${o.game}`;
+function ghostVal(r) { if (!r.ghost || !r.ghost.v || !r.ghost.v.length) return null; const i = Math.min(Math.floor(r.t), r.ghost.v.length - 1); return r.ghost.v[i] / 100; }
+function speedFor(P, grade) { // vitesse virtuelle (m/s) : 85 kg, CdA 0,32, Crr 0,004
+  let lo = 0, hi = 30;
+  for (let i = 0; i < 40; i++) { const v = (lo + hi) / 2, need = v * 85 * 9.81 * (grade / 100 + .004) + .5 * 1.2 * .32 * v ** 3; if (need > P) hi = v; else lo = v; }
+  return lo;
+}
+function gameStep(r, game, tg, dt) {
+  if (game === 'runner') {
+    const below = r.val < tg.v - tg.tol;
+    r.chase = clamp((r.chase ?? .7) + (r.inZone ? .05 : below ? -.09 : .02) * dt, 0, 1);
+    if (r.chase <= 0) { r.chase = .6; r.combo = 0; r.score = Math.max(0, r.score - 10); effects.flash = 1; beep(150, .3, .2); toast('L’orage t’a rattrapé ! −10 ★'); }
+    r.jumpT = (r.jumpT ?? 9) + dt; r.trip = Math.max(0, (r.trip || 0) - dt);
+  }
+  if (game === 'col') {
+    const gr = colGrade(tg.f), v = speedFor(r.pw || 0, gr);
+    r.cdist = (r.cdist || 0) + v * dt; r.alt = (r.alt || 0) + v * dt * gr / 100; r.cv = v; r.cgr = gr;
+  }
+  if (game === 'rythme') {
+    const tc = tg.s.cad, tol = 7 * (TOLW[r.tolw] || 1);
+    r.nph = (r.nph || 0) + dt * tc / 120;
+    r.notes = r.notes || [];
+    if (r.nph >= 1) { r.nph -= 1; r.notes.push({ t: r.t + 3, cad: tc, res: null }); }
+    for (const n of r.notes) if (n.res == null && r.t >= n.t) {
+      const e = Math.abs((r.cad || 0) - n.cad);
+      n.res = e <= tol / 2 ? 'Parfait' : e <= tol ? 'Bien' : 'Raté';
+      r.st.g++;
+      if (n.res !== 'Raté') { r.st.gok++; r.combo++; r.best = Math.max(r.best, r.combo); r.score += n.res === 'Parfait' ? 3 : 1; beep(n.res === 'Parfait' ? 1320 : 990, .05, .08); }
+      else { r.combo = 0; beep(220, .06, .08); }
+      r.lastRes = n.res; r.lastResT = r.t;
+    }
+    r.notes = r.notes.filter(n => r.t - n.t < 1.2);
+  }
+}
+
+/* jauge commune : ta valeur contre la cible */
+function gauge(x, W, gy, r, g, msgs) {
+  const [lo, hi] = rangeOf(r), gw = Math.min(W * .8, 520), gx = (W - gw) / 2, px = v => gx + clamp((v - lo) / (hi - lo), 0, 1) * gw;
+  x.fillStyle = '#ffffff22'; x.beginPath(); x.roundRect(gx, gy, gw, 20, 10); x.fill();
+  const col = zoneCol(g.f); x.fillStyle = col + '66'; x.strokeStyle = col; x.lineWidth = 2;
+  x.beginPath(); x.roundRect(px(g.v - g.tol), gy, Math.max(8, px(g.v + g.tol) - px(g.v - g.tol)), 20, 10); x.fill(); x.stroke();
+  x.fillStyle = '#ffb347'; x.fillRect(px(r.val ?? lo) - 3, gy - 8, 6, 36);
+  const below = (r.val ?? 0) < g.v - g.tol;
+  x.textAlign = 'center'; x.font = `600 ${Math.round(clamp(W * .05, 20, 30))}px Fredoka,system-ui`;
+  x.fillStyle = r.inZone ? '#ffe08a' : below ? '#ff9ab3' : '#c9d2ff';
+  x.fillText(r.inZone ? msgs[0] : below ? msgs[1] : msgs[2], W / 2, gy - 16);
+}
+
+function drawRunner(x, W, H, ground, dt, bx, pps, back, ahead, G) {
+  const r = ride;
+  for (let k = Math.ceil((r.t - back) / G); k * G <= r.t + ahead; k++) {
+    const tt = k * G; if (tt < 6 || tt > r.total - 2) continue;
+    const g = targetAt(tt), px = bx + (tt - r.t) * pps, col = zoneCol(g.f);
+    if (g.f >= 1.1) { // ravin
+      x.fillStyle = '#070a24'; x.fillRect(px - 34, ground, 68, H - ground);
+      x.fillStyle = col; x.fillRect(px - 38, ground - 2, 6, 8); x.fillRect(px + 32, ground - 2, 6, 8);
+    } else { // haie
+      x.fillStyle = '#ffffffcc'; x.fillRect(px - 16, ground - 34, 4, 34); x.fillRect(px + 12, ground - 34, 4, 34);
+      x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 12; x.beginPath(); x.roundRect(px - 20, ground - 40, 40, 9, 4); x.fill(); x.shadowBlur = 0;
+    }
+  }
+  const rad = clamp(H * .04, 15, 26), jt = r.jumpT ?? 9, jh = jt < .7 ? Math.sin(Math.PI * jt / .7) * clamp(H * .11, 60, 110) : 0;
+  const ry = ground - rad - 16 - jh, tr = (r.trip || 0) > 0;
+  phase += (Math.max(r.cad || 0, 30) / 60) * Math.PI * 2 * dt;
+  x.strokeStyle = '#ff9a3c'; x.lineWidth = 4; x.lineCap = 'round';
+  for (const o of [0, Math.PI]) { const a = Math.sin(phase + o) * (jh ? .2 : .7); x.beginPath(); x.moveTo(bx - 3, ry + rad * .7); x.lineTo(bx - 3 + Math.sin(a) * 16, ry + rad * .7 + Math.cos(a) * 16); x.stroke(); }
+  bird(x, bx, ry, rad, phase * 1.5, tr ? .5 : jh ? -.25 : 0, r.inZone && !r.paused);
+  // l'orage qui te poursuit
+  const cx = -55 + (1 - (r.chase ?? .7)) * (bx + 10), cy = ground - rad * 3.2;
+  x.fillStyle = '#4b4f8a';
+  for (const [dx, dy, rr] of [[0, 0, 46], [40, 10, 38], [-38, 12, 34], [10, 26, 36]]) { x.beginPath(); x.arc(cx + dx, cy + dy, rr, 0, 7); x.fill(); }
+  if (Math.random() < (1 - (r.chase ?? .7)) * .25) { x.strokeStyle = '#ffe08a'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx + 10, cy + 40); x.lineTo(cx - 4, cy + 70); x.lineTo(cx + 12, cy + 72); x.lineTo(cx - 2, cy + 104); x.stroke(); }
+  gauge(x, W, Math.max(176, ground * .3), r, targetAt(r.t), ['Tu cours bien !', 'Plus fort, l’orage arrive !', 'Garde des forces']);
+  particles(x, dt, bx, ry);
+  if (effects.flash > 0) { x.fillStyle = `rgba(255,80,120,${effects.flash * .35})`; x.fillRect(0, 0, W, H); effects.flash = Math.max(0, effects.flash - dt * 2.5); }
+  if (r.combo >= 2) { x.textAlign = 'left'; x.font = '600 18px Fredoka,system-ui'; x.fillStyle = '#ffe08a'; x.fillText('série ×' + r.combo, bx - rad, ry - rad - 12); }
+}
+
+function drawCol(x, W, H, ground, dt, bx, pps, back, ahead) {
+  const r = ride, yR = ground - 30, vis = 2.6, st = .5, pts = [];
+  let y = yR;
+  for (let s = r.t; s >= r.t - back - st; s -= st) { pts.unshift([bx + (s - r.t) * pps, y]); y += colGrade(targetAt(Math.max(0, s)).f) / 100 * vis * st * pps; }
+  y = yR;
+  for (let s = r.t + st; s <= r.t + ahead + st; s += st) { y -= colGrade(targetAt(Math.min(s, r.total)).f) / 100 * vis * st * pps; pts.push([bx + (s - r.t) * pps, y]); }
+  x.fillStyle = '#231d58'; x.beginPath(); x.moveTo(pts[0][0], H); for (const [px, py] of pts) x.lineTo(px, py); x.lineTo(pts[pts.length - 1][0], H); x.fill();
+  x.strokeStyle = '#c9c3ff'; x.lineWidth = 6; x.lineJoin = 'round'; x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.stroke();
+  x.strokeStyle = '#ffe08a'; x.lineWidth = 2; x.setLineDash([10, 12]); x.lineDashOffset = r.t * pps; x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py + 8) : x.moveTo(px, py + 8)); x.stroke(); x.setLineDash([]);
+  // panneaux de pente au début de chaque bloc
+  x.font = '600 13px system-ui'; x.textAlign = 'center';
+  for (const sg of r.segs) {
+    if (sg.t0 < r.t - back || sg.t0 > r.t + ahead) continue;
+    const px = bx + (sg.t0 - r.t) * pps, near = pts.reduce((a, p) => Math.abs(p[0] - px) < Math.abs(a[0] - px) ? p : a), gr = colGrade(sg.p0 * (r.adj || 1));
+    x.fillStyle = '#fff'; x.fillRect(px - 1, near[1] - 46, 2, 40); x.fillStyle = zoneCol(sg.p0); x.beginPath(); x.roundRect(px - 22, near[1] - 66, 44, 22, 5); x.fill();
+    x.fillStyle = '#1b1640'; x.fillText(gr.toFixed(0) + ' %', px, near[1] - 50);
+  }
+  // cycliste
+  const ang = -Math.atan(colGrade(targetAt(r.t).f) / 100 * vis), rad = clamp(H * .036, 14, 24);
+  phase += (Math.max(r.cad || 0, 20) / 60) * Math.PI * 2 * dt;
+  x.save(); x.translate(bx, yR - 2); x.rotate(ang);
+  x.strokeStyle = '#8ea2ff'; x.lineWidth = 3;
+  for (const wx of [-rad * 1.1, rad * 1.1]) { x.beginPath(); x.arc(wx, -rad * .75, rad * .75, 0, 7); x.stroke(); }
+  x.beginPath(); x.moveTo(-rad * 1.1, -rad * .75); x.lineTo(0, -rad * .75); x.lineTo(rad * 1.1, -rad * .75); x.lineTo(rad * .5, -rad * 1.7); x.lineTo(-rad * .3, -rad * .75); x.stroke();
+  x.strokeStyle = '#ff9a3c'; x.beginPath(); x.moveTo(0, -rad * .75); x.lineTo(Math.cos(phase) * rad * .45, -rad * .75 + Math.sin(phase) * rad * .45); x.stroke();
+  bird(x, -rad * .1, -rad * 2.3, rad * .85, phase, 0, r.inZone && !r.paused);
+  x.restore();
+  x.textAlign = 'center'; x.font = `600 ${Math.round(clamp(W * .04, 15, 22))}px Fredoka,system-ui`; x.fillStyle = '#fff';
+  x.fillText(`Pente ${(r.cgr || 0).toFixed(1)} % · ${Math.round(r.alt || 0)} m de D+ · ${((r.cv || 0) * 3.6).toFixed(1)} km/h`, W / 2, Math.max(196, ground * .3) - 50);
+  gauge(x, W, Math.max(196, ground * .3), r, targetAt(r.t), ['Bon rythme de grimpeur', 'Accroche-toi !', 'Garde des forces pour le sommet']);
+  particles(x, dt, bx, yR - rad * 2);
+}
+
+function drawRythme(x, W, H, ground, dt) {
+  const r = ride, g = targetAt(r.t), tc = g.s.cad, tol = 7 * (TOLW[r.tolw] || 1);
+  const lx = W / 2, hitY = ground - 50, topY = 150, lead = 3, col = zoneCol(g.f);
+  x.fillStyle = '#ffffff12'; x.beginPath(); x.roundRect(lx - 46, topY - 30, 92, hitY - topY + 80, 46); x.fill();
+  x.strokeStyle = col; x.lineWidth = 4; x.shadowColor = col; x.shadowBlur = 16; x.beginPath(); x.arc(lx, hitY, 34, 0, 7); x.stroke(); x.shadowBlur = 0;
+  for (const n of r.notes || []) {
+    const yy = hitY - (n.t - r.t) / lead * (hitY - topY);
+    if (n.res == null) { x.fillStyle = col; x.beginPath(); x.arc(lx, yy, 22, 0, 7); x.fill(); x.fillStyle = '#ffffffaa'; x.beginPath(); x.arc(lx - 6, yy - 6, 7, 0, 7); x.fill(); }
+    else { const a = 1 - (r.t - n.t) / 1.2; x.globalAlpha = Math.max(0, a); x.strokeStyle = n.res === 'Raté' ? '#ff5f8a' : '#ffe08a'; x.lineWidth = 3; x.beginPath(); x.arc(lx, hitY, 34 + (1 - a) * 40, 0, 7); x.stroke(); x.globalAlpha = 1; }
+  }
+  if (r.lastRes && r.t - r.lastResT < .8) { x.textAlign = 'center'; x.font = '700 28px Fredoka,system-ui'; x.fillStyle = r.lastRes === 'Raté' ? '#ff9ab3' : '#ffe08a'; x.fillText(r.lastRes + (r.combo >= 3 ? ' ×' + r.combo : ''), lx, hitY - 60); }
+  // cadence : toi contre la cible
+  const side = Math.min(W * .22, 160), y0 = topY + 20;
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = `600 ${Math.round(clamp(W * .1, 34, 64))}px Fredoka,system-ui`;
+  x.fillText(Math.round(r.cad || 0), lx - side - 40, y0 + 40); x.fillText(tc, lx + side + 40, y0 + 40);
+  x.font = '500 14px system-ui'; x.fillStyle = '#c9d2ff'; x.fillText('ta cadence', lx - side - 40, y0 + 62); x.fillText(`cible ± ${Math.round(tol)}`, lx + side + 40, y0 + 62);
+  const dc = clamp(((r.cad || 0) - tc) / (tol * 3), -1, 1), bh = (hitY - y0 - 120);
+  x.fillStyle = '#ffffff22'; x.fillRect(lx - side - 46, y0 + 90, 12, bh);
+  x.fillStyle = col; x.fillRect(lx - side - 46, y0 + 90 + bh / 2 - bh / 6, 12, bh / 3);
+  x.fillStyle = '#ffb347'; x.fillRect(lx - side - 52, y0 + 90 + bh / 2 - dc * bh / 2 - 3, 24, 6);
+}
+
+/* ---------- Cardio (montre Garmin qui diffuse la FC) ---------- */
+const hrm = { dev: null, status: 'idle', ever: false };
+function hrStat(s) {
+  hrm.status = s;
+  const m = { ok: ['ok', 'Cardio OK'], connecting: ['wait', 'Cardio…'], lost: ['bad', 'Cardio perdue'], idle: ['', 'Pas de cardio'] }[s];
+  $('#hrdot').className = 'dot ' + m[0]; $('#hrstat').textContent = m[1]; $('#btnHR').textContent = s === 'ok' ? 'Cardio connectée ✓' : 'Connecter la cardio (Garmin)';
+}
+async function openHR() {
+  hrStat('connecting');
+  const srv = await hrm.dev.gatt.connect();
+  const c = await (await srv.getPrimaryService(U(0x180d))).getCharacteristic(U(0x2a37));
+  c.addEventListener('characteristicvaluechanged', e => { const v = e.target.value, fl = v.getUint8(0); live.hr = fl & 1 ? v.getUint16(1, true) : v.getUint8(1); live.hrAt = performance.now(); });
+  await c.startNotifications(); hrm.ever = true; hrStat('ok');
+}
+async function hrDrop() {
+  if (!hrm.ever) return; hrStat('lost');
+  for (let i = 0; i < 60 && !hrm.dev.gatt.connected; i++) { await wait(3000); try { await openHR(); } catch {} }
+  if (hrm.status !== 'ok') hrStat('idle');
+}
+async function connectHR() {
+  if (!navigator.bluetooth) return say('Pas de Bluetooth ici (Chrome sur PC ou Android).', true);
+  try {
+    if (!hrm.dev) { hrm.dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [U(0x180d)] }] }); hrm.dev.addEventListener('gattserverdisconnected', hrDrop); }
+    await openHR(); say('Cardio connectée : ' + (hrm.dev.name || 'ta montre') + '.');
+  } catch (e) {
+    hrStat('idle');
+    if (e && e.name !== 'NotFoundError') say('Cardio : ' + (e.message || e) + '. Vérifie que la montre diffuse bien la fréquence cardiaque.', true);
+    else if (e && e.name === 'NotFoundError') say('Montre introuvable ? Lance « Diffuser la fréquence cardiaque » sur la Garmin puis réessaie.');
+  }
+}
+
+/* ---------- Progrès et records ---------- */
+function paintProgress(h) {
+  const day = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return +x; };
+  const days = new Set(h.map(x => day(x.d))), dd = new Date(day(Date.now()));
+  if (!days.has(+dd)) dd.setDate(dd.getDate() - 1);
+  let streak = 0; while (days.has(+dd)) { streak++; dd.setDate(dd.getDate() - 1); }
+  const mon = new Date(day(Date.now())); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  const wk = h.filter(x => x.d >= +mon), wmin = wk.reduce((a, x) => a + x.min, 0), wkj = wk.reduce((a, x) => a + (x.kj || 0), 0);
+  $('#prog3').innerHTML = [[wk.length, wk.length > 1 ? 'séances cette semaine' : 'séance cette semaine'], [wmin + ' min', `${wkj} kJ cette semaine`], [streak + (streak > 1 ? ' jours' : ' jour'), 'd’affilée']].map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
+  const best = {};
+  for (const x of h) if (x.mode === 'jeu' && x.prog && !x.test && x.sc > 0) { const k = x.prog + '.' + (x.dur || ''); if (!best[k] || x.sc > best[k].sc) best[k] = x; }
+  const tests = h.filter(x => x.test).slice(0, 3);
+  const rows = Object.values(best).sort((a, b) => b.d - a.d).slice(0, 6).map(x => `<li><span>${esc((PROGS.find(p => p.id === x.prog) || {}).name || x.prog)}${x.dur ? ' · ' + x.dur + ' min' : ''}</span><span>${x.sc} ★ · ${x.p} W</span></li>`);
+  if (tests.length) rows.push(`<li><span>Tests FTP</span><span>${tests.map(x => new Date(x.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })).join(', ')}</span></li>`);
+  $('#recs').innerHTML = rows.length ? rows.join('') : '<li>Tes records par programme apparaîtront ici.</li>';
+}
+
+/* ---------- Export .fit (Garmin Connect, Strava, intervals.icu) ---------- */
+function fitFile(r) {
+  const out = [], defs = {}; let nl = 0;
+  const B = { enum: [0, 1, 0xff], u8: [2, 1, 0xff], u16: [0x84, 2, 0xffff], u32: [0x86, 4, 0xffffffff] };
+  const int = (v, n) => { for (let i = 0; i < n; i++) out.push(Math.floor(v / 2 ** (8 * i)) & 255); };
+  const put = (glob, fields) => {
+    const sig = glob + ':' + fields.map(f => f[0]).join(',');
+    if (defs[sig] == null) { defs[sig] = nl++; out.push(0x40 | defs[sig], 0, 0); int(glob, 2); out.push(fields.length); for (const [num, b] of fields) out.push(num, B[b][1], B[b][0]); }
+    out.push(defs[sig]);
+    for (const [, b, v] of fields) { const [, n, inv] = B[b], x = Math.round(v); int(v != null && Number.isFinite(x) && x >= 0 && x < 2 ** (8 * n) ? x : inv, n); }
+  };
+  const FT = u => u - 631065600, sm = r.samples, t0s = Math.round(r.started / 1000);
+  const ts = i => FT(sm[i] && sm[i][3] ? sm[i][3] : t0s + i + 1), start = FT(sm.length && sm[0][3] ? sm[0][3] - 1 : t0s), end = sm.length ? ts(sm.length - 1) : start;
+  let dist = 0, maxP = 0, maxH = 0, sumP = 0, sumC = 0, nC = 0, sumH = 0, nH = 0;
+  put(0, [[0, 'enum', 4], [1, 'u16', 255], [2, 'u16', 1], [3, 'u32', 20261204], [4, 'u32', start]]);
+  put(21, [[253, 'u32', start], [0, 'enum', 0], [1, 'enum', 0]]);
+  sm.forEach((x, i) => {
+    const v = speedFor(x[0], 0); dist += v;
+    maxP = Math.max(maxP, x[0]); sumP += x[0]; if (x[1] > 0) { sumC += x[1]; nC++; } if (x[2] > 0) { sumH += x[2]; nH++; maxH = Math.max(maxH, x[2]); }
+    put(20, [[253, 'u32', ts(i)], [7, 'u16', x[0]], [4, 'u8', x[1]], [3, 'u8', x[2] || null], [6, 'u16', v * 1000], [5, 'u32', dist * 100]]);
+  });
+  put(21, [[253, 'u32', end], [0, 'enum', 0], [1, 'enum', 4]]);
+  const n = sm.length || 1, el = (end - start) * 1000, tm = sm.length * 1000;
+  const common = [[2, 'u32', start], [7, 'u32', el], [8, 'u32', tm], [9, 'u32', dist * 100]];
+  put(19, [[253, 'u32', end], [254, 'u16', 0], [0, 'enum', 9], [1, 'enum', 1], ...common, [15, 'u8', nH ? sumH / nH : null], [16, 'u8', maxH || null], [17, 'u8', nC ? sumC / nC : null], [19, 'u16', sumP / n], [20, 'u16', maxP], [25, 'enum', 2], [39, 'enum', 6]]);
+  put(18, [[253, 'u32', end], [254, 'u16', 0], [0, 'enum', 8], [1, 'enum', 1], ...common, [5, 'enum', 2], [6, 'enum', 6], [16, 'u8', nH ? sumH / nH : null], [17, 'u8', maxH || null], [18, 'u8', nC ? sumC / nC : null], [20, 'u16', sumP / n], [21, 'u16', maxP], [25, 'u16', 0], [26, 'u16', 1], [48, 'u32', sumP]]);
+  put(34, [[253, 'u32', end], [0, 'u32', tm], [1, 'u16', 1], [2, 'enum', 0], [3, 'enum', 26], [4, 'enum', 1], [5, 'u32', end - new Date().getTimezoneOffset() * 60]]);
+  const crcT = [0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401, 0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400];
+  const crc = (a, to) => { let c = 0; for (let i = 0; i < to; i++) for (const nib of [a[i] & 15, a[i] >> 4]) { const t = crcT[c & 15]; c = ((c >> 4) & 0x0fff) ^ t ^ crcT[nib]; } return c; };
+  const L = out.length, f = new Uint8Array(14 + L + 2);
+  f.set([14, 0x20, 2132 & 255, 2132 >> 8, L & 255, (L >> 8) & 255, (L >> 16) & 255, (L >>> 24) & 255, 0x2e, 0x46, 0x49, 0x54]);
+  const hc = crc(f, 12); f[12] = hc & 255; f[13] = hc >> 8;
+  f.set(out, 14); const fc = crc(f, 14 + L); f[14 + L] = fc & 255; f[15 + L] = fc >> 8;
+  return f;
+}
+function downloadFit(r) {
+  try {
+    const d = new Date(r.started), p2 = v => String(v).padStart(2, '0');
+    const name = `Piou ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}h${p2(d.getMinutes())}.fit`;
+    const url = URL.createObjectURL(new Blob([fitFile(r)], { type: 'application/octet-stream' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    $('#eFit').textContent = 'Fichier .fit téléchargé ✓';
+  } catch (e) { $('#eFit').textContent = 'Téléchargement impossible ici : ouvre Piou depuis son adresse GitHub'; }
+}
+
 show('home');
-if (location.search.includes('test')) window.piou = { cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
+if (location.search.includes('test')) window.piou = { fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>
