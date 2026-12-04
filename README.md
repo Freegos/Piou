@@ -2,7 +2,7 @@
 
 Mini-jeux et séances de 15 à 45 min pour home trainer connecté (testé pour un Wahoo KICKR Core), directement dans Chrome.
 
-**Jouer :** https://freegos.github.io/piou/ (Chrome sur PC ou Android, pas d'iPhone : Safari n'a pas le Web Bluetooth).
+**Jouer :** https://freegos.github.io/Piou/ (Chrome sur PC ou Android, pas d'iPhone : Safari n'a pas le Web Bluetooth).
 
 ## Ce qu'il y a dedans
 
