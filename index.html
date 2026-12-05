@@ -130,8 +130,8 @@ small.n{font-size:13px;color:var(--mute)}
     <section class="card custom">
       <div class="chead"><b>Séance sur mesure</b><button id="favSave" class="ghost smb">Enregistrer en favori</button></div>
       <div id="pills" class="pills"></div>
-      <details class="acc" id="dSeance"><summary><span>Choisir la séance</span><span class="sv" id="svSeance"></span></summary><div class="accb"><div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button></div>
-      <small class="n" id="modeHelp"></small></div><div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
+      <details class="acc" id="dSeance"><summary><span>Choisir la séance</span><span class="sv" id="svSeance"></span></summary><div class="accb"><div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button><button data-v="mixte">Mixte</button></div>
+      <small class="n" id="modeHelp"></small></div><div class="row mixRow"><span class="lab">Mixte : pendant le calme</span><div class="seg" data-k="mixCalm"><button data-v="balade">Balade 3D</button><button data-v="neutre">Neutre</button></div></div><div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
       <small class="n" id="gameHelp"></small></div><div class="row"><span class="lab">Programme</span><div class="seg progs" data-k="prog" id="progs"></div></div><div class="row"><span class="lab">Durée</span><div class="seg" data-k="dur"><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60 min</button></div></div><div class="row"><span class="lab">Intensité</span><div class="seg" data-k="inten"><button data-v="douce">Douce</button><button data-v="normale">Normale</button><button data-v="costaud">Costaud</button></div></div></div></details>
     </section>
    </div>
@@ -261,7 +261,7 @@ small.n{font-size:13px;color:var(--mute)}
 .cd{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:min(34vw,200px);font-weight:700;color:var(--honey);text-shadow:0 6px 30px #000c;pointer-events:none}
 .over{position:absolute;inset:0;background:#0b1030d9;backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
 .over .box{width:min(460px,100%);display:grid;gap:12px;text-align:center}
-.pmode{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center;font-size:14px;color:var(--mute)}.pmode button{padding:0 6px;font-size:14px}.pmode button[aria-pressed=true]{background:var(--honey);color:#2a1b05}
+.pmode{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center;font-size:14px;color:var(--mute)}.pmode span{grid-column:1/-1}.pmode button{padding:0 6px;font-size:14px}.pmode button[aria-pressed=true]{background:var(--honey);color:#2a1b05}
 #hMode{font-size:13px;white-space:nowrap}
 .over h2{font-size:clamp(36px,8vw,52px)}
 .over p{margin:0;color:var(--mute)}
@@ -307,7 +307,7 @@ small.n{font-size:13px;color:var(--mute)}
     <h2 id="pTitle">Pause</h2><p id="pTxt"></p>
     <button class="primary big" id="pGo">Reprendre</button>
     <div class="two"><button class="big" id="pSub">−2 min 30</button><button class="big" id="pAdd">+5 min</button></div>
-    <div class="pmode" id="pMode"><span>Continuer en</span><button data-v="jeu">Jeu</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button></div>
+    <div class="pmode" id="pMode"><span>Continuer en</span><button data-v="jeu">Jeu</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button><button data-v="mixte">Mixte</button></div>
     <button class="ghost" id="pConn">Reconnecter le Kickr</button>
     <button class="ghost" id="pEnd">Terminer la séance</button>
   </div></div>
@@ -347,7 +347,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ q3d: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'fluide' : 'belle', gThink: 6, gShow: 3.5, pSpeed: 'normale', study: 'none', deck: 'capitales', favs: [], lastCfg: null, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ mixCalm: 'balade', q3d: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'fluide' : 'belle', gThink: 6, gShow: 3.5, pSpeed: 'normale', study: 'none', deck: 'capitales', favs: [], lastCfg: null, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
 if (prefs.poem === true && prefs.study === 'none') prefs.study = 'poem'; delete prefs.poem;
 const savePrefs = () => { store.set('prefs', prefs); store.set('prefsAt', Date.now()); };
 
@@ -585,6 +585,7 @@ function newRide(snap, opt = {}) {
       segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
+  if (!snap && !opt.test && ride.mode === 'mixte') { ride.base = 'mixte'; ride.calm = prefs.mixCalm || 'balade'; recompute(); ride.mix = mixPlan(ride); ride.mode = ride.mix[0][2] ? 'jeu' : ride.calm; if (ride.mode === 'jeu') { ride.wasPoem = ride.poem; ride.wasGeo = ride.geo; ride.poem = false; ride.geo = null; } ride.mixI = 0; }
   if (!snap && !opt.test) { prefs.lastCfg = cfgOf(prefs); savePrefs(); }
   if (ride.geo) loadGeo().catch(() => { ride && (ride.geoErr = true); });
   recompute(); show('ride');
@@ -599,13 +600,17 @@ function applyRideView() {
   $('#dash').classList.toggle('hide', m !== 'neutre');
   $('#prof').classList.toggle('hide', m === 'neutre');
   $('#world').classList.toggle('hide', !bal); $('#game').classList.toggle('hide', bal); $('#bgauge').classList.toggle('hide', !bal);
-  $('#hMode').classList.toggle('hide', !!ride.test); $('#hModeT').textContent = MODE_N[m];
-  document.querySelectorAll('#pMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
+  $('#hMode').classList.toggle('hide', !!ride.test); $('#hModeT').textContent = (ride.base === 'mixte' ? 'Mixte · ' : '') + MODE_N[m];
+  document.querySelectorAll('#pMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (ride.base === 'mixte' ? 'mixte' : m))));
   if (bal) worldStart().catch(e => { console.error(e); toast('La 3D ne peut pas démarrer ici : passe en mode Neutre'); }); else worldStop();
 }
 /* Changer de mode en pleine séance : le programme, le chrono et les stats continuent. */
-function setRideMode(m) {
-  const r = ride; if (!r || r.done || r.test || m === r.mode || !MODE_ORDER.includes(m)) return;
+function setRideMode(m, how = 'pause') {
+  const r = ride; if (!r || r.done || r.test) return;
+  if (m === 'mixte') { if (!r.mix) { r.calm = r.calm || prefs.mixCalm || 'balade'; r.mix = mixPlan(r); } r.base = 'mixte'; r.mixI = -1; r.hold = false; mixStep(r); applyRideView(); return; }
+  if (how === 'pause' && r.base === 'mixte') { r.base = null; r.hold = false; }
+  if (how === 'chip' && r.base === 'mixte') r.hold = true; // on garde ce choix jusqu'à la prochaine phase
+  if (m === r.mode || !MODE_ORDER.includes(m)) { applyRideView(); return; }
   if (m === 'jeu') { r.wasPoem = r.poem; r.wasGeo = r.geo; r.poem = false; r.geo = null; paintPoem(null); paintGeo(null); if (r.ctrl === 'cad') { r.ctrl = 'pow'; paintGear(); } }
   else if (r.mode === 'jeu') {
     r.poem = r.wasPoem ?? prefs.study === 'poem'; r.geo = r.wasGeo ?? (prefs.study === 'geo' ? prefs.deck : null);
@@ -613,7 +618,41 @@ function setRideMode(m) {
   }
   if (r.mode === 'jeu' || m === 'jeu') r.modified = true; // pas de record ni de fantôme sur une partie interrompue
   r.mode = m; r.modes = [...new Set([...(r.modes || []), m])];
-  applyRideView(); applyResistance(true); saveSnap(); toast('Mode ' + MODE_N[m]);
+  applyRideView(); applyResistance(true); saveSnap(); if (how !== 'auto') toast('Mode ' + MODE_N[m]);
+}
+/* Mode Mixte : jeu pendant les efforts, calme pendant les récups et les longs blocs réguliers,
+   en visant 40 à 60 % de jeu, avec des phases d'au moins 2 minutes. */
+function mixPlan(r) {
+  const T = Math.ceil(r.total), A = new Int8Array(T);
+  for (const s of r.segs) for (let t = Math.floor(s.t0); t < Math.min(T, s.t0 + s.dur); t++) A[t] = s.kind === 'wu' || s.kind === 'cd' ? -1 : lerp(s.p0, s.p1, (t - s.t0) / s.dur) >= .84 ? 1 : 0;
+  const runs = () => { const o = []; for (let t = 0; t < T;) { let u = t; while (u < T && A[u] === A[t]) u++; o.push([t, u, A[t]]); t = u; } return o; };
+  const set = (a, b, v) => { for (let t = a; t < b; t++) if (A[t] !== -1) A[t] = v; };
+  let R = runs(); for (let i = 1; i < R.length - 1; i++) if (R[i][2] === 0 && R[i][1] - R[i][0] < 150 && R[i - 1][2] === 1 && R[i + 1][2] === 1) set(R[i][0], R[i][1], 1); // les récups courtes restent dans le jeu
+  R = runs(); for (const [a, b, v] of R) if (v === 1 && b - a < 60) set(a, b, 0);
+  const share = () => { let g = 0, n = 0; for (const v of A) if (v >= 0) { n++; g += v; } return n ? g / n : .5; };
+  const nMain = A.filter(v => v >= 0).length;
+  for (let k = 0; k < 20 && share() > .6; k++) { // trop de jeu : on termine les longs blocs réguliers au calme
+    // d'abord les longs blocs réguliers ; une série d'intervalles n'est raccourcie que si le jeu dépasse nettement les deux tiers
+    const steady = x => r.segs.some(sg => sg.dur >= 240 && sg.t0 < x[1] && sg.t0 + sg.dur > x[0] && Math.max(sg.p0, sg.p1) >= .84);
+    const C2 = runs().filter(x => x[2] === 1 && x[1] - x[0] >= 300).map(x => [...x, steady(x)]).sort((x, y) => (y[3] - x[3]) || (y[1] - y[0]) - (x[1] - x[0]));
+    const L = C2[0]; if (!L || (!L[3] && share() < .68)) break;
+    const cut = Math.max(120, Math.min((L[1] - L[0]) / (L[3] ? 2 : 3), (share() - .5) * nMain)); set(Math.round(L[1] - cut), L[1], 0);
+  }
+  for (let k = 0; k < 20 && share() < .4; k++) {
+    const L = runs().filter(x => x[2] === 0).sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]))[0]; if (!L || L[1] - L[0] < 420) break;
+    const n = Math.max(3, Math.round((L[1] - L[0]) / 270) | 1), w = (L[1] - L[0]) / n; for (let i = 1; i < n; i += 2) set(Math.round(L[0] + i * w), Math.round(L[0] + (i + 1) * w), 1);
+  }
+  const out = []; for (const [a, b, v] of runs()) { const g = v === 1 ? 1 : 0; const l = out[out.length - 1]; if (l && (l[2] === g || b - a < 120)) l[1] = b; else out.push([a, b, g]); }
+  return out;
+}
+function mixStep(r) {
+  if (r.base !== 'mixte' || !r.mix) return;
+  const i = r.mix.findIndex(p => r.t < p[1]), p = r.mix[i]; if (!p) return;
+  if (i !== r.mixI) {
+    r.mixI = i; r.hold = false; const want = p[2] ? 'jeu' : r.calm;
+    if (want !== r.mode) { setRideMode(want, 'auto'); toast(p[2] ? `Effort : place au jeu (${GNAME[gameAt(r)] || 'jeu'}) !` : r.calm === 'balade' ? 'Récup : balade tranquille' : 'Récup : place au calme'); }
+  }
+  const nx = r.mix[i + 1]; if (nx && !r.hold && nx[0] - r.t < 10 && r.mixWarn !== i) { r.mixWarn = i; toast(nx[2] ? 'Dans 10 s : place au jeu' : 'Dans 10 s : récup au calme'); }
 }
 function pause(why) {
   if (!ride || ride.done) return;
@@ -668,7 +707,7 @@ function finish(early) {
   const prevI = r.histD ? hist.findIndex(h => h.d === r.histD) : -1; if (prevI >= 0) hist.splice(prevI, 1); // séance prolongée : une seule entrée
   const before = gami(hist), km = sumBy(sm, x => speedFor(x[0], 0)) / 1000;
   const q = { seuil: Math.round(r.seuilS || 0), parf: r.parf || 0, ghost: !early && !!r.ghost && r.score > r.ghost.score, boss: !!r.bossWin, dplus: Math.round(r.alt || 0), games: r.seen || [], combo: r.best || 0 };
-  if (r.t >= 60) { r.histD = r.histD || Date.now(); hist.unshift({ d: r.histD, ext: r.ext || 0, min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test, km: Math.round(km * 10) / 10, q }); store.set('hist', hist.slice(0, 800)); }
+  if (r.t >= 60) { r.histD = r.histD || Date.now(); hist.unshift({ d: r.histD, ext: r.ext || 0, min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.base || r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test, km: Math.round(km * 10) / 10, q }); store.set('hist', hist.slice(0, 800)); }
   const gains = r.t >= 60 ? gainText(before, gami(hist)) : [];
   let title = early ? 'Séance arrêtée' : 'Bravo !', extra = '';
   $('#eFtp').classList.add('hide');
@@ -684,12 +723,13 @@ function finish(early) {
     else extra += ` Le fantôme garde son record (${g.score} ★).`;
   }
   $('#eTitle').textContent = title;
-  $('#eTxt').textContent = r.mode === 'jeu' ? `${r.st.gok} réussites sur ${r.st.g} · meilleure série ×${r.best}` : r.test ? '' : 'Séance terminée, bien joué.';
+  const played = r.mode === 'jeu' || r.base === 'mixte';
+  $('#eTxt').textContent = played ? `${r.st.gok} réussites sur ${r.st.g} · meilleure série ×${r.best}` : r.test ? '' : 'Séance terminée, bien joué.';
   $('#eExtra').innerHTML = (gains.length ? `<div class="gains">${gains.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '') + extra.trim();
   const cells = [[mmss(r.t), 'durée'], [Math.round(avgP) + ' W', 'puissance moy.'], [Math.round(kj) + ' kJ', 'travail'], [Math.round(avgC) + ' rpm', 'cadence moy.']];
   if (avgH > 0) cells.push([Math.round(avgH) + ' bpm', 'cardio moy.']);
   if (!r.test) cells.push([Math.round(zone) + ' %', 'temps dans la cible']);
-  if (r.mode === 'jeu') cells.push([r.score, 'étoiles']);
+  if (played) cells.push([r.score, 'étoiles']);
   cells.push([km.toFixed(1) + ' km', 'distance virtuelle']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
   $('#eMore').classList.toggle('hide', !!r.test); $('#eMoreMsg').textContent = '';
@@ -940,6 +980,7 @@ function drawAhead(c) {
     const lab = s.name + (dt > 0 ? ' · ' + mmss(dt) : ''), y = top > 16 ? top - 14 : top + 3;
     x.fillStyle = top > 16 ? '#fff' : '#1a1430'; x.fillText(lab.length * 6.5 > b - a - 6 ? s.name : lab, a + 4, Math.max(2, y), b - a - 6);
   }
+  if (r.base === 'mixte' && r.mix) { x.fillStyle = '#ffd166'; for (const p of r.mix) if (p[2]) x.fillRect(X(p[0]), 0, (p[1] - p[0]) * sx, 3); } // phases de jeu du mode Mixte
   x.fillStyle = '#fff'; x.fillRect(X(r.t) - 1, 0, 3, H1); x.restore();
   // miniature de toute la séance
   const sy = H - HM, sw = W / r.total; x.fillStyle = '#ffffff22'; x.fillRect(0, sy, W, HM);
@@ -1007,7 +1048,7 @@ let lastNow = performance.now();
 function frame(now) {
   const dt = Math.min(.25, (now - lastNow) / 1000); lastNow = now;
   try {
-    if (screen === 'ride' && ride) { step(dt); if (ride) { if (ride.mode === 'balade') worldFrame(dt, ride); else drawGame(); drawOverlay(); paintHud(); } paintCd(); }
+    if (screen === 'ride' && ride) { step(dt); if (ride && ride.base === 'mixte' && !ride.paused) mixStep(ride); if (ride) { if (ride.mode === 'balade') worldFrame(dt, ride); else drawGame(); drawOverlay(); paintHud(); } paintCd(); }
     else if (screen === 'home') drawHero(dt);
   } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
@@ -1027,12 +1068,12 @@ function paintStatus() {
 }
 function paintSeg() {
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(prefs[g.dataset.k]) === b.dataset.v)));
-  document.querySelectorAll('.gameRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'jeu'));
+  document.querySelectorAll('.gameRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'jeu' && prefs.mode !== 'mixte')); document.querySelectorAll('.mixRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'mixte'));
   document.querySelectorAll('.poemRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'poem'));
   document.querySelectorAll('.geoRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'geo'));
   $('#studyHelp').textContent = prefs.mode === 'jeu' ? 'S’active quand le mode est Neutre ou Balade 3D (les jeux demandent toute ton attention).' : { none: 'Rien d’autre que la route.', poem: 'Le poème défile tout seul, sans clic ni voix.', geo: 'Cartes mémoire mains libres, avec carte du monde ou de France.' }[prefs.study];
   paintSummaries();
-  $('#modeHelp').textContent = { jeu: 'Six mini-jeux pilotés par ton effort, avec surprises et fantôme.', neutre: 'Les chiffres en grand, rien d’autre. Idéal pour apprendre un poème.', balade: 'Tu roules sur un sentier côtier breton en cubes, à la vitesse de tes watts. Avec ou sans poème.' }[prefs.mode];
+  $('#modeHelp').textContent = { jeu: 'Six mini-jeux pilotés par ton effort, avec surprises et fantôme.', neutre: 'Les chiffres en grand, rien d’autre. Idéal pour apprendre un poème.', balade: 'Tu roules sur la côte bretonne, en montée pendant les efforts. Avec ou sans poème.', mixte: 'Le jeu pendant les efforts, le calme (balade ou neutre, poème ou géo possibles) pendant les récups et longs blocs réguliers. Environ moitié-moitié.' }[prefs.mode];
   $('#gameHelp').textContent = { piou: 'Passe dans les portes et ramasse les étoiles.', orbite: 'Garde la fusée dans le couloir lumineux : 1 étoile par seconde.', corde: 'Reste dans la cible pour tirer la corde. Trop faible, le corbeau gagne.', runner: 'Cours devant l’orage. Dans la cible, Piou saute les haies ; les ravins arrivent pendant les sprints.', col: 'Le Kickr durcit vraiment avec la pente. Une étoile par seconde dans la cible, bonus à chaque lacet.', rythme: 'Des notes tombent au tempo de la cadence cible : pédale juste pour faire « Parfait ». Marche même en mode watts.', rotation: 'Les six jeux tournent toutes les 3 minutes.' }[prefs.game];
   $('#ctrlHelp').textContent = { pow: 'Pousse plus fort pour monter. Le Kickr reste en mode libre avec des vitesses virtuelles (+/−).', cad: 'Le Kickr impose les watts (ERG), tu montes en pédalant plus vite. Relâché automatiquement si ta cadence s’effondre.', hr: 'L’oiseau suit ton cœur (montre Garmin). Résistance libre avec vitesses. Cibles calculées depuis ta FC max.' }[prefs.ctrl];
   const gh = store.get(ghostKey(prefs), null);
@@ -1048,7 +1089,7 @@ function paintHome() {
   paintSeg(); paintStatus(); $('#ftp').value = prefs.ftp; $('#hrmax').value = prefs.hrmax;
   for (const k of ['gThink', 'gShow']) { $('#' + k).value = prefs[k]; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; }
   const h = store.get('hist', []);
-  const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : x.mode === 'balade' ? 'Balade' : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
+  const lbl = x => x.test ? 'Test FTP' : (x.mode === 'mixte' ? 'Mixte' : x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : x.mode === 'balade' ? 'Balade' : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
   paintProgress(h); paintAdventure(); paintSync(); paintPoems(); paintGeoSum(); paintFavs(); paintSnap(); paintSummaries();
   const snap = store.get('snap', null);
@@ -1094,7 +1135,8 @@ $('#pSub').addEventListener('click', () => cutTime(150));
 $('#bSub').addEventListener('click', () => cutTime(150));
 $('#pGo').addEventListener('click', resume);
 $('#pConn').addEventListener('click', connect);
-$('#hMode').addEventListener('click', () => { if (ride) setRideMode(MODE_ORDER[(MODE_ORDER.indexOf(ride.mode) + 1) % 3]); });
+const nextMode = r => r.base === 'mixte' ? (r.mode === 'jeu' ? r.calm : 'jeu') : MODE_ORDER[(MODE_ORDER.indexOf(r.mode) + 1) % 3];
+$('#hMode').addEventListener('click', () => { if (ride) setRideMode(nextMode(ride), 'chip'); });
 $('#pMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRideMode(b.dataset.v); });
 $('#hchip').addEventListener('click', () => { if (!sim.on && ble.status !== 'ok') connect(); });
 $('#pEnd').addEventListener('click', () => { if (ride) finish(true); });
@@ -1108,16 +1150,17 @@ $('#eMin').addEventListener('click', e => { const b = e.target.closest('button')
 function prolong(kind) {
   const r = last; if (!r || r.test || !r.done) return;
   if (!sim.on && ble.status !== 'ok') { $('#eMoreMsg').textContent = 'Le Kickr n’est plus connecté : reconnecte-le depuis l’accueil (la séance sera perdue) ou réessaie dans un instant.'; connect(); return; }
-  const sec = moreMin * 60;
+  const sec = moreMin * 60, tEnd = Math.ceil(Math.min(r.t, r.total));
+  if (r.mix) { r.mix = r.mix.filter(p => p[0] < tEnd); const l = r.mix[r.mix.length - 1]; if (l) l[1] = tEnd; r.mix.push([tEnd, tEnd + sec, kind === 'z2' ? 0 : 1]); r.mixI = -1; }
   if (r.t < r.total) { r.segs = r.segs.filter(x => x.t0 < r.t); const l = r.segs[r.segs.length - 1]; if (l) l.dur = Math.max(1, r.t - l.t0); }
   let mode = r.mode;
-  if (kind === 'z2') { r.segs.push(C('Rab · zone 2', sec, .66, 88)); if (mode === 'jeu') mode = 'balade'; }
+  if (kind === 'z2') { r.segs.push(C('Rab · zone 2', sec, .66, 88)); if (mode === 'jeu') mode = r.calm || 'balade'; }
   else {
     r.segs.push(...scaleK(PROGS[0].build(sec - 60, rng(Date.now() % 1e9)), K[r.inten] || 1), C('Souffle', 60, .55, 85));
     const cur = r.mode === 'jeu' ? gameAt(r) : '', pool = GAMES.filter(g => g !== cur); r.game = pool[Math.floor(Math.random() * pool.length)]; mode = 'jeu';
   }
   r.done = false; r.paused = false; r.pauseWhy = ''; r.cd = 3; r.still = 0; r.val = null; r.modified = true; r.dur += moreMin; r.ext = (r.ext || 0) + moreMin;
-  ride = r; recompute(); show('ride'); setRideMode(mode); applyRideView();
+  ride = r; recompute(); show('ride'); setRideMode(mode, 'auto'); applyRideView();
   $('#simbox').classList.toggle('hide', !sim.on); paintGear(); lock(); paintPause(); applyResistance(true); saveSnap();
   toast(kind === 'z2' ? `+${moreMin} min tranquille` : `+${moreMin} min de ${GNAME[r.game] || 'jeu'}`);
 }
@@ -1158,7 +1201,7 @@ function keyBtn(e) {
 document.addEventListener('keydown', e => {
   if (sim.on && riding() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); sim.e = clamp(sim.e + (e.key === 'ArrowUp' ? .05 : -.05), 0, 1.7); $('#simE').value = sim.e; return; }
   const b = keyBtn(e); if (b) { e.preventDefault(); rDown(b); return; }
-  if (screen === 'ride' && ride && !ride.done && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); setRideMode(MODE_ORDER[(MODE_ORDER.indexOf(ride.mode) + 1) % 3]); return; }
+  if (screen === 'ride' && ride && !ride.done && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); setRideMode(nextMode(ride), 'chip'); return; }
   if (screen === 'ride' && ride && !ride.done && (e.key === ' ' || e.key === 'b' || e.key === '.' || (e.key === 'Enter' && riding()))) { e.preventDefault(); ride.paused ? resume() : pause('manuel'); }
 });
 document.addEventListener('keyup', e => { const b = keyBtn(e); if (b) { e.preventDefault(); rUp(b); } });
@@ -2789,10 +2832,10 @@ async function paintGeoSum() {
 /* ---------- Accueil : rejouer, favoris, pastilles, résumés des réglages ---------- */
 const CFG_KEYS = ['mode', 'game', 'prog', 'dur', 'inten', 'ctrl', 'study', 'deck', 'speed', 'tolw', 'amb', 'surp', 'ghost'];
 const cfgOf = o => Object.fromEntries(CFG_KEYS.map(k => [k, o[k]]));
-const MODE_N = { jeu: 'Jeux', neutre: 'Neutre', balade: 'Balade 3D' }, INT_N = { douce: 'Douce', normale: 'Normale', costaud: 'Costaud' };
+const MODE_N = { jeu: 'Jeux', neutre: 'Neutre', balade: 'Balade 3D', mixte: 'Mixte' }, INT_N = { douce: 'Douce', normale: 'Normale', costaud: 'Costaud' };
 const progName = id => (PROGS.find(p => p.id === id) || {}).name || id;
 const studyName = c => c.mode === 'jeu' || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : 'géo · ' + (DECKS[c.deck] || {}).name;
-function cfgText(c) { return [c.mode === 'jeu' ? (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : MODE_N[c.mode], progName(c.prog), c.dur + ' min', studyName(c)].filter(Boolean).join(' · '); }
+function cfgText(c) { return [c.mode === 'jeu' ? (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : c.mode === 'mixte' ? 'Mixte · ' + (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : MODE_N[c.mode], progName(c.prog), c.dur + ' min', studyName(c)].filter(Boolean).join(' · '); }
 function applyCfg(c) { Object.assign(prefs, c); savePrefs(); paintHome(); }
 function launchCfg(c) {
   applyCfg(c);
@@ -2807,7 +2850,7 @@ function paintFavs() {
 }
 function paintSummaries() {
   if (!$('#pills')) return;
-  const c = prefs, pills = [['Mode', MODE_N[c.mode], 'dSeance'], c.mode === 'jeu' ? ['Jeu', c.game === 'rotation' ? 'Rotation' : GNAME[c.game], 'dSeance'] : null, ['Programme', progName(c.prog), 'dSeance'], ['Durée', c.dur + ' min', 'dSeance'], ['Intensité', INT_N[c.inten], 'dSeance'], c.mode !== 'jeu' ? ['Apprendre', studyName(c) || 'rien', 'dLearn'] : null].filter(Boolean);
+  const c = prefs, pills = [['Mode', MODE_N[c.mode], 'dSeance'], c.mode === 'jeu' || c.mode === 'mixte' ? ['Jeu', c.game === 'rotation' ? 'Rotation' : GNAME[c.game], 'dSeance'] : null, ['Programme', progName(c.prog), 'dSeance'], ['Durée', c.dur + ' min', 'dSeance'], ['Intensité', INT_N[c.inten], 'dSeance'], c.mode !== 'jeu' ? ['Apprendre', studyName(c) || 'rien', 'dLearn'] : null].filter(Boolean);
   $('#pills').innerHTML = pills.map(p => `<button data-open="${p[2]}" aria-label="${p[0]} : ${esc(p[1])}">${esc(p[1])} ›</button>`).join('');
   const set = (id, t) => { const e = $('#sv' + id); if (e) e.textContent = t; };
   set('Learn', c.mode === 'jeu' ? 'en Neutre ou Balade' : studyName(c) || 'rien');
@@ -2844,7 +2887,7 @@ refreshGM();
 show('home');
 if (tok()) setTimeout(() => doSync(false), 800);
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { PROF, gradeAt, buildChunk, geoDurs, loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { mixPlan, setRideMode, PROF, gradeAt, buildChunk, geoDurs, loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>
