@@ -32,7 +32,26 @@ button:disabled{opacity:.45;cursor:default}
 
 <style>
 #home{min-height:100%;display:flex;flex-direction:column}
-.hero{position:relative;height:min(46vh,380px);min-height:240px}
+.hero{position:relative;height:min(30vh,220px);min-height:170px}
+.hchips{position:absolute;right:max(4vw,14px);top:14px;display:flex;gap:6px;z-index:1}.hchips .chip{border:0;color:#fff;cursor:pointer}
+.setup.home2{width:min(1180px,100%);display:grid;gap:16px;align-items:start}
+.colA,.colB{display:grid;gap:14px;min-width:0}
+@media (min-width:980px){.home2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:28px}.startbar{grid-column:1/-1}}
+.h2{font-family:Fredoka,system-ui,sans-serif;font-size:30px;font-weight:600;margin:6px 0 0}
+.card{background:var(--bg2);border-radius:20px;padding:16px;display:grid;gap:12px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px}.chead b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+button.smb{min-height:40px;padding:0 12px;font-size:14px;flex:none;white-space:nowrap}
+.replay{width:100%;text-align:left;background:var(--honey);color:#2a1b05;border-radius:20px;padding:16px 18px;display:grid;gap:2px;min-height:auto}
+.replay small{font-size:13px;font-weight:600}.replay b{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600}.replay span{font-size:13px}
+.favs{display:grid;gap:8px}.fav{display:flex;gap:6px}.fav .go{flex:1;text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:10px 14px;display:grid;gap:2px;min-height:auto}
+.fav .go b{font-family:Fredoka,sans-serif;font-size:17px;font-weight:600}.fav .go span{font-size:13px;color:var(--mute)}.fav .x{background:transparent;border:2px solid var(--line);min-width:48px;padding:0;font-size:18px;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pills button{min-height:40px;padding:0 12px;border-radius:99px;background:var(--bg);border:2px solid var(--line);font-size:14px}
+.acc{background:var(--bg2);border-radius:18px}.acc>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-weight:600}
+.acc>summary::-webkit-details-marker{display:none}.acc>summary::after{content:"›";font-size:22px;color:var(--mute);transition:transform .2s}.acc[open]>summary::after{transform:rotate(90deg)}
+.acc>summary>span:first-child{white-space:nowrap}.acc .sv{margin-left:auto;font-weight:400;font-size:13px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.accb{display:grid;gap:18px;padding:4px 16px 18px}.custom .acc{background:var(--bg)}
+.snap{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}.snap .ring{width:58px;height:58px}
+.snap small{display:block;color:var(--mute);font-size:13px}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero .ttl{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:44px;text-shadow:0 3px 18px #000a}
 .hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(#141a3a00,#141a3ae6)}
@@ -53,7 +72,7 @@ input[type=number]{font:inherit;font-size:18px;width:120px;min-height:48px;borde
 .msg{font-size:14px;color:var(--mute);margin:0}
 .msg.err{color:#ffc2d2}
 .banner{background:var(--bg2);border:2px dashed var(--peri);border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 .progs button{flex:none;text-align:left;padding:10px 12px;display:grid;gap:2px;align-content:start}
 .progs b{font-size:16px}.progs span{font-size:12.5px;opacity:.8;line-height:1.3}
 .progs svg{width:100%;height:26px;margin-top:4px}
@@ -98,68 +117,68 @@ button:focus{outline:3px solid var(--honey);outline-offset:2px}
 small.n{font-size:13px;color:var(--mute)}
 </style>
 <section id="home">
-  <div class="hero"><canvas id="hero"></canvas><div class="ttl"><h1>Piou</h1><p>Des mini-séances de 15 à 45 min où tes watts font voler un oiseau.</p></div></div>
-  <div class="setup">
+  <div class="hero"><canvas id="hero"></canvas><div class="ttl"><h1>Piou</h1><p>Des mini-séances de 15 à 45 min où tes watts font voler un oiseau.</p></div>
+    <div class="hchips"><button class="chip" id="hcK"><i class="dot" id="hdot"></i><span id="hstat">Non connecté</span></button><button class="chip" id="hcH"><i class="dot" id="hrdot"></i><span id="hrstat">Pas de cardio</span></button></div></div>
+  <div class="setup home2">
+   <div class="colA">
     <div id="resumeBox" class="banner hide"><span id="resumeTxt"></span><span><button id="resumeGo" class="primary">Reprendre</button> <button id="resumeDrop" class="ghost">Oublier</button></span></div>
-    <section class="adv">
+    <p id="msg" class="msg">Chrome sur PC ou Android. Ferme Zwift et l’appli Wahoo avant de connecter.</p>
+    <h2 class="h2">Ce soir</h2>
+    <div id="replay"></div>
+    <div id="favs" class="favs"></div>
+    <section class="card custom">
+      <div class="chead"><b>Séance sur mesure</b><button id="favSave" class="ghost smb">Enregistrer en favori</button></div>
+      <div id="pills" class="pills"></div>
+      <details class="acc" id="dSeance"><summary><span>Choisir la séance</span><span class="sv" id="svSeance"></span></summary><div class="accb"><div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button></div>
+      <small class="n" id="modeHelp"></small></div><div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
+      <small class="n" id="gameHelp"></small></div><div class="row"><span class="lab">Programme</span><div class="seg progs" data-k="prog" id="progs"></div></div><div class="row"><span class="lab">Durée</span><div class="seg" data-k="dur"><button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button></div></div><div class="row"><span class="lab">Intensité</span><div class="seg" data-k="inten"><button data-v="douce">Douce</button><button data-v="normale">Normale</button><button data-v="costaud">Costaud</button></div></div></div></details>
+    </section>
+   </div>
+   <div class="colB">
+    <section class="card snap" id="advSnap"></section>
+    <details class="acc" id="dLearn"><summary><span>Apprendre pendant la séance</span><span class="sv" id="svLearn"></span></summary><div class="accb"><div class="row studyRow"><span class="lab">Apprendre pendant la séance (modes Neutre et Balade 3D)</span><div class="seg" data-k="study"><button data-v="none">Rien</button><button data-v="poem">Un poème</button><button data-v="geo">Géographie</button></div>
+      <small class="n" id="studyHelp"></small></div>
+    <div class="row geoRow"><span class="lab">Paquet de géographie</span><div class="seg" data-k="deck"><button data-v="pays">Pays sur la carte</button><button data-v="capitales">Capitales</button><button data-v="depts">Départements</button></div>
+      <p class="msg" id="geoSum"></p><small class="n">Mains libres : la question s’affiche, tu réponds dans ta tête, la réponse arrive toute seule. Capitales et départements dans les deux sens.</small></div><div class="row poemRow"><span class="lab">Tes poèmes</span><p class="msg" id="poemSum"></p><div id="poemList" class="plist"></div><small class="n">Touche un poème pour l’apprendre ensuite. Les révisions passent toujours en premier.</small></div></div></details>
+    <details class="acc" id="dPilot"><summary><span>Pilotage et cibles</span><span class="sv" id="svPilot"></span></summary><div class="accb"><div class="row" id="ctrlRow"><span class="lab">Pilotage</span><div class="seg" data-k="ctrl"><button data-v="pow">Watts, résistance libre</button><button data-v="cad">Cadence, ERG</button><button data-v="hr">Cardio</button></div>
+      <small class="n" id="ctrlHelp"></small></div><div class="row"><span class="lab">Largeur des cibles (portes, couloirs)</span><div class="seg" data-k="tolw"><button data-v="etroite">Étroite</button><button data-v="normale">Normale</button><button data-v="large">Large</button></div></div><div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div><div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><button id="btnTest" class="ghost">Faire le test FTP (~20 min)</button></div>
+      <small class="n">Le test : 5 min d’échauffement puis des paliers d’1 min qui montent de 6 % en ERG, jusqu’à ce que tu ne tiennes plus. FTP = 75 % de ta meilleure minute.</small></div><div class="row"><label for="hrmax">Ta FC max (pour le pilotage cardio)</label><div class="conn"><input id="hrmax" type="number" min="140" max="220" step="1" inputmode="numeric"><small class="n">Le cardio réagit avec 20 à 40 s de retard : idéal pour Endurance et Tempo.</small></div></div></div></details>
+    <details class="acc" id="dOpts"><summary><span>Ambiance et options de jeu</span><span class="sv" id="svOpts"></span></summary><div class="accb"><div class="row"><span class="lab">Ambiance</span><div class="seg" data-k="amb"><button data-v="normale">Normale</button><button data-v="douce">Douce</button><button data-v="nuit">Nuit (muet)</button></div>
+      <small class="n">Douce : sons très bas. Nuit : aucun son et écran tamisé, pour ne réveiller personne.</small></div><div class="row gameRow"><span class="lab">Surprises : boss final, étoiles filantes, bonus</span><div class="seg" data-k="surp"><button data-v="true">Oui</button><button data-v="false">Non</button></div></div><div class="row gameRow"><span class="lab">Course contre ton fantôme</span><div class="seg" data-k="ghost"><button data-v="false">Non</button><button data-v="true">Oui</button></div>
+      <small class="n" id="ghostInfo"></small></div></div></details>
+    <details class="acc" id="dGear"><summary><span>Matériel</span><span class="sv" id="svGear"></span></summary><div class="accb"><div class="row">
+      <span class="lab">Home trainer</span>
+      <div class="conn"><button id="btnConn" class="primary">Connecter le Kickr</button><button id="btnDemo" class="ghost">Essayer en démo</button></div>
+      
+    </div><div class="row"><span class="lab">Cardio (optionnel)</span>
+      <div class="conn"><button id="btnHR" class="ghost">Connecter la cardio (Garmin)</button></div>
+      <small class="n">Sur ta montre : menu des commandes (appui long sur LIGHT) → « Diffuser la fréquence cardiaque ». Selon le modèle, l’option est aussi dans Réglages → Capteurs.</small></div><div class="row"><span class="lab">Télécommande (optionnel)</span>
+      <div class="conn"><button id="btnClick" class="ghost">Connecter un Zwift Click</button></div>
+      <details class="help"><summary>Comment ça marche ?</summary>
+        <p><b>En séance</b> : + / − = plus dur / plus facile (vitesses en mode watts, intensité ±5 % en ERG). <b>Appui long</b> = pause.</p>
+        <p><b>En pause et dans les menus</b> : + / − pour choisir, <b>appui long</b> pour valider.</p>
+        <p><b>Click v2 (kit Cog)</b> : il passe par une liaison chiffrée de Zwift que Piou ne contourne pas. Deux solutions : une télécommande de présentation Bluetooth (Page ↑ / Page ↓) ou l’appli BikeControl réglée sur ces touches. Au clavier : flèches ou + / −, Espace = pause.</p>
+      </details></div></div></details>
+    <details class="acc" id="dAdv"><summary><span>Aventure</span><span class="sv" id="svAdv"></span></summary><div class="accb"><section class="adv">
       <div id="advTop" class="advtop"></div>
       <div class="row"><span class="lab">Le voyage de Piou</span><div id="map" class="map"></div><p id="mapTxt" class="msg"></p></div>
       <div class="row"><span class="lab">Quêtes de la semaine (+100 XP chacune)</span><ul id="quests" class="quests"></ul></div>
       <div class="row"><span class="lab" id="calLab">Calendrier</span><div id="avent" class="avent"></div><p id="aventTxt" class="msg"></p></div>
       <div class="row"><span class="lab">Ton objectif : séances par semaine</span><div class="seg" data-k="goal"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
         <small class="n">Il règle l’anneau de la semaine, la série, la taille des quêtes et le nombre de cases du calendrier (objectif × 4 par mois).</small></div>
-    </section>
-    <div class="row">
-      <span class="lab">Home trainer</span>
-      <div class="conn"><button id="btnConn" class="primary">Connecter le Kickr</button><button id="btnDemo" class="ghost">Essayer en démo</button><span class="chip"><i class="dot" id="hdot"></i><span id="hstat">Non connecté</span></span></div>
-      <p id="msg" class="msg">Chrome sur PC ou Android. Ferme Zwift et l’appli Wahoo avant de connecter.</p>
-    </div>
-    <div class="row"><span class="lab">Cardio (optionnel)</span>
-      <div class="conn"><button id="btnHR" class="ghost">Connecter la cardio (Garmin)</button><span class="chip"><i class="dot" id="hrdot"></i><span id="hrstat">Pas de cardio</span></span></div>
-      <small class="n">Sur ta montre : menu des commandes (appui long sur LIGHT) → « Diffuser la fréquence cardiaque ». Selon le modèle, l’option est aussi dans Réglages → Capteurs.</small></div>
-    <div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button></div>
-      <small class="n" id="modeHelp"></small></div>
-    <div class="row poemRow"><span class="lab">Apprendre un poème pendant la séance</span><div class="seg" data-k="poem"><button data-v="false">Non</button><button data-v="true">Oui</button></div>
-      <small class="n">Sans clic ni voix : le texte défile tout seul (lire, réciter avec les initiales, vérifier, puis sans aide). Il se met en pause pendant les efforts durs.</small></div>
-    <div class="row poemRow"><span class="lab">Tes poèmes</span><p class="msg" id="poemSum"></p><div id="poemList" class="plist"></div><small class="n">Touche un poème pour l’apprendre ensuite. Les révisions passent toujours en premier.</small></div>
-    <div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
-      <small class="n" id="gameHelp"></small></div>
-    <div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div>
-    <div class="row"><span class="lab">Largeur des cibles (portes, couloirs)</span><div class="seg" data-k="tolw"><button data-v="etroite">Étroite</button><button data-v="normale">Normale</button><button data-v="large">Large</button></div></div>
-    <div class="row" id="ctrlRow"><span class="lab">Pilotage</span><div class="seg" data-k="ctrl"><button data-v="pow">Watts, résistance libre</button><button data-v="cad">Cadence, ERG</button><button data-v="hr">Cardio</button></div>
-      <small class="n" id="ctrlHelp"></small></div>
-    <div class="row"><span class="lab">Programme</span><div class="seg progs" data-k="prog" id="progs"></div></div>
-    <div class="row"><span class="lab">Durée</span><div class="seg" data-k="dur"><button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button></div></div>
-    <div class="row"><span class="lab">Intensité</span><div class="seg" data-k="inten"><button data-v="douce">Douce</button><button data-v="normale">Normale</button><button data-v="costaud">Costaud</button></div></div>
-    <div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><button id="btnTest" class="ghost">Faire le test FTP (~20 min)</button></div>
-      <small class="n">Le test : 5 min d’échauffement puis des paliers d’1 min qui montent de 6 % en ERG, jusqu’à ce que tu ne tiennes plus. FTP = 75 % de ta meilleure minute.</small></div>
-    <div class="row"><label for="hrmax">Ta FC max (pour le pilotage cardio)</label><div class="conn"><input id="hrmax" type="number" min="140" max="220" step="1" inputmode="numeric"><small class="n">Le cardio réagit avec 20 à 40 s de retard : idéal pour Endurance et Tempo.</small></div></div>
-    <div class="row"><span class="lab">Ambiance</span><div class="seg" data-k="amb"><button data-v="normale">Normale</button><button data-v="douce">Douce</button><button data-v="nuit">Nuit (muet)</button></div>
-      <small class="n">Douce : sons très bas. Nuit : aucun son et écran tamisé, pour ne réveiller personne.</small></div>
-    <div class="row gameRow"><span class="lab">Surprises : boss final, étoiles filantes, bonus</span><div class="seg" data-k="surp"><button data-v="true">Oui</button><button data-v="false">Non</button></div></div>
-    <div class="row gameRow"><span class="lab">Course contre ton fantôme</span><div class="seg" data-k="ghost"><button data-v="false">Non</button><button data-v="true">Oui</button></div>
-      <small class="n" id="ghostInfo"></small></div>
-    <div class="row"><span class="lab">Télécommande (optionnel)</span>
-      <div class="conn"><button id="btnClick" class="ghost">Connecter un Zwift Click</button></div>
-      <details class="help"><summary>Comment ça marche ?</summary>
-        <p><b>En séance</b> : + / − = plus dur / plus facile (vitesses en mode watts, intensité ±5 % en ERG). <b>Appui long</b> = pause.</p>
-        <p><b>En pause et dans les menus</b> : + / − pour choisir, <b>appui long</b> pour valider.</p>
-        <p><b>Click v2 (kit Cog)</b> : il passe par une liaison chiffrée de Zwift que Piou ne contourne pas. Deux solutions : une télécommande de présentation Bluetooth (Page ↑ / Page ↓) ou l’appli BikeControl réglée sur ces touches. Au clavier : flèches ou + / −, Espace = pause.</p>
-      </details></div>
-    <div class="row"><span class="lab">Tenues de Piou</span><div id="coll" class="coll"></div></div>
-    <div class="row"><span class="lab">Décor</span><div id="decors" class="decors"></div><small class="n">Chaque étape du voyage débloque un décor. « Auto » prend celui de l’étape où tu es.</small></div>
-    <div class="startbar"><button id="btnStart" class="primary" disabled>C’est parti</button></div>
-    <div class="row"><span class="lab">Kilomètres cumulés (12 dernières semaines)</span><div id="kmChart" class="kmc"></div><div id="kmLeg" class="kmleg"></div></div>
-    <div class="row"><span class="lab">Tes progrès</span><div class="stats mini" id="prog3"></div><ul class="hist" id="recs"></ul></div>
-    <div class="row"><span class="lab">Dernières séances</span><ul class="hist" id="hist"></ul></div>
-    <div class="row"><span class="lab">Synchronisation entre appareils (Gist GitHub privé)</span>
+    </section></div></details>
+    <details class="acc" id="dColl"><summary><span>Tenues et décor</span><span class="sv" id="svColl"></span></summary><div class="accb"><div class="row"><span class="lab">Tenues de Piou</span><div id="coll" class="coll"></div></div><div class="row"><span class="lab">Décor</span><div id="decors" class="decors"></div><small class="n">Chaque étape du voyage débloque un décor. « Auto » prend celui de l’étape où tu es.</small></div></div></details>
+    <details class="acc" id="dHist"><summary><span>Progrès et historique</span><span class="sv" id="svHist"></span></summary><div class="accb"><div class="row"><span class="lab">Kilomètres cumulés (12 dernières semaines)</span><div id="kmChart" class="kmc"></div><div id="kmLeg" class="kmleg"></div></div><div class="row"><span class="lab">Tes progrès</span><div class="stats mini" id="prog3"></div><ul class="hist" id="recs"></ul></div><div class="row"><span class="lab">Dernières séances</span><ul class="hist" id="hist"></ul></div></div></details>
+    <details class="acc" id="dSync"><summary><span>Synchronisation</span><span class="sv" id="svSync"></span></summary><div class="accb"><div class="row"><span class="lab">Synchronisation entre appareils (Gist GitHub privé)</span>
       <div class="conn" id="syncOff"><input id="tokIn" type="password" placeholder="Colle ton jeton GitHub" autocomplete="off" spellcheck="false"><button id="tokGo" class="ghost">Activer</button></div>
       <div class="conn hide" id="syncOn"><button id="syncNow" class="ghost">Synchroniser maintenant</button><button id="syncStop" class="ghost">Déconnecter cet appareil</button></div>
       <p class="msg" id="syncMsg"></p>
       <details class="help"><summary>Créer le jeton (une seule fois)</summary>
         <p>Sur github.com : photo de profil → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</p>
         <p>Nom : Piou. Expiration : 1 an. Dans « Account permissions », mets <b>Gists</b> sur <b>Read and write</b>, rien d’autre. Génère, copie le jeton, colle-le ici puis « Activer ». Fais pareil sur l’autre ordinateur avec le même jeton.</p>
-        <p>Piou crée un Gist privé « Piou – sauvegarde » et le met à jour à l’ouverture et à la fin de chaque séance. Le jeton reste dans ce navigateur et ne donne accès qu’à tes Gists : évite-le sur un ordinateur partagé.</p></details></div>
+        <p>Piou crée un Gist privé « Piou – sauvegarde » et le met à jour à l’ouverture et à la fin de chaque séance. Le jeton reste dans ce navigateur et ne donne accès qu’à tes Gists : évite-le sur un ordinateur partagé.</p></details></div></div></details>
+   </div>
+   <div class="startbar"><button id="btnStart" class="primary">C’est parti</button></div>
   </div>
 </section>
 
@@ -178,6 +197,10 @@ small.n{font-size:13px;color:var(--mute)}
 .pl.blank i{display:block;height:.55em;margin:.4em 0;border-radius:4px;background:#ffffff1f;width:80%}
 .pbar{height:4px;border-radius:2px;background:#ffffff1a;margin-top:10px;overflow:hidden}.pbar i{display:block;height:100%;width:calc(var(--pf,0)*100%);background:var(--honey)}
 #dash.withpoem .dmain{visibility:hidden}
+.geo .gq{margin:2px 0 8px;font-family:Fredoka,sans-serif;font-size:clamp(22px,3.2vw,30px);font-weight:600;line-height:1.15}
+.gmap{height:clamp(170px,30vh,300px);border-radius:12px;background:#0b2246;overflow:hidden}.gmap svg{width:100%;height:100%;display:block;transition:none}
+.gmap path{fill:#33407e;stroke:#0b2246;stroke-width:.4;vector-effect:non-scaling-stroke}.gmap path.hi{fill:#ffb347;stroke:#fff;stroke-width:2}
+.ga{margin:10px 0 0;font-family:Fredoka,sans-serif;font-size:clamp(24px,3.6vw,34px);font-weight:600;color:#7a7fb8;min-height:1.2em}.ga.on{color:#ffe2b8}
 .bgauge{position:absolute;left:50%;transform:translateX(-50%);bottom:186px;width:min(520px,84vw);height:18px;border-radius:9px;background:#00000055}
 .bgauge i{position:absolute;top:0;bottom:0;border-radius:9px;border:2px solid #6ee7a8;background:#6ee7a855}
 .bgauge b{position:absolute;top:-7px;width:6px;height:32px;border-radius:3px;background:var(--honey);transform:translateX(-3px);transition:left .4s}
@@ -233,6 +256,7 @@ small.n{font-size:13px;color:var(--mute)}
   </div>
   <div class="hud"><div class="blk" id="hblk">–</div><div><div class="clock" id="hclock">0:00</div><div style="text-align:right"><button class="chip" id="hchip"><i class="dot" id="rdot"></i><span id="rstat">–</span></button></div></div></div>
   <div id="poem" class="poem hide"></div>
+  <div id="geoBox" class="poem geo hide"><div class="phead" id="gh"></div><p class="plab" id="glab"></p><p class="gq" id="gq"></p><div class="gmap" id="gmap"></div><p class="ga" id="ga"></p><div class="pbar"><i></i></div></div>
   <div id="bgauge" class="bgauge hide"><i id="bband"></i><b id="bmark"></b></div>
   <canvas id="prof"></canvas>
   <div class="live" id="hlive"></div>
@@ -283,7 +307,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ poem: false, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ study: 'none', deck: 'capitales', favs: [], lastCfg: null, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+if (prefs.poem === true && prefs.study === 'none') prefs.study = 'poem'; delete prefs.poem;
 const savePrefs = () => { store.set('prefs', prefs); store.set('prefsAt', Date.now()); };
 
 /* ---------- Données en direct (Kickr ou démo) ---------- */
@@ -512,14 +537,16 @@ function newRide(snap, opt = {}) {
       t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3, lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gv: [], gsc: [],
       gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null, seed: 0 };
   } else if (snap) {
-    ride = { ...snap, ps: null, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
+    ride = { ...snap, ps: null, gs: null, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
   } else {
     const gh = prefs.ghost && prefs.mode === 'jeu' ? store.get(ghostKey(prefs), null) : null;
     const seed = gh ? gh.seed : Math.floor(Math.random() * 1e9);
-    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, poem: prefs.poem && prefs.mode !== 'jeu', dist: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
+    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, poem: prefs.mode !== 'jeu' && prefs.study === 'poem', geo: prefs.mode !== 'jeu' && prefs.study === 'geo' ? prefs.deck : null, gs: null, dist: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
       segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
+  if (!snap && !opt.test) { prefs.lastCfg = cfgOf(prefs); savePrefs(); }
+  if (ride.geo) loadGeo().catch(() => { ride && (ride.geoErr = true); });
   recompute(); show('ride');
   if (!snap && !opt.test) { refreshGM(); const c = GM.cal, nb = c.opened.length + 1; if (nb <= c.N && c.openDay(nb) <= new Date().getDate()) setTimeout(() => toast(`Défi du calendrier (case ${nb}) : ${defiOf(nb, c.m)[0]}`), 3600); }
   $('#ride').classList.toggle('test', !!ride.test); $('#ride').classList.toggle('nuit', prefs.amb === 'nuit');
@@ -606,7 +633,7 @@ function finish(early) {
   if (r.mode === 'jeu') cells.push([r.score, 'étoiles']);
   cells.push([km.toFixed(1) + ' km', 'distance virtuelle']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
-  last = r; ride = null; worldStop(); paintPoem(null); show('end');
+  last = r; ride = null; worldStop(); paintPoem(null); paintGeo(null); show('end');
   if (r.t >= 60) setTimeout(() => doSync(false), 500);
 }
 function saveSnap() {
@@ -622,7 +649,7 @@ function step(dt) {
   const raw = r.ctrl === 'pow' ? d.p / r.ftp : r.ctrl === 'hr' ? d.hr : d.c;
   r.val = r.val == null ? raw : r.val + (raw - r.val) * (1 - Math.exp(-dt / 0.7));
   r.pw = d.p; r.cad = d.c; r.hr = d.hr;
-  poemStep(r, dt, !r.test && targetAt(r.t).f >= .95);
+  poemStep(r, dt, !r.test && targetAt(r.t).f >= .95); geoStep(r, dt, !r.test && targetAt(r.t).f >= .95);
   const moving = d.p >= 15 || d.c >= 20;
   if (!r.paused && r.cd <= 0) { r.still = moving ? 0 : (r.still || 0) + dt; if (r.still > 4) { if (r.test && r.t > 300) return finish(false); pause('auto'); } }
   if (r.paused && (r.pauseWhy === 'auto' || r.pauseWhy === 'back')) { r.moveFor = moving ? (r.moveFor || 0) + dt : 0; if (r.moveFor > 1.5 && (sim.on || ble.status === 'ok')) resume(); }
@@ -852,7 +879,7 @@ function paintHud() {
     $('#bband').style.cssText = `left:${pc(g.v - g.tol)}%;width:${pc(g.v + g.tol) - pc(g.v - g.tol)}%;border-color:${zoneCol(g.f)};background:${zoneCol(g.f)}55`;
     $('#bmark').style.left = pc(r.val ?? lo) + '%';
   }
-  paintPoem(r);
+  paintPoem(r); paintGeo(r);
   $('#hlive').innerHTML = r.mode === 'balade' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${(((W3 && W3.v) || 0) * 3.6).toFixed(1)}<small>km/h</small></span><span>${((r.dist || 0) / 1000).toFixed(2)}<small>km</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : r.mode === 'jeu' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${Math.round(r.cad || 0)}<small>rpm</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : '';
   if (r.mode === 'neutre') {
     const pow = r.ctrl === 'pow', v = pow ? (r.pw || 0) : r.ctrl === 'hr' ? (r.hr || 0) : (r.cad || 0);
@@ -906,13 +933,16 @@ function paintStatus() {
   const map = { ok: ['ok', 'Connecté'], connecting: ['wait', 'Connexion…'], lost: ['bad', 'Perdu, reconnexion…'], idle: ['', 'Non connecté'] };
   const [cls, txt] = sim.on ? ['wait', 'Démo'] : map[ble.status];
   for (const [d, s] of [['#hdot', '#hstat'], ['#rdot', '#rstat']]) { $(d).className = 'dot ' + cls; $(s).textContent = txt; }
-  $('#btnStart').disabled = !(sim.on || ble.status === 'ok');
+  $('#btnStart').textContent = sim.on || ble.status === 'ok' ? 'C’est parti' : 'Connecter le Kickr pour démarrer'; paintSummaries();
   $('#btnConn').textContent = ble.status === 'ok' ? 'Connecté ✓' : 'Connecter le Kickr';
 }
 function paintSeg() {
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(prefs[g.dataset.k]) === b.dataset.v)));
   document.querySelectorAll('.gameRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'jeu'));
-  document.querySelectorAll('.poemRow').forEach(e => e.classList.toggle('hide', prefs.mode === 'jeu'));
+  document.querySelectorAll('.poemRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'poem'));
+  document.querySelectorAll('.geoRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'geo'));
+  $('#studyHelp').textContent = prefs.mode === 'jeu' ? 'S’active quand le mode est Neutre ou Balade 3D (les jeux demandent toute ton attention).' : { none: 'Rien d’autre que la route.', poem: 'Le poème défile tout seul, sans clic ni voix.', geo: 'Cartes mémoire mains libres, avec carte du monde ou de France.' }[prefs.study];
+  paintSummaries();
   $('#modeHelp').textContent = { jeu: 'Six mini-jeux pilotés par ton effort, avec surprises et fantôme.', neutre: 'Les chiffres en grand, rien d’autre. Idéal pour apprendre un poème.', balade: 'Tu roules sur un sentier côtier breton en cubes, à la vitesse de tes watts. Avec ou sans poème.' }[prefs.mode];
   $('#gameHelp').textContent = { piou: 'Passe dans les portes et ramasse les étoiles.', orbite: 'Garde la fusée dans le couloir lumineux : 1 étoile par seconde.', corde: 'Reste dans la cible pour tirer la corde. Trop faible, le corbeau gagne.', runner: 'Cours devant l’orage. Dans la cible, Piou saute les haies ; les ravins arrivent pendant les sprints.', col: 'Le Kickr durcit vraiment avec la pente. Une étoile par seconde dans la cible, bonus à chaque lacet.', rythme: 'Des notes tombent au tempo de la cadence cible : pédale juste pour faire « Parfait ». Marche même en mode watts.', rotation: 'Les six jeux tournent toutes les 3 minutes.' }[prefs.game];
   $('#ctrlHelp').textContent = { pow: 'Pousse plus fort pour monter. Le Kickr reste en mode libre avec des vitesses virtuelles (+/−).', cad: 'Le Kickr impose les watts (ERG), tu montes en pédalant plus vite. Relâché automatiquement si ta cadence s’effondre.', hr: 'L’oiseau suit ton cœur (montre Garmin). Résistance libre avec vitesses. Cibles calculées depuis ta FC max.' }[prefs.ctrl];
@@ -930,7 +960,7 @@ function paintHome() {
   const h = store.get('hist', []);
   const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : x.mode === 'balade' ? 'Balade' : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
-  paintProgress(h); paintAdventure(); paintSync(); paintPoems();
+  paintProgress(h); paintAdventure(); paintSync(); paintPoems(); paintGeoSum(); paintFavs(); paintSnap(); paintSummaries();
   const snap = store.get('snap', null);
   const ok = snap && Date.now() - snap.savedAt < 3 * 3600e3 && snap.t > 30;
   $('#resumeBox').classList.toggle('hide', !ok);
@@ -952,7 +982,7 @@ function shift(d) { if (!ride) return; ride.gear = clamp(ride.gear + d, 1, 12); 
 
 document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const v = b.dataset.v; prefs[g.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; savePrefs(); paintSeg(); if (g.dataset.k === 'goal') paintAdventure();
+  const v = b.dataset.v; prefs[g.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; savePrefs(); paintSeg(); if (g.dataset.k === 'goal') paintAdventure(); if (g.dataset.k === 'deck' || g.dataset.k === 'study') paintGeoSum();
 }));
 $('#hrmax').addEventListener('change', e => { prefs.hrmax = clamp(Math.round(+e.target.value || 185), 140, 220); e.target.value = prefs.hrmax; savePrefs(); });
 $('#btnTest').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return say('Connecte d’abord le Kickr (ou lance la démo).', true); unlockAudio(); newRide(null, { test: true }); });
@@ -962,7 +992,7 @@ $('#eFit').addEventListener('click', () => { if (last) downloadFit(last); });
 $('#ftp').addEventListener('change', e => { prefs.ftp = clamp(Math.round(+e.target.value || 200), 80, 500); e.target.value = prefs.ftp; savePrefs(); });
 $('#btnConn').addEventListener('click', () => { if (ble.status !== 'ok') connect(); });
 $('#btnDemo').addEventListener('click', () => { sim.on = true; paintStatus(); say('Mode démo : règle ton « effort » avec le curseur ou les flèches ↑ ↓.'); });
-$('#btnStart').addEventListener('click', () => { unlockAudio(); newRide(null); });
+$('#btnStart').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return connect(); unlockAudio(); newRide(null); });
 $('#resumeGo').addEventListener('click', () => { unlockAudio(); newRide(store.get('snap', null)); });
 $('#resumeDrop').addEventListener('click', () => { store.del('snap'); paintHome(); });
 $('#bPause').addEventListener('click', () => ride && (ride.paused ? resume() : pause('manuel')));
@@ -1576,7 +1606,7 @@ async function gh(path, opt = {}) {
 function localData() {
   const ghosts = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('piou.ghost.')) ghosts[k.slice(5)] = JSON.parse(localStorage.getItem(k)); } } catch {}
-  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0) };
+  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0), geo: store.get('geo', { c: {} }) };
 }
 function mergeData(a, b) {
   const byD = new Map();
@@ -1590,7 +1620,9 @@ function mergeData(a, b) {
     const A = ((pa.p || {})[id] || { st: [] }).st, Bs = ((pb.p || {})[id] || { st: [] }).st;
     poems.p[id] = { st: Array.from({ length: Math.max(A.length, Bs.length) }, (_, i) => { const x = A[i], y = Bs[i]; return !x ? y : !y ? x : (y.n > x.n || (y.n === x.n && y.lvl > x.lvl)) ? y : x; }) };
   }
-  return { hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
+  const ga = (a.geo || { c: {} }).c, gb = (b.geo || { c: {} }).c, geo = { c: { ...ga } };
+  for (const [k, v] of Object.entries(gb)) if (!geo.c[k] || v.n > geo.c[k].n) geo.c[k] = v;
+  return { geo, hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
 }
 async function readGistFile(f) {
   if (!f) return null;
@@ -1615,8 +1647,8 @@ async function doSync(manual) {
     store.set('hist', m.hist);
     if (m.prefs) { Object.assign(prefs, m.prefs); store.set('prefs', prefs); store.set('prefsAt', m.prefsAt); }
     for (const [k, g] of Object.entries(m.ghosts)) store.set(k, g);
-    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt);
-    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
+    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt); store.set('geo', m.geo);
+    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt, geo: m.geo }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
     if (id) await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) });
     else id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: SYNC_DESC, public: false, files }) })).id;
     store.set('gist', id); store.set('syncAt', Date.now());
@@ -2166,7 +2198,7 @@ function poemStep(r, dt, hard) {
 function paintPoem(r) {
   const box = $('#poem'); if (!box) return;
   const on = !!(r && r.poem && !r.done); box.classList.toggle('hide', !on);
-  $('#dash').classList.toggle('withpoem', on);
+  $('#dash').classList.toggle('withpoem', on || !!(r && r.geo && !r.done));
   if (!on) return;
   const ps = r.ps;
   if (!ps || ps.idle || !ps.job) { if (ps && ps.dirty !== 'idle') { box.innerHTML = '<p class="plab">Tout est su ou révisé pour aujourd’hui. Bravo ! Profite de la route.</p>'; ps.dirty = 'idle'; } return; }
@@ -2381,12 +2413,172 @@ function worldFrame(dt, r) {
   W3.renderer.render(W3.scene, W3.camera);
 }
 
+/* ---------- Géographie : cartes mémoire mains libres ----------
+   Question, temps de réflexion, réponse : tout défile seul. Chaque nouvelle carte est montrée,
+   puis redemandée plus tard dans la séance (≈20 s puis ≈90 s), puis révisée à J+1, 3, 7, 14, 30, 60. */
+let GEO = null, geoLoading = null;
+function loadGeo() {
+  if (GEO) return Promise.resolve(GEO);
+  return geoLoading || (geoLoading = fetch('geo.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => (GEO = j)).catch(e => { geoLoading = null; throw e; }));
+}
+const DECKS = {
+  pays: { name: 'Pays sur la carte', items: () => GEO.countries.filter(c => c.i).map(c => ({ id: 'p:' + c.a, map: 'w', hi: c.i, bb: c.b, hiQ: true, q: 'Quel est ce pays ?', a: c.n, tag: c.k })) },
+  capitales: { name: 'Capitales', items: () => GEO.countries.flatMap(c => [
+    { id: 'c>' + c.a, map: 'w', hi: c.i, bb: c.b, hiQ: true, q: `Quelle est la capitale : ${c.n} ?`, a: c.c, tag: c.k },
+    { id: 'c<' + c.a, map: 'w', hi: c.i, bb: c.b, hiQ: false, q: `${c.c} est la capitale de… ?`, a: c.n, tag: c.k, after: 'c>' + c.a }]) },
+  depts: { name: 'Départements', items: () => GEO.depts.flatMap(d => [
+    { id: 'd>' + d.c, map: 'f', hi: d.c, bb: d.b, hiQ: true, q: `Département ${d.c} ?`, a: `${d.n} · ${d.p}`, tag: d.b ? '' : 'Outre-mer' },
+    { id: 'd<' + d.c, map: 'f', hi: d.c, bb: d.b, hiQ: true, q: `${d.n} : numéro et chef-lieu ?`, a: `${d.c} · ${d.p}`, tag: d.b ? '' : 'Outre-mer', after: 'd>' + d.c }]) },
+};
+const gget = () => store.get('geo', { c: {} });
+const gset = G => { store.set('geo', G); store.set('geoAt', Date.now()); };
+function deckStats(deck) {
+  if (!GEO) return null;
+  const G = gget(), its = DECKS[deck].items(), now = Date.now();
+  let known = 0, due = 0;
+  for (const it of its) { const s = G.c[it.id]; if (s && s.lvl > 0) { known++; if (s.due <= now) due++; } }
+  return { known, due, total: its.length };
+}
+function geoNext(r) {
+  const gs = r.gs, G = gget(), now = Date.now(), t = r.t;
+  const lr = gs.learn.filter(x => x.at <= t).sort((a, b) => a.at - b.at)[0];
+  if (lr) return { it: lr.it, kind: 'test', l: lr };
+  const due = gs.items.filter(it => { const s = G.c[it.id]; return s && s.lvl > 0 && s.due <= now && !gs.done.has(it.id); }).sort((a, b) => G.c[a.id].due - G.c[b.id].due)[0];
+  if (due) return { it: due, kind: 'review' };
+  if (gs.learn.length < 5) {
+    const nw = gs.items.find(it => { const s = G.c[it.id]; return (!s || !s.lvl) && !gs.done.has(it.id) && !gs.learn.some(x => x.it.id === it.id) && (!it.after || (G.c[it.after] && G.c[it.after].lvl > 0)); });
+    if (nw) return { it: nw, kind: 'intro' };
+  }
+  const soon = gs.learn.sort((a, b) => a.at - b.at)[0];
+  return soon ? { it: soon.it, kind: 'test', l: soon } : null;
+}
+function geoStep(r, dt, hard) {
+  if (!r.geo) return;
+  if (!GEO) { loadGeo().catch(() => { r.geoErr = true; }); return; }
+  const gs = r.gs || (r.gs = { items: DECKS[r.geo].items(), learn: [], done: new Set(), cur: null, ph: 'q', el: 0, n: 0, dirty: true });
+  if (r.paused || r.cd > 0) return;
+  if (hard) { if (!gs.hold) { gs.hold = true; gs.dirty = true; } return; }
+  if (gs.hold) { gs.hold = false; gs.ph = gs.cur && gs.cur.kind === 'intro' ? 'intro' : 'q'; gs.el = 0; gs.dirty = true; }
+  if (!gs.cur) { gs.cur = geoNext(r); gs.ph = gs.cur && gs.cur.kind === 'intro' ? 'intro' : 'q'; gs.el = 0; gs.dirty = true; if (!gs.cur) return; }
+  gs.el += dt;
+  const think = gs.cur.it.map === 'w' && gs.cur.it.id.startsWith('p:') ? 6.5 : 5.5, durs = { intro: 6, q: think, a: 3.5 };
+  if (gs.el < durs[gs.ph]) return;
+  gs.el = 0; gs.dirty = true;
+  if (gs.ph === 'q') { gs.ph = 'a'; return; }
+  // fin de la carte : on met à jour la mémoire
+  const c = gs.cur, G = gget(), s = G.c[c.it.id] || (G.c[c.it.id] = { lvl: 0, due: 0, n: 0 });
+  s.n++;
+  if (c.kind === 'intro') gs.learn.push({ it: c.it, at: r.t + 20, step: 0 });
+  else if (c.kind === 'test') {
+    if (c.l.step === 0) { c.l.step = 1; c.l.at = r.t + 90; }
+    else { gs.learn.splice(gs.learn.indexOf(c.l), 1); s.lvl = 1; s.due = Date.now() + 864e5 - 3 * 36e5; gs.done.add(c.it.id); gs.n++; }
+  } else { s.lvl = Math.min(6, s.lvl + 1); s.due = Date.now() + IVL[s.lvl] * 864e5 - 3 * 36e5; gs.done.add(c.it.id); gs.n++; }
+  gset(G); r.geoDone = gs.n;
+  gs.cur = null;
+}
+/* affichage : la carte SVG est construite une seule fois, on ne change que le surlignage et le cadrage */
+let geoMapKind = '';
+function geoMapSvg(kind) {
+  const M = kind === 'w' ? GEO.world : GEO.france;
+  const paths = M.p.map(p => `<path data-g="${kind === 'w' ? p.i : p.c}" d="${p.d}"/>`).join('');
+  return `<svg id="gsvg" viewBox="0 0 ${M.w} ${M.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte">${paths}</svg>`;
+}
+function geoView(it) {
+  const M = it.map === 'w' ? GEO.world : GEO.france, box = $('#gmap'), ar = (box.clientWidth || 600) / (box.clientHeight || 300);
+  if (it.map === 'f' || !it.bb) return `0 0 ${M.w} ${M.h}`;
+  const [x0, y0, x1, y1] = it.bb, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  let w = Math.max((x1 - x0) * 3, (y1 - y0) * 3 * ar, 70); w = Math.min(w, M.w); let h = w / ar;
+  if (h > M.h) { h = M.h; w = h * ar; }
+  const x = clamp(cx - w / 2, 0, Math.max(0, M.w - w)), y = clamp(cy - h / 2, 0, Math.max(0, M.h - h));
+  return `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+}
+function paintGeo(r) {
+  const box = $('#geoBox'); if (!box) return;
+  const on = !!(r && r.geo && !r.done); box.classList.toggle('hide', !on);
+  if (on) $('#dash').classList.add('withpoem');
+  if (!on) return;
+  if (!GEO) { $('#gq').textContent = r.geoErr ? 'Les cartes ne se chargent pas ici : ouvre Piou depuis son adresse GitHub.' : 'Chargement des cartes…'; return; }
+  const gs = r.gs; if (!gs) return;
+  const c = gs.cur, prog = c ? clamp(gs.el / ({ intro: 6, q: c.it.id.startsWith('p:') ? 6.5 : 5.5, a: 3.5 }[gs.ph]), 0, 1) : 0;
+  box.style.setProperty('--pf', (gs.hold ? 0 : prog).toFixed(3));
+  if (!gs.dirty) return; gs.dirty = false;
+  const st = deckStats(r.geo);
+  $('#gh').innerHTML = `<b>${esc(DECKS[r.geo].name)}</b><span>${st.known}/${st.total} appris${gs.n ? ` · ${gs.n} aujourd’hui` : ''}</span>`;
+  if (!c) { $('#gq').textContent = 'Tout est révisé pour aujourd’hui. Bravo !'; $('#ga').textContent = ''; return; }
+  if (geoMapKind !== c.it.map) { $('#gmap').innerHTML = geoMapSvg(c.it.map); geoMapKind = c.it.map; }
+  const svg = $('#gsvg'), show = c.it.hiQ || gs.ph !== 'q';
+  svg.querySelectorAll('.hi').forEach(p => p.classList.remove('hi'));
+  if (show && c.it.hi) svg.querySelectorAll(`[data-g="${c.it.hi}"]`).forEach(p => { p.classList.add('hi'); p.parentNode.appendChild(p); });
+  svg.setAttribute('viewBox', show ? geoView(c.it) : `0 0 ${(c.it.map === 'w' ? GEO.world : GEO.france).w} ${(c.it.map === 'w' ? GEO.world : GEO.france).h}`);
+  $('#glab').textContent = gs.hold ? 'Effort ! La géo t’attend, elle reprend à la récup.' : { intro: 'Nouveau : regarde et retiens', q: c.kind === 'review' ? 'Révision : réponds dans ta tête' : 'Réponds dans ta tête', a: 'Réponse' }[gs.ph];
+  $('#gq').textContent = c.it.q + (c.it.tag && c.it.tag === 'Outre-mer' ? ' (outre-mer)' : '');
+  $('#ga').textContent = gs.ph === 'q' && !gs.hold ? '…' : c.it.a;
+  $('#ga').classList.toggle('on', gs.ph !== 'q');
+}
+async function paintGeoSum() {
+  const el = $('#geoSum'); if (!el) return;
+  try { await loadGeo(); } catch { el.textContent = 'Les cartes se chargent depuis l’adresse GitHub de Piou.'; return; }
+  el.textContent = Object.keys(DECKS).map(k => { const s = deckStats(k); return `${DECKS[k].name} : ${s.known}/${s.total}${s.due ? ` (${s.due} à réviser)` : ''}`; }).join(' · ');
+}
+
+/* ---------- Accueil : rejouer, favoris, pastilles, résumés des réglages ---------- */
+const CFG_KEYS = ['mode', 'game', 'prog', 'dur', 'inten', 'ctrl', 'study', 'deck', 'speed', 'tolw', 'amb', 'surp', 'ghost'];
+const cfgOf = o => Object.fromEntries(CFG_KEYS.map(k => [k, o[k]]));
+const MODE_N = { jeu: 'Jeux', neutre: 'Neutre', balade: 'Balade 3D' }, INT_N = { douce: 'Douce', normale: 'Normale', costaud: 'Costaud' };
+const progName = id => (PROGS.find(p => p.id === id) || {}).name || id;
+const studyName = c => c.mode === 'jeu' || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : 'géo · ' + (DECKS[c.deck] || {}).name;
+function cfgText(c) { return [c.mode === 'jeu' ? (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : MODE_N[c.mode], progName(c.prog), c.dur + ' min', studyName(c)].filter(Boolean).join(' · '); }
+function applyCfg(c) { Object.assign(prefs, c); savePrefs(); paintHome(); }
+function launchCfg(c) {
+  applyCfg(c);
+  if (!(sim.on || ble.status === 'ok')) { $('#dGear').open = true; say('Connecte le Kickr (ou lance la démo), puis appuie sur « C’est parti ».', true); $('#msg').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  unlockAudio(); newRide(null);
+}
+function paintFavs() {
+  const h = store.get('hist', []), L = prefs.lastCfg;
+  $('#replay').innerHTML = L ? `<button class="replay" id="replayGo"><small>Rejouer la dernière</small><b>${esc(cfgText(L))}</b><span>${h[0] ? new Date(h[0].d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }) + (h[0].z ? ` · ${h[0].z} % dans la cible` : '') : ''}</span></button>` : '';
+  const F = prefs.favs || [];
+  $('#favs').innerHTML = F.length ? `<span class="lab">Tes favoris</span>` + F.map((f, i) => `<div class="fav"><button class="go" data-fav="${i}"><b>${esc(f.name)}</b><span>${esc(cfgText(f.cfg))}</span></button><button class="x" data-unfav="${i}" aria-label="Retirer ${esc(f.name)} des favoris">×</button></div>`).join('') : '<small class="n">Astuce : règle une séance puis « Enregistrer en favori » pour la relancer d’un seul geste.</small>';
+}
+function paintSummaries() {
+  if (!$('#pills')) return;
+  const c = prefs, pills = [['Mode', MODE_N[c.mode], 'dSeance'], c.mode === 'jeu' ? ['Jeu', c.game === 'rotation' ? 'Rotation' : GNAME[c.game], 'dSeance'] : null, ['Programme', progName(c.prog), 'dSeance'], ['Durée', c.dur + ' min', 'dSeance'], ['Intensité', INT_N[c.inten], 'dSeance'], c.mode !== 'jeu' ? ['Apprendre', studyName(c) || 'rien', 'dLearn'] : null].filter(Boolean);
+  $('#pills').innerHTML = pills.map(p => `<button data-open="${p[2]}" aria-label="${p[0]} : ${esc(p[1])}">${esc(p[1])} ›</button>`).join('');
+  const set = (id, t) => { const e = $('#sv' + id); if (e) e.textContent = t; };
+  set('Learn', c.mode === 'jeu' ? 'en Neutre ou Balade' : studyName(c) || 'rien');
+  set('Pilot', `${{ pow: 'Watts', cad: 'Cadence ERG', hr: 'Cardio' }[c.ctrl]} · FTP ${c.ftp} W · cibles ${{ etroite: 'étroites', normale: 'normales', large: 'larges' }[c.tolw]}`);
+  set('Opts', `${{ normale: 'Ambiance normale', douce: 'Ambiance douce', nuit: 'Nuit' }[c.amb]} · surprises ${c.surp ? 'oui' : 'non'} · fantôme ${c.ghost ? 'oui' : 'non'}`);
+  set('Gear', `${sim.on ? 'Démo' : ble.status === 'ok' ? 'Kickr ✓' : 'Kickr non connecté'}${typeof hrm !== 'undefined' && hrm.status === 'ok' ? ' · cardio ✓' : ''}`);
+  if (GM) set('Adv', `Niveau ${GM.lvl} · ${GM.km.toFixed(0)} km · case ${GM.cal.opened.length}/${GM.cal.N}`);
+  set('Coll', [look().tete, look().plumes, look().maillot, look().acc].filter(Boolean).map(id => (ITEMS.find(i => i.id === id) || {}).name).filter(Boolean).join(', '));
+  set('Hist', `${store.get('hist', []).length} séances`);
+  set('Sync', tok() ? 'activée' : 'non activée');
+}
+function paintSnap() {
+  if (!GM) return; const G = goal(), C = 2 * Math.PI * 22, f = Math.min(GM.week / G, 1);
+  $('#advSnap').innerHTML = `<svg viewBox="0 0 54 54" class="ring" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="#ffffff22" stroke-width="7"/><circle cx="27" cy="27" r="22" fill="none" stroke="${f >= 1 ? '#6ee7a8' : '#ffb347'}" stroke-width="7" stroke-linecap="${f > 0 ? 'round' : 'butt'}" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${GM.week}/${G}</text></svg>
+    <div><b>Niveau ${GM.lvl} · ${esc(STAGES[GM.si][0])}</b><small>${GM.week >= G ? 'Objectif de la semaine atteint' : `Encore ${G - GM.week} séance${G - GM.week > 1 ? 's' : ''} cette semaine`} · ${GM.km.toFixed(0)} km · ${calTitle(GM.cal.m).replace('Calendrier de ', '').replace('l’Avent', 'Avent')} ${GM.cal.opened.length}/${GM.cal.N}</small></div>`;
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { const d = $('#' + o.dataset.open); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  const f = e.target.closest('[data-fav]'); if (f) return launchCfg(prefs.favs[+f.dataset.fav].cfg);
+  const u = e.target.closest('[data-unfav]'); if (u) { prefs.favs.splice(+u.dataset.unfav, 1); savePrefs(); paintFavs(); return; }
+  if (e.target.closest('#replayGo') && prefs.lastCfg) return launchCfg(prefs.lastCfg);
+  if (e.target.closest('#hcK')) { if (!(sim.on || ble.status === 'ok')) connect(); else { $('#dGear').open = true; $('#dGear').scrollIntoView({ behavior: 'smooth' }); } return; }
+  if (e.target.closest('#hcH')) { if (typeof hrm !== 'undefined' && hrm.status !== 'ok') connectHR(); return; }
+});
+$('#favSave').addEventListener('click', () => {
+  const c = cfgOf(prefs), name = cfgText(c).split(' · ').slice(0, 3).join(' · ');
+  prefs.favs = (prefs.favs || []).filter(f => JSON.stringify(f.cfg) !== JSON.stringify(c)); prefs.favs.unshift({ name, cfg: c }); prefs.favs = prefs.favs.slice(0, 6);
+  savePrefs(); paintFavs(); $('#favSave').textContent = 'Ajouté ✓'; setTimeout(() => $('#favSave').textContent = 'Enregistrer en favori', 1500);
+});
+
 window.addEventListener('resize', worldResize);
 refreshGM();
 show('home');
 if (tok()) setTimeout(() => doSync(false), 800);
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>

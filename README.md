@@ -15,6 +15,8 @@ Mini-jeux et séances de 15 à 45 min pour home trainer connecté (testé pour u
 - **Export .fit** à importer dans Garmin Connect, Strava ou intervals.icu.
 - **Balade 3D** : un sentier côtier breton en cubes (three.js), généré à l'infini : côte de granit rose, landes et ajoncs, ports aux maisons de granite, plages, phares, alignements de Carnac, bocage. La vitesse suit tes watts.
 - **Poésie** : 20 grands poèmes français du domaine public à apprendre par cœur pendant les séances (mode Neutre ou Balade), sans clic ni voix : lecture, boule de neige avec initiales, récitation sans aide, révisions espacées ; pause automatique pendant les efforts durs.
+- **Géographie** (modes Neutre et Balade) : pays sur la carte du monde, capitales dans les deux sens, départements français (numéro ↔ nom et chef-lieu) sur la carte de France ; cartes mémoire mains libres avec révisions espacées. Données : world-atlas (Natural Earth), france-geojson, découpage administratif d'Etalab.
+- **Accueil** : rejouer la dernière séance ou un favori en un geste, séance sur mesure en pastilles, réglages repliés avec leur valeur actuelle ; deux colonnes sur ordinateur.
 - **Synchro entre appareils** : via un Gist GitHub privé (jeton fine-grained avec le seul droit Gists), à l'ouverture et en fin de séance ; historiques fusionnés, meilleur fantôme gardé, réglages les plus récents.
 - **Hors ligne** : installable sur l'écran d'accueil, fonctionne sans réseau après la première visite.
 - **12 programmes** : Mix surprise, Endurance, Tempo, Sweet spot, Seuil, Over-under, Pyramide, 30/30, 40/20, VO2 3 min, Sprints, Tabata.
