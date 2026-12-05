@@ -15,6 +15,7 @@ Mini-jeux et séances de 15 à 60 min pour home trainer connecté (testé pour u
 - **Export .fit** à importer dans Garmin Connect, Strava ou intervals.icu.
 - **Balade 3D** : un sentier côtier breton en relief (three.js), généré à l'infini : falaises, mer animée, ciel qui passe au coucher de soleil, côte de granit rose, landes, ports, plages, phares, menhirs, bocage. Le chemin monte pendant les efforts et redescend en récup ; vitesse et résistance suivent la pente. Qualité Fluide ou Belle (ombres), allégée automatiquement si ça rame.
 - **Mode Mixte** : le jeu pendant les efforts, le calme (balade ou neutre) pendant les récups, à peu près moitié-moitié, annoncé 10 s avant. On peut aussi changer de mode à tout moment pendant une séance.
+- **6 plans de 6 semaines intégrés** (Reprise, Mixte, Spécial côte, Spécial endurance, Sprint, Comme un pro) : chaque semaine une séance courte (25 min) et une longue (45 min), à raccourcir ou rallonger par pas de 5 min, semaine 4 allégée, progression sauvegardée et synchronisée.
 - **Séances Zwift (.zwo) et plans** : import d'une séance, ou d'un plan entier (plusieurs .zwo ou un .zip) qu'on avance séance après séance.
 - **Prolonger** une séance terminée (+5/+10/+15 min en zone 2 ou en jeu), comptée comme une seule séance.
 - **Poésie** : 20 grands poèmes français du domaine public à apprendre par cœur pendant les séances (mode Neutre ou Balade), sans clic ni voix : lecture, boule de neige avec initiales, récitation sans aide, révisions espacées ; pause automatique pendant les efforts durs.

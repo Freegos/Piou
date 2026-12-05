@@ -102,31 +102,58 @@ $('#planIn').addEventListener('change', async e => {
   store.set('zwo', D); store.set('plans', P); syncZwo(); paintPlan();
   $('#zwoMsg').textContent = `Plan importé : ${ids.length} séances, dans l’ordre des noms de fichiers.` + (errs.length ? ' Ignorés : ' + errs.join(' · ') : '');
 });
+/* une séance d'un plan (intégré ou importé) : programme, nom, durée */
+function planSess(p, i) {
+  if (p.builtin) {
+    const pl = BUILTIN_PLANS.find(x => x.id === p.builtin), s = pl && pl.s[i]; if (!s) return null;
+    const base = s.long ? LONG_MIN : SHORT_MIN, [lo, hi] = MIN_RANGE[s.long];
+    return { prog: `b:${p.builtin}:${i}`, name: s.n, desc: s.d, mins: clamp(p.dm || base, lo, hi), lo, hi, week: Math.floor(i / 2) + 1, kind: s.long ? 'longue' : 'courte' };
+  }
+  const id = p.items[i], z = zget().d[id]; if (!z) return null;
+  return { prog: 'z:' + id, name: z.name, mins: Math.round(z.segs.reduce((a, x) => a + x[1], 0) / 60), fixed: true };
+}
+const planLen = p => p.builtin ? (BUILTIN_PLANS.find(x => x.id === p.builtin) || { s: [] }).s.length : p.items.length;
 function paintPlan() {
   const P = plget(), p = P.d[P.cur], box = $('#planBox'); if (!box) return;
+  paintPlansList();
   if (!p || p.del) { box.innerHTML = ''; return; }
-  const D = zget().d, N = p.items.length, z = D[p.items[p.next]], others = Object.entries(P.d).filter(([k, x]) => !x.del && k !== P.cur);
-  const mins = z ? Math.round(z.segs.reduce((a, x) => a + x[1], 0) / 60) : 0;
-  box.innerHTML = `<div class="plan"><div class="pt"><span>Plan · ${esc(p.name)}</span><span>${Math.min(p.next, N)}/${N} faites</span></div>
-    <b>${z ? `Séance ${p.next + 1}/${N} : ${esc(z.name)} · ${mins} min` : 'Plan terminé, bravo !'}</b><div class="bar2"><i style="width:${Math.min(p.next, N) / N * 100}%"></i></div>
-    <div class="acts">${z ? `<button class="primary" data-pl="go">Lancer cette séance</button><button class="ghost" data-pl="skip">Passer</button>` : `<button class="ghost" data-pl="restart">Recommencer</button>`}${p.next > 0 ? `<button class="ghost" data-pl="back">◀ Précédente</button>` : ''}${others.length ? `<button class="ghost" data-pl="switch">Autre plan (${others.length})</button>` : ''}<button class="ghost" data-pl="del">Supprimer</button></div></div>`;
+  const N = planLen(p), s = planSess(p, p.next), others = Object.entries(P.d).filter(([k, x]) => !x.del && k !== P.cur);
+  box.innerHTML = `<div class="plan"><div class="pt"><span>Plan · ${esc(p.name)}${s && s.week ? ` · semaine ${s.week}` : ''}</span><span>${Math.min(p.next, N)}/${N} faites</span></div>
+    <b>${s ? `Séance ${p.next + 1}/${N} : ${esc(s.name)} · ${s.mins} min` : 'Plan terminé, bravo !'}</b>${s && s.desc ? `<span class="n">${esc(s.desc)}${s.kind ? ` · séance ${s.kind}` : ''}</span>` : ''}<div class="bar2"><i style="width:${Math.min(p.next, N) / N * 100}%"></i></div>
+    <div class="acts">${s ? `<button class="primary" data-pl="go">Lancer cette séance</button>${s.fixed ? '' : `<button class="ghost mn" data-pl="less" ${s.mins <= s.lo ? 'disabled' : ''}>−5 min</button><button class="ghost mn" data-pl="more" ${s.mins >= s.hi ? 'disabled' : ''}>+5 min</button>`}<button class="ghost" data-pl="skip">Passer</button>` : `<button class="ghost" data-pl="restart">Recommencer</button>`}${p.next > 0 ? `<button class="ghost" data-pl="back">◀ Précédente</button>` : ''}${others.length ? `<button class="ghost" data-pl="switch">Autre plan (${others.length})</button>` : ''}<button class="ghost" data-pl="${p.builtin ? 'quit' : 'del'}">${p.builtin ? 'Mettre en pause' : 'Supprimer'}</button></div></div>`;
 }
+function paintPlansList() {
+  const el = $('#plansList'); if (!el) return; const P = plget();
+  el.innerHTML = BUILTIN_PLANS.map(pl => { const p = P.d['b-' + pl.id], on = P.cur === 'b-' + pl.id; return `<button data-bp="${pl.id}" class="${on ? 'on' : ''}"><b>${esc(pl.name)}</b><span>${esc(pl.desc)}</span>${p ? `<em>${on ? 'En cours' : 'Reprendre'} · ${p.next}/12 faites</em>` : '<em>Commencer</em>'}</button>`; }).join('');
+  const c = P.d[P.cur]; const sv = $('#svPlans'); if (sv) sv.textContent = c && !c.del ? `${c.name} · ${c.next}/${planLen(c)}` : 'aucun en cours';
+}
+$('#plansList').addEventListener('click', e => {
+  const b = e.target.closest('[data-bp]'); if (!b) return; const P = plget(), pl = BUILTIN_PLANS.find(x => x.id === b.dataset.bp), k = 'b-' + pl.id;
+  if (!P.d[k] || P.d[k].del) P.d[k] = { builtin: pl.id, name: pl.name, next: 0, done: [], at: Date.now() };
+  P.cur = k; P.d[k].at = Date.now(); store.set('plans', P); paintPlan(); $('#planBox').scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
 function planSave(P) { P.d[P.cur].at = Date.now(); store.set('plans', P); paintPlan(); }
 $('#planBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-pl]'); if (!b) return; const P = plget(), p = P.d[P.cur]; if (!p) return; const a = b.dataset.pl;
-  if (a === 'go') { prefs.prog = 'z:' + p.items[p.next]; savePrefs(); syncZwo(); $('#btnStart').click(); return; }
-  if (a === 'skip') p.next = Math.min(p.items.length, p.next + 1);
-  if (a === 'back') p.next = Math.max(0, p.next - 1);
+  const b = e.target.closest('[data-pl]'); if (!b) return; const P = plget(), p = P.d[P.cur]; if (!p) return; const a = b.dataset.pl, s = planSess(p, p.next);
+  if (a === 'go' && s) { if (!(sim.on || ble.status === 'ok')) { $('#dGear').open = true; return connect(); } unlockAudio(); newRide(null, { prog: s.prog, dur: s.mins }); return; }
+  if (a === 'less' || a === 'more') p.dm = clamp(s.mins + (a === 'more' ? 5 : -5), s.lo, s.hi);
+  if (a === 'skip') { p.next = Math.min(planLen(p), p.next + 1); p.dm = null; }
+  if (a === 'back') { p.next = Math.max(0, p.next - 1); p.dm = null; }
   if (a === 'restart') { p.next = 0; p.done = []; }
+  if (a === 'quit') { P.cur = null; store.set('plans', P); paintPlan(); return; }
   if (a === 'switch') { const ks = Object.keys(P.d).filter(k => !P.d[k].del), i = ks.indexOf(P.cur); P.cur = ks[(i + 1) % ks.length]; store.set('plans', P); paintPlan(); return; }
   if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sûr ?'; return; } p.del = true; const D = zget(); for (const id of p.items) if (D.d[id]) D.d[id] = { ...D.d[id], del: true, at: Date.now() }; store.set('zwo', D); P.d[P.cur] = p; planSave(P); P.cur = Object.keys(P.d).find(k => !P.d[k].del) || null; store.set('plans', P); syncZwo(); paintPlan(); return; }
   planSave(P);
 });
 /* une séance du plan finie (ou faite à 90 %) fait avancer le plan */
 function planAdvance(r, early) {
-  if (r.planDone || !String(r.prog).startsWith('z:') || (early && r.t < r.total * .9)) return '';
-  const P = plget(), id = r.prog.slice(2);
-  for (const [k, p] of Object.entries(P.d)) { const i = p.items.indexOf(id); if (i >= 0 && !p.del && i >= p.next) { p.next = i + 1; p.done.push(Date.now()); p.at = Date.now(); P.cur = k; store.set('plans', P); r.planDone = true; return `Plan « ${p.name} » : séance ${i + 1}/${p.items.length} validée`; } }
+  if (r.planDone || !/^[bz]:/.test(String(r.prog)) || (early && r.t < r.total * .9)) return '';
+  const P = plget();
+  for (const [k, p] of Object.entries(P.d)) {
+    if (p.del) continue;
+    const N = planLen(p), i = Array.from({ length: N }, (_, j) => (planSess(p, j) || {}).prog).indexOf(r.prog);
+    if (i >= 0 && i >= p.next) { p.next = i + 1; p.dm = null; p.done.push(Date.now()); p.at = Date.now(); P.cur = k; store.set('plans', P); r.planDone = true; return `Plan « ${p.name} » : séance ${i + 1}/${N} validée`; }
+  }
   return '';
 }
 function paintHome() {

@@ -187,6 +187,25 @@ async def anglais(b):
     check(s['pt'] == 1 and len(s['c']) >= 1, f'progrès enregistré : {s}')
     await done(ctx, pg, 'anglais')
 
+@test
+async def plans_integres(b):
+    ctx, pg = await page(b, {"mode": "neutre"}, PHONE, start=False)
+    bad = await ev(pg, """(() => { const out = []; for (const pl of piou.BUILTIN_PLANS) pl.s.forEach((s, i) => {
+      const [lo, hi] = s.long ? [30, 60] : [15, 35];
+      for (const m of [lo, s.long ? 45 : 25, hi]) { const segs = piou.buildSession(m, 'normale', 7, `b:${pl.id}:${i}`), T = segs.reduce((a, x) => a + x.dur, 0);
+        if (Math.abs(T - m * 60) > 60 || segs.some(x => !(x.dur > 0) || !(x.p0 > .3 && x.p0 < 2.2) || !x.name)) out.push(`${pl.id} ${i + 1} ${m} min : ${T} s`); } }); return out; })()""")
+    check(not bad and await ev(pg, "piou.BUILTIN_PLANS.length === 6 && piou.BUILTIN_PLANS.every(p => p.s.length === 12)"), f'séances de plan incohérentes : {bad[:4]}')
+    await pg.click("#dPlans > summary"); await pg.click("[data-bp=reprise]"); await pg.wait_for_timeout(300)
+    await pg.click("[data-pl=more]"); await pg.wait_for_timeout(200)
+    check('30 min' in await ev(pg, "document.querySelector('#planBox').textContent"), 'rallonger de 5 min')
+    await pg.evaluate("scrollTo(0, 0)"); await pg.screenshot(path=os.path.join(OUT, 'plans_accueil.png'))
+    await ev(pg, "document.querySelector('#dGear').open = true"); await pg.click("#btnDemo"); await pg.click("[data-pl=go]"); await pg.wait_for_timeout(3500)
+    check(await ev(pg, "[piou.ride.prog, piou.ride.total]") == ['b:reprise:0', 1800], 'séance 1 lancée en 30 min')
+    await to_end(pg)
+    P = await ev(pg, "JSON.parse(localStorage['piou.plans'])")
+    check(P['d']['b-reprise']['next'] == 1 and P['d']['b-reprise'].get('dm') is None, f'le plan avance : {P}')
+    await done(ctx, pg)
+
 async def main(only):
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):

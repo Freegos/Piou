@@ -11,8 +11,8 @@ const LBL = {
 };
 const MODE_N = LBL.mode, INT_N = LBL.inten;
 const oui = v => v ? 'oui' : 'non';
-const progName = id => (PROGS.find(p => p.id === id) || {}).name || id;
-const durOf = c => (PROGS.find(p => p.id === c.prog) || {}).min || c.dur;
+const progName = id => (progOf(id) || {}).name || id;
+const durOf = c => (progOf(c.prog) || {}).min || c.dur;
 const studyName = c => !hasStudy(c.mode) || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : c.study === 'en' ? 'anglais' : 'géo · ' + (DECKS[c.deck] || {}).name;
 function cfgText(c) { return [c.mode === 'jeu' ? gameName(c.game) : c.mode === 'mixte' ? 'Mixte · ' + gameName(c.game) : MODE_N[c.mode], progName(c.prog), durOf(c) + ' min', studyName(c)].filter(Boolean).join(' · '); }
 function applyCfg(c) { Object.assign(prefs, c); savePrefs(); paintHome(); }
@@ -66,4 +66,4 @@ refreshGM();
 show('home');
 if (tok()) setTimeout(() => doSync(false), 800);
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { mixPlan, setRideMode, PROF, gradeAt, buildChunk, geoDurs, loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { BUILTIN_PLANS, mixPlan, setRideMode, PROF, gradeAt, buildChunk, geoDurs, loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };

@@ -63,7 +63,7 @@ const PROGS = [
 const scaleK = (segs, k) => segs.map(x => ({ ...x, p0: x.p0 > .6 ? x.p0 * k : x.p0, p1: x.p1 > .6 ? x.p1 * k : x.p1 }));
 function buildSession(min, inten, seed, prog = 'mix') {
   const wu = Math.min(60 + 8 * min, 540), cd = Math.min(60 + 4 * min, 300);
-  const P = PROGS.find(x => x.id === prog) || PROGS[0];
+  const P = progOf(prog) || PROGS[0];
   if (P.zwo) return scaleK(P.segs.map(a => S(...a)), K[inten]); // séance importée : durée fixe
   return [S('Échauffement', wu, .5, .7, 85, 'wu'), ...scaleK(P.build(min * 60 - wu - cd, rng(seed)), K[inten]), S('Retour au calme', cd, .65, .45, 85, 'cd')];
 }
@@ -90,10 +90,11 @@ function newRide(snap, opt = {}) {
   } else if (snap) {
     ride = { ...snap, ps: null, gs: null, es: null, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
   } else {
-    const gh = prefs.ghost && prefs.mode === 'jeu' ? store.get(ghostKey(prefs), null) : null;
+    const gh = prefs.ghost && prefs.mode === 'jeu' && !opt.prog ? store.get(ghostKey(prefs), null) : null;
+    const PG = opt.prog || prefs.prog, DU = opt.dur || prefs.dur; // une séance de plan peut imposer programme et durée
     const seed = gh ? gh.seed : Math.floor(Math.random() * 1e9);
-    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, poem: prefs.mode !== 'jeu' && prefs.study === 'poem', geo: prefs.mode !== 'jeu' && prefs.study === 'geo' ? prefs.deck : null, en: prefs.mode !== 'jeu' && (prefs.study === 'en' || (prefs.study === 'none' && !!(PROGS.find(p => p.id === prefs.prog) || {}).en)), gs: null, dist: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
-      segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
+    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: DU, prog: PG, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, poem: prefs.mode !== 'jeu' && prefs.study === 'poem', geo: prefs.mode !== 'jeu' && prefs.study === 'geo' ? prefs.deck : null, en: prefs.mode !== 'jeu' && (prefs.study === 'en' || (prefs.study === 'none' && !!(progOf(PG) || {}).en)), gs: null, dist: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
+      segs: buildSession(DU, prefs.inten, seed, PG), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
   if (!snap && !opt.test && String(ride.prog).startsWith('z:')) ride.dur = Math.round(ride.segs.reduce((a, x) => a + x.dur, 0) / 60);
@@ -190,7 +191,7 @@ function addFive() {
   ride.modified = true;
   const ci = ride.segs.findIndex(s => s.kind === 'cd'); const cd = ride.segs[ci];
   if (!cd) { ride.segs.push(...fill(300, K[ride.inten], Math.random, 'Bonus · ')); recompute(); saveSnap(); toast('+5 min'); return; }
-  const P = PROGS.find(x => x.id === ride.prog);
+  const P = progOf(ride.prog);
   const bonus = P && P.bonus ? scaleK(P.bonus(), K[ride.inten]) : fill(300, K[ride.inten], Math.random, 'Bonus · ');
   if (ride.t < cd.t0) ride.segs.splice(ci, 0, ...bonus);
   else {

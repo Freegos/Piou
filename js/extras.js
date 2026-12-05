@@ -49,7 +49,7 @@ function paintProgress(h) {
   const best = {};
   for (const x of h) if (x.mode === 'jeu' && x.prog && !x.test && x.sc > 0) { const k = x.prog + '.' + (x.dur || ''); if (!best[k] || x.sc > best[k].sc) best[k] = x; }
   const tests = h.filter(x => x.test).slice(0, 3);
-  const rows = Object.values(best).sort((a, b) => b.d - a.d).slice(0, 6).map(x => `<li><span>${esc((PROGS.find(p => p.id === x.prog) || {}).name || x.prog)}${x.dur ? ' · ' + x.dur + ' min' : ''}</span><span>${x.sc} ★ · ${x.p} W</span></li>`);
+  const rows = Object.values(best).sort((a, b) => b.d - a.d).slice(0, 6).map(x => `<li><span>${esc((progOf(x.prog) || {}).name || x.prog)}${x.dur ? ' · ' + x.dur + ' min' : ''}</span><span>${x.sc} ★ · ${x.p} W</span></li>`);
   if (tests.length) rows.push(`<li><span>Tests FTP</span><span>${tests.map(x => new Date(x.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })).join(', ')}</span></li>`);
   $('#recs').innerHTML = rows.length ? rows.join('') : '<li>Tes records par programme apparaîtront ici.</li>';
 }
