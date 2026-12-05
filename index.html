@@ -294,6 +294,7 @@ small.n{font-size:13px;color:var(--mute)}
 #end{min-height:100%;display:grid;place-items:center;padding:30px max(4vw,16px);background:radial-gradient(120% 70% at 50% 0%,#3b3a7a,#141a3a)}
 .endbox{width:min(560px,100%);display:grid;gap:18px;text-align:center}
 .endbox h2{font-size:clamp(38px,8vw,56px)}
+.more{display:grid;gap:8px;padding:14px;border-radius:16px;background:#ffffff12}.mmin{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mmin button[aria-pressed=true]{background:var(--honey);color:#2a1b05}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .gains{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}.gains span{background:#ffb3472a;color:#ffe2b8;border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px}
 .stats div{background:var(--card);border-radius:16px;padding:14px;font-family:Fredoka,sans-serif;font-size:28px;font-weight:600}
@@ -303,6 +304,9 @@ small.n{font-size:13px;color:var(--mute)}
   <h2 id="eTitle">Bravo !</h2><p class="msg" id="eTxt"></p>
   <div class="stats" id="eStats"></div>
   <div id="eExtra" class="msg"></div>
+  <div class="more" id="eMore"><b>Encore un peu ?</b><small class="n">Le rab s’ajoute à la même séance (historique, objectifs, export .fit).</small>
+    <div class="mmin" id="eMin"><button data-v="5">+5 min</button><button data-v="10" aria-pressed="true">+10 min</button><button data-v="15">+15 min</button></div>
+    <div class="two"><button id="eZ2">Zone 2 tranquille</button><button id="eGame">Nouveau jeu</button></div><small class="n" id="eMoreMsg"></small></div>
   <button class="primary hide" id="eFtp">Enregistrer ma FTP</button>
   <button id="eFit">Exporter la séance (.fit) pour Garmin</button>
   <small class="n">Garmin Connect : sur connect.garmin.com (version ordinateur), icône nuage → « Importer des données ». Strava et intervals.icu acceptent aussi le .fit.</small>
@@ -638,9 +642,10 @@ function finish(early) {
   const kj = sum / 1000, zone = r.st.inz / Math.max(1, r.t) * 100;
   const hist = store.get('hist', []);
   const prevBest = hist.filter(h => h.prog === r.prog && h.mode === 'jeu' && h.dur === r.dur).reduce((m, h) => Math.max(m, h.sc || 0), 0);
+  const prevI = r.histD ? hist.findIndex(h => h.d === r.histD) : -1; if (prevI >= 0) hist.splice(prevI, 1); // séance prolongée : une seule entrée
   const before = gami(hist), km = sumBy(sm, x => speedFor(x[0], 0)) / 1000;
   const q = { seuil: Math.round(r.seuilS || 0), parf: r.parf || 0, ghost: !early && !!r.ghost && r.score > r.ghost.score, boss: !!r.bossWin, dplus: Math.round(r.alt || 0), games: r.seen || [], combo: r.best || 0 };
-  if (r.t >= 60) { hist.unshift({ d: Date.now(), min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test, km: Math.round(km * 10) / 10, q }); store.set('hist', hist.slice(0, 800)); }
+  if (r.t >= 60) { r.histD = r.histD || Date.now(); hist.unshift({ d: r.histD, ext: r.ext || 0, min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test, km: Math.round(km * 10) / 10, q }); store.set('hist', hist.slice(0, 800)); }
   const gains = r.t >= 60 ? gainText(before, gami(hist)) : [];
   let title = early ? 'Séance arrêtée' : 'Bravo !', extra = '';
   $('#eFtp').classList.add('hide');
@@ -664,6 +669,7 @@ function finish(early) {
   if (r.mode === 'jeu') cells.push([r.score, 'étoiles']);
   cells.push([km.toFixed(1) + ' km', 'distance virtuelle']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
+  $('#eMore').classList.toggle('hide', !!r.test); $('#eMoreMsg').textContent = '';
   last = r; ride = null; worldStop(); paintPoem(null); paintGeo(null); show('end');
   if (r.t >= 60) setTimeout(() => doSync(false), 500);
 }
@@ -1044,6 +1050,27 @@ $('#gUp').addEventListener('click', () => harder(1));
 $('#gDn').addEventListener('click', () => harder(-1));
 $('#btnClick').addEventListener('click', connectClick);
 $('#simE').addEventListener('input', e => sim.e = +e.target.value);
+let moreMin = 10;
+$('#eMin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; moreMin = +b.dataset.v; $('#eMin').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+/* Prolonger une séance finie : on rouvre la même séance et on ajoute des blocs à la fin. */
+function prolong(kind) {
+  const r = last; if (!r || r.test || !r.done) return;
+  if (!sim.on && ble.status !== 'ok') { $('#eMoreMsg').textContent = 'Le Kickr n’est plus connecté : reconnecte-le depuis l’accueil (la séance sera perdue) ou réessaie dans un instant.'; connect(); return; }
+  const sec = moreMin * 60;
+  if (r.t < r.total) { r.segs = r.segs.filter(x => x.t0 < r.t); const l = r.segs[r.segs.length - 1]; if (l) l.dur = Math.max(1, r.t - l.t0); }
+  let mode = r.mode;
+  if (kind === 'z2') { r.segs.push(C('Rab · zone 2', sec, .66, 88)); if (mode === 'jeu') mode = 'balade'; }
+  else {
+    r.segs.push(...scaleK(PROGS[0].build(sec - 60, rng(Date.now() % 1e9)), K[r.inten] || 1), C('Souffle', 60, .55, 85));
+    const cur = r.mode === 'jeu' ? gameAt(r) : '', pool = GAMES.filter(g => g !== cur); r.game = pool[Math.floor(Math.random() * pool.length)]; mode = 'jeu';
+  }
+  r.done = false; r.paused = false; r.pauseWhy = ''; r.cd = 3; r.still = 0; r.val = null; r.modified = true; r.dur += moreMin; r.ext = (r.ext || 0) + moreMin;
+  ride = r; recompute(); show('ride'); setRideMode(mode); applyRideView();
+  $('#simbox').classList.toggle('hide', !sim.on); paintGear(); lock(); paintPause(); applyResistance(true); saveSnap();
+  toast(kind === 'z2' ? `+${moreMin} min tranquille` : `+${moreMin} min de ${GNAME[r.game] || 'jeu'}`);
+}
+$('#eZ2').addEventListener('click', () => prolong('z2'));
+$('#eGame').addEventListener('click', () => prolong('jeu'));
 $('#eAgain').addEventListener('click', () => { $('#eFtp').disabled = false; newRide(null); });
 $('#eHome').addEventListener('click', () => show('home'));
 /* ---------- Télécommande : Zwift Click (v1), télécommande de présentation, clavier, BikeControl ----------
@@ -1655,7 +1682,7 @@ function localData() {
 }
 function mergeData(a, b) {
   const byD = new Map();
-  for (const e of [...(a.hist || []), ...(b.hist || [])]) if (e && e.d && !byD.has(e.d)) byD.set(e.d, e);
+  for (const e of [...(a.hist || []), ...(b.hist || [])]) if (e && e.d && (!byD.has(e.d) || (e.min || 0) > (byD.get(e.d).min || 0))) byD.set(e.d, e); // même séance prolongée : la plus longue gagne
   const hist = [...byD.values()].sort((x, y) => y.d - x.d).slice(0, 800);
   const nw = (b.prefsAt || 0) > (a.prefsAt || 0) ? b : a;
   const ghosts = { ...(a.ghosts || {}) };
