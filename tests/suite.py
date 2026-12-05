@@ -170,7 +170,7 @@ async def anglais(b):
     check(await ev(pg, "piou.ride.es.ph") == 'q', 'phrase à dire')
     await until(pg, "piou.ride.es.ph === 'a'", 15000)
     await pg.screenshot(path=os.path.join(OUT, 'anglais_reponse.png'))
-    await pg.keyboard.press("-")
+    await ev(pg, "piou.rDown('minus'); piou.rUp('minus')")  # même chemin que la télécommande et le clavier
     await until(pg, "piou.ride.es.learn.length === 1 || (piou.ride.es.cur && piou.ride.es.cur.miss === true)", 8000)
     check(await ev(pg, "piou.ride.gear") == 6, '« − » marque à revoir sans changer de vitesse')
     await until(pg, "piou.ride.es.learn.length === 1", 20000)
