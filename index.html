@@ -48,6 +48,7 @@ button:disabled{opacity:.45;cursor:default}
 .conn{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .primary{background:var(--honey);color:#2a1b05;font-weight:700;font-size:18px}
 .ghost{background:transparent;border:2px solid var(--line)}
+input[type=password]{font:inherit;font-size:16px;flex:1 1 200px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 14px}
 input[type=number]{font:inherit;font-size:18px;width:120px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 14px}
 .msg{font-size:14px;color:var(--mute);margin:0}
 .msg.err{color:#ffc2d2}
@@ -142,6 +143,14 @@ small.n{font-size:13px;color:var(--mute)}
     <div class="row"><span class="lab">Kilomètres cumulés (12 dernières semaines)</span><div id="kmChart" class="kmc"></div><div id="kmLeg" class="kmleg"></div></div>
     <div class="row"><span class="lab">Tes progrès</span><div class="stats mini" id="prog3"></div><ul class="hist" id="recs"></ul></div>
     <div class="row"><span class="lab">Dernières séances</span><ul class="hist" id="hist"></ul></div>
+    <div class="row"><span class="lab">Synchronisation entre appareils (Gist GitHub privé)</span>
+      <div class="conn" id="syncOff"><input id="tokIn" type="password" placeholder="Colle ton jeton GitHub" autocomplete="off" spellcheck="false"><button id="tokGo" class="ghost">Activer</button></div>
+      <div class="conn hide" id="syncOn"><button id="syncNow" class="ghost">Synchroniser maintenant</button><button id="syncStop" class="ghost">Déconnecter cet appareil</button></div>
+      <p class="msg" id="syncMsg"></p>
+      <details class="help"><summary>Créer le jeton (une seule fois)</summary>
+        <p>Sur github.com : photo de profil → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</p>
+        <p>Nom : Piou. Expiration : 1 an. Dans « Account permissions », mets <b>Gists</b> sur <b>Read and write</b>, rien d’autre. Génère, copie le jeton, colle-le ici puis « Activer ». Fais pareil sur l’autre ordinateur avec le même jeton.</p>
+        <p>Piou crée un Gist privé « Piou – sauvegarde » et le met à jour à l’ouverture et à la fin de chaque séance. Le jeton reste dans ce navigateur et ne donne accès qu’à tes Gists : évite-le sur un ordinateur partagé.</p></details></div>
   </div>
 </section>
 
@@ -249,7 +258,7 @@ const store = {
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
 const prefs = Object.assign({ goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
-const savePrefs = () => store.set('prefs', prefs);
+const savePrefs = () => { store.set('prefs', prefs); store.set('prefsAt', Date.now()); };
 
 /* ---------- Données en direct (Kickr ou démo) ---------- */
 const live = { p: 0, c: 0, at: 0, hr: 0, hrAt: 0 };
@@ -570,6 +579,7 @@ function finish(early) {
   cells.push([km.toFixed(1) + ' km', 'distance virtuelle']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
   last = r; ride = null; show('end');
+  if (r.t >= 60) setTimeout(() => doSync(false), 500);
 }
 function saveSnap() {
   if (!ride || ride.done) return;
@@ -883,7 +893,7 @@ function paintHome() {
   const h = store.get('hist', []);
   const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
-  paintProgress(h); paintAdventure();
+  paintProgress(h); paintAdventure(); paintSync();
   const snap = store.get('snap', null);
   const ok = snap && Date.now() - snap.savedAt < 3 * 3600e3 && snap.t > 30;
   $('#resumeBox').classList.toggle('hide', !ok);
@@ -1514,10 +1524,80 @@ function gainText(before, after) {
   return out;
 }
 
+/* ---------- Synchro entre appareils : un Gist GitHub privé ----------
+   Le jeton reste dans ce navigateur. On récupère, on fusionne, on renvoie :
+   séances réunies par date, meilleur fantôme gardé, réglages les plus récents. */
+const GHAPI = 'https://api.github.com', SYNC_DESC = 'Piou – sauvegarde';
+const sync = { busy: false };
+const tok = () => { try { return localStorage.getItem('piou.token') || ''; } catch { return ''; } };
+async function gh(path, opt = {}) {
+  const r = await fetch(GHAPI + path, { ...opt, headers: { Authorization: 'Bearer ' + tok(), Accept: 'application/vnd.github+json', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 401 || r.status === 403) throw new Error('jeton refusé (expiré, ou droit « Gists » manquant)');
+  if (!r.ok) throw new Error('GitHub a répondu ' + r.status);
+  return r.json();
+}
+function localData() {
+  const ghosts = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('piou.ghost.')) ghosts[k.slice(5)] = JSON.parse(localStorage.getItem(k)); } } catch {}
+  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts };
+}
+function mergeData(a, b) {
+  const byD = new Map();
+  for (const e of [...(a.hist || []), ...(b.hist || [])]) if (e && e.d && !byD.has(e.d)) byD.set(e.d, e);
+  const hist = [...byD.values()].sort((x, y) => y.d - x.d).slice(0, 800);
+  const nw = (b.prefsAt || 0) > (a.prefsAt || 0) ? b : a;
+  const ghosts = { ...(a.ghosts || {}) };
+  for (const [k, g] of Object.entries(b.ghosts || {})) if (g && (!ghosts[k] || g.score > ghosts[k].score)) ghosts[k] = g;
+  return { hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts };
+}
+async function readGistFile(f) {
+  if (!f) return null;
+  try { return JSON.parse(f.truncated ? await (await fetch(f.raw_url)).text() : f.content); } catch { return null; }
+}
+function syncStat(t, err) { const m = $('#syncMsg'); if (m) { m.textContent = t; m.classList.toggle('err', !!err); } }
+function paintSync() {
+  const on = !!tok();
+  $('#syncOff').classList.toggle('hide', on); $('#syncOn').classList.toggle('hide', !on);
+  const at = store.get('syncAt', 0);
+  if (!sync.busy) syncStat(on ? (at ? `Dernière synchro : ${new Date(at).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Jeton enregistré, synchro au prochain essai.') : 'Pas encore activée sur cet appareil.');
+}
+async function doSync(manual) {
+  if (!tok() || sync.busy) return;
+  sync.busy = true; syncStat('Synchronisation…');
+  try {
+    let id = store.get('gist', '');
+    if (!id) { const list = await gh('/gists?per_page=100'); const g = list.find(g => g.description === SYNC_DESC); if (g) id = g.id; }
+    let remote = { hist: [], ghosts: {} };
+    if (id) { const g = await gh('/gists/' + id); remote = Object.assign({ hist: [] }, await readGistFile(g.files['piou.json']), { ghosts: (await readGistFile(g.files['piou-fantomes.json'])) || {} }); }
+    const m = mergeData(localData(), remote);
+    store.set('hist', m.hist);
+    if (m.prefs) { Object.assign(prefs, m.prefs); store.set('prefs', prefs); store.set('prefsAt', m.prefsAt); }
+    for (const [k, g] of Object.entries(m.ghosts)) store.set(k, g);
+    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
+    if (id) await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) });
+    else id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: SYNC_DESC, public: false, files }) })).id;
+    store.set('gist', id); store.set('syncAt', Date.now());
+    sync.busy = false;
+    if (screen === 'home') paintHome(); else paintSync();
+    syncStat(`Synchronisé à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · ${m.hist.length} séance${m.hist.length > 1 ? 's' : ''} en tout`);
+  } catch (e) {
+    sync.busy = false;
+    syncStat('Synchro impossible : ' + (e && e.message === 'Failed to fetch' ? 'pas de réseau, ou page ouverte ailleurs que sur GitHub Pages' : (e.message || e)) + (manual ? '' : '. Nouvel essai à la fin de la prochaine séance.'), true);
+  }
+}
+$('#tokGo').addEventListener('click', () => {
+  const v = $('#tokIn').value.trim(); if (!v) return syncStat('Colle d’abord ton jeton GitHub.', true);
+  try { localStorage.setItem('piou.token', v); } catch {}
+  $('#tokIn').value = ''; paintSync(); doSync(true);
+});
+$('#syncNow').addEventListener('click', () => doSync(true));
+$('#syncStop').addEventListener('click', () => { try { localStorage.removeItem('piou.token'); localStorage.removeItem('piou.gist'); } catch {} paintSync(); syncStat('Cet appareil n’est plus synchronisé. Ta progression reste ici et dans le Gist.'); });
+
 refreshGM();
 show('home');
+if (tok()) setTimeout(() => doSync(false), 800);
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>
