@@ -1,6 +1,6 @@
 // Piou hors ligne : la page est servie depuis le cache si le réseau manque,
 // et mise à jour en arrière-plan dès qu'il revient.
-const C = 'piou-v11';
+const C = 'piou-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './vendor/three.module.min.js', './geo.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
