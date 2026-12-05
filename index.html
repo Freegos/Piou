@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: joyeux, doux, du soir — un jeu qu'on lance après le coucher du bébé
    IDEA: une petite carte postale du crépuscule où ton effort fait voler un oiseau
@@ -83,6 +83,11 @@ input[type=number]{font:inherit;font-size:18px;width:120px;min-height:48px;borde
 .kmleg{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
 .startbar{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#141a3a00,#141a3a 35%);z-index:2}
 .startbar button{width:100%}
+.plist{display:grid;gap:6px;max-height:340px;overflow-y:auto;padding-right:4px}
+.plist button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--bg2);border:2px solid var(--line);padding:8px 12px;overflow:hidden;line-height:1.25}
+.plist button.on{border-color:var(--honey)}.plist b{font-family:"EB Garamond",Georgia,serif;font-size:17px;font-weight:600}.plist small{display:block;font-size:12.5px;color:var(--mute)}
+.plist em{font-style:normal;font-size:13px;color:var(--honey);white-space:nowrap;position:relative}.plist i{position:absolute;left:0;bottom:0;height:3px;background:#6ee7a8}
+.plist span{position:relative}
 .help{font-size:14px;color:var(--mute)}.help summary{cursor:pointer;min-height:32px}.help p{margin:6px 0}
 button:focus{outline:3px solid var(--honey);outline-offset:2px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}
@@ -112,7 +117,11 @@ small.n{font-size:13px;color:var(--mute)}
     <div class="row"><span class="lab">Cardio (optionnel)</span>
       <div class="conn"><button id="btnHR" class="ghost">Connecter la cardio (Garmin)</button><span class="chip"><i class="dot" id="hrdot"></i><span id="hrstat">Pas de cardio</span></span></div>
       <small class="n">Sur ta montre : menu des commandes (appui long sur LIGHT) → « Diffuser la fréquence cardiaque ». Selon le modèle, l’option est aussi dans Réglages → Capteurs.</small></div>
-    <div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre, sans jeu</button></div></div>
+    <div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button></div>
+      <small class="n" id="modeHelp"></small></div>
+    <div class="row poemRow"><span class="lab">Apprendre un poème pendant la séance</span><div class="seg" data-k="poem"><button data-v="false">Non</button><button data-v="true">Oui</button></div>
+      <small class="n">Sans clic ni voix : le texte défile tout seul (lire, réciter avec les initiales, vérifier, puis sans aide). Il se met en pause pendant les efforts durs.</small></div>
+    <div class="row poemRow"><span class="lab">Tes poèmes</span><p class="msg" id="poemSum"></p><div id="poemList" class="plist"></div><small class="n">Touche un poème pour l’apprendre ensuite. Les révisions passent toujours en premier.</small></div>
     <div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
       <small class="n" id="gameHelp"></small></div>
     <div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div>
@@ -158,7 +167,21 @@ small.n{font-size:13px;color:var(--mute)}
 #ride{position:fixed;inset:0;background:#0b1030;overflow:hidden}
 #ride.nuit #game,#ride.nuit #dash{filter:brightness(.62) saturate(.85)}
 #ride.test .tbtn,#ride.test #gearBox{visibility:hidden}
-#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+#game,#world{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ride.nuit #world{filter:brightness(.62) saturate(.85)}
+.poem{position:absolute;left:50%;transform:translateX(-50%);top:clamp(96px,16vh,150px);width:min(680px,92vw);max-height:calc(100% - 330px);overflow:hidden;background:#0b1030c7;backdrop-filter:blur(6px);border-radius:20px;padding:14px 18px 16px;box-shadow:0 10px 40px #0007}
+.phead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.phead b{font-family:"EB Garamond",Georgia,serif;font-size:20px}.phead span{font-size:13px;color:var(--mute)}
+.plab{margin:8px 0 6px;color:var(--honey);font-weight:600;font-size:15px}.plab.hold{color:#ff9ab3}
+.plines{display:grid;gap:2px}
+.pl{margin:0;font-family:"EB Garamond",Georgia,serif;font-size:clamp(19px,2.6vw,25px);line-height:1.3;color:#f6f1ff}
+.pl.hint{color:#c9d2ff;letter-spacing:.06em}.pl.focus{color:#fff;font-weight:600}.pl.ok{color:#ffe2b8}.pl.sp{height:.5em}
+.pl.blank i{display:block;height:.55em;margin:.4em 0;border-radius:4px;background:#ffffff1f;width:80%}
+.pbar{height:4px;border-radius:2px;background:#ffffff1a;margin-top:10px;overflow:hidden}.pbar i{display:block;height:100%;width:calc(var(--pf,0)*100%);background:var(--honey)}
+#dash.withpoem .dmain{visibility:hidden}
+.bgauge{position:absolute;left:50%;transform:translateX(-50%);bottom:186px;width:min(520px,84vw);height:18px;border-radius:9px;background:#00000055}
+.bgauge i{position:absolute;top:0;bottom:0;border-radius:9px;border:2px solid #6ee7a8;background:#6ee7a855}
+.bgauge b{position:absolute;top:-7px;width:6px;height:32px;border-radius:3px;background:var(--honey);transform:translateX(-3px);transition:left .4s}
+@media (max-height:520px){.poem{top:70px;max-height:calc(100% - 200px)}.bgauge{bottom:120px}}
 .hud{position:absolute;left:0;right:0;top:0;padding:10px max(3vw,12px) 0;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
 .hud>*{pointer-events:auto}
 .blk{font-family:Fredoka,sans-serif;font-size:clamp(18px,3.4vw,26px);font-weight:600;text-shadow:0 2px 8px #000a}
@@ -176,7 +199,7 @@ small.n{font-size:13px;color:var(--mute)}
 @media (max-width:420px){.bar{gap:5px}.bar button{padding:0 8px;min-width:40px}#bPause{min-width:72px;flex:1}#gTxt{font-size:13px}.sm{display:inline}.lg{display:none}}
 .gears{display:flex;align-items:center;gap:6px;font-weight:600}
 #bPause{background:var(--honey);color:#2a1b05;min-width:120px;font-size:18px}
-#simbox{position:absolute;left:max(3vw,12px);top:112px;background:#000a;border-radius:14px;padding:10px 12px;font-size:13px;display:grid;gap:4px;width:min(220px,46vw)}
+#simbox{position:absolute;left:max(3vw,12px);bottom:236px;background:#000a;border-radius:14px;padding:10px 12px;font-size:13px;display:grid;gap:4px;width:min(220px,46vw)}
 #simbox input{width:100%;accent-color:var(--honey)}
 .toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;font-weight:600;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
 .cd{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:min(34vw,200px);font-weight:700;color:var(--honey);text-shadow:0 6px 30px #000c;pointer-events:none}
@@ -200,6 +223,7 @@ small.n{font-size:13px;color:var(--mute)}
 #dprof{width:100%;height:110px;display:block}
 </style>
 <section id="ride" class="hide">
+  <canvas id="world" class="hide"></canvas>
   <canvas id="game"></canvas>
   <div id="dash" class="hide">
     <div></div>
@@ -208,6 +232,8 @@ small.n{font-size:13px;color:var(--mute)}
     <canvas id="dprof"></canvas>
   </div>
   <div class="hud"><div class="blk" id="hblk">–</div><div><div class="clock" id="hclock">0:00</div><div style="text-align:right"><button class="chip" id="hchip"><i class="dot" id="rdot"></i><span id="rstat">–</span></button></div></div></div>
+  <div id="poem" class="poem hide"></div>
+  <div id="bgauge" class="bgauge hide"><i id="bband"></i><b id="bmark"></b></div>
   <canvas id="prof"></canvas>
   <div class="live" id="hlive"></div>
   <div id="simbox" class="hide"><span>Démo : ton effort (↑ ↓)</span><input id="simE" type="range" min="0" max="1.7" step="0.01" value="0.7"></div>
@@ -257,7 +283,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ poem: false, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
 const savePrefs = () => { store.set('prefs', prefs); store.set('prefsAt', Date.now()); };
 
 /* ---------- Données en direct (Kickr ou démo) ---------- */
@@ -486,11 +512,11 @@ function newRide(snap, opt = {}) {
       t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3, lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gv: [], gsc: [],
       gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null, seed: 0 };
   } else if (snap) {
-    ride = { ...snap, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
+    ride = { ...snap, ps: null, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
   } else {
     const gh = prefs.ghost && prefs.mode === 'jeu' ? store.get(ghostKey(prefs), null) : null;
     const seed = gh ? gh.seed : Math.floor(Math.random() * 1e9);
-    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
+    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, poem: prefs.poem && prefs.mode !== 'jeu', dist: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
       segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
@@ -500,6 +526,8 @@ function newRide(snap, opt = {}) {
   $('#dash').classList.toggle('hide', ride.mode !== 'neutre');
   $('#simbox').classList.toggle('hide', !sim.on);
   $('#prof').classList.toggle('hide', ride.mode === 'neutre');
+  const bal = ride.mode === 'balade'; $('#world').classList.toggle('hide', !bal); $('#game').classList.toggle('hide', bal); $('#bgauge').classList.toggle('hide', !bal);
+  if (bal) worldStart().catch(e => { console.error(e); toast('La 3D ne peut pas démarrer ici : passe en mode Neutre'); }); else worldStop();
   paintGear(); lock(); paintPause(); applyResistance(true);
 }
 function pause(why) {
@@ -578,7 +606,7 @@ function finish(early) {
   if (r.mode === 'jeu') cells.push([r.score, 'étoiles']);
   cells.push([km.toFixed(1) + ' km', 'distance virtuelle']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
-  last = r; ride = null; show('end');
+  last = r; ride = null; worldStop(); paintPoem(null); show('end');
   if (r.t >= 60) setTimeout(() => doSync(false), 500);
 }
 function saveSnap() {
@@ -594,6 +622,7 @@ function step(dt) {
   const raw = r.ctrl === 'pow' ? d.p / r.ftp : r.ctrl === 'hr' ? d.hr : d.c;
   r.val = r.val == null ? raw : r.val + (raw - r.val) * (1 - Math.exp(-dt / 0.7));
   r.pw = d.p; r.cad = d.c; r.hr = d.hr;
+  poemStep(r, dt, !r.test && targetAt(r.t).f >= .95);
   const moving = d.p >= 15 || d.c >= 20;
   if (!r.paused && r.cd <= 0) { r.still = moving ? 0 : (r.still || 0) + dt; if (r.still > 4) { if (r.test && r.t > 300) return finish(false); pause('auto'); } }
   if (r.paused && (r.pauseWhy === 'auto' || r.pauseWhy === 'back')) { r.moveFor = moving ? (r.moveFor || 0) + dt : 0; if (r.moveFor > 1.5 && (sim.on || ble.status === 'ok')) resume(); }
@@ -818,7 +847,13 @@ function paintHud() {
   $('#hblk').innerHTML = `${esc(g.s.name)}<small>${tgtTxt}${nx ? ' · ensuite ' + esc(nx.name) + ' dans ' + mmss(blkLeft) : ''}</small>`;
   const gs = r.ghost && r.ghost.s.length ? r.ghost.s[Math.min(Math.floor(r.t), r.ghost.s.length - 1)] : null, gd = gs == null ? '' : ` · fantôme ${r.score - gs >= 0 ? '+' : ''}${r.score - gs}`;
   $('#hclock').innerHTML = r.test ? `${mmss(r.t)}<small>test FTP</small>` : `${mmss(r.total - r.t)}${r.mode === 'jeu' ? `<small>★ ${r.score}${gd}</small>` : ''}`;
-  $('#hlive').innerHTML = r.mode === 'jeu' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${Math.round(r.cad || 0)}<small>rpm</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : '';
+  if (r.mode === 'balade') {
+    const [lo, hi] = rangeOf(r), pc = u => clamp((u - lo) / (hi - lo) * 100, 0, 100);
+    $('#bband').style.cssText = `left:${pc(g.v - g.tol)}%;width:${pc(g.v + g.tol) - pc(g.v - g.tol)}%;border-color:${zoneCol(g.f)};background:${zoneCol(g.f)}55`;
+    $('#bmark').style.left = pc(r.val ?? lo) + '%';
+  }
+  paintPoem(r);
+  $('#hlive').innerHTML = r.mode === 'balade' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${(((W3 && W3.v) || 0) * 3.6).toFixed(1)}<small>km/h</small></span><span>${((r.dist || 0) / 1000).toFixed(2)}<small>km</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : r.mode === 'jeu' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${Math.round(r.cad || 0)}<small>rpm</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : '';
   if (r.mode === 'neutre') {
     const pow = r.ctrl === 'pow', v = pow ? (r.pw || 0) : r.ctrl === 'hr' ? (r.hr || 0) : (r.cad || 0);
     $('#dblk').textContent = nx ? 'Ensuite : ' + nx.name : 'Dernier bloc';
@@ -856,7 +891,7 @@ let lastNow = performance.now();
 function frame(now) {
   const dt = Math.min(.25, (now - lastNow) / 1000); lastNow = now;
   try {
-    if (screen === 'ride' && ride) { step(dt); if (ride) { drawGame(); drawOverlay(); paintHud(); } paintCd(); }
+    if (screen === 'ride' && ride) { step(dt); if (ride) { if (ride.mode === 'balade') worldFrame(dt, ride); else drawGame(); drawOverlay(); paintHud(); } paintCd(); }
     else if (screen === 'home') drawHero(dt);
   } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
@@ -877,6 +912,8 @@ function paintStatus() {
 function paintSeg() {
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(prefs[g.dataset.k]) === b.dataset.v)));
   document.querySelectorAll('.gameRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'jeu'));
+  document.querySelectorAll('.poemRow').forEach(e => e.classList.toggle('hide', prefs.mode === 'jeu'));
+  $('#modeHelp').textContent = { jeu: 'Six mini-jeux pilotés par ton effort, avec surprises et fantôme.', neutre: 'Les chiffres en grand, rien d’autre. Idéal pour apprendre un poème.', balade: 'Tu roules sur un sentier côtier breton en cubes, à la vitesse de tes watts. Avec ou sans poème.' }[prefs.mode];
   $('#gameHelp').textContent = { piou: 'Passe dans les portes et ramasse les étoiles.', orbite: 'Garde la fusée dans le couloir lumineux : 1 étoile par seconde.', corde: 'Reste dans la cible pour tirer la corde. Trop faible, le corbeau gagne.', runner: 'Cours devant l’orage. Dans la cible, Piou saute les haies ; les ravins arrivent pendant les sprints.', col: 'Le Kickr durcit vraiment avec la pente. Une étoile par seconde dans la cible, bonus à chaque lacet.', rythme: 'Des notes tombent au tempo de la cadence cible : pédale juste pour faire « Parfait ». Marche même en mode watts.', rotation: 'Les six jeux tournent toutes les 3 minutes.' }[prefs.game];
   $('#ctrlHelp').textContent = { pow: 'Pousse plus fort pour monter. Le Kickr reste en mode libre avec des vitesses virtuelles (+/−).', cad: 'Le Kickr impose les watts (ERG), tu montes en pédalant plus vite. Relâché automatiquement si ta cadence s’effondre.', hr: 'L’oiseau suit ton cœur (montre Garmin). Résistance libre avec vitesses. Cibles calculées depuis ta FC max.' }[prefs.ctrl];
   const gh = store.get(ghostKey(prefs), null);
@@ -891,9 +928,9 @@ $('#progs').innerHTML = PROGS.map(x => `<button data-v="${x.id}"><b>${x.name}</b
 function paintHome() {
   paintSeg(); paintStatus(); $('#ftp').value = prefs.ftp; $('#hrmax').value = prefs.hrmax;
   const h = store.get('hist', []);
-  const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
+  const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : x.mode === 'balade' ? 'Balade' : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
-  paintProgress(h); paintAdventure(); paintSync();
+  paintProgress(h); paintAdventure(); paintSync(); paintPoems();
   const snap = store.get('snap', null);
   const ok = snap && Date.now() - snap.savedAt < 3 * 3600e3 && snap.t > 30;
   $('#resumeBox').classList.toggle('hide', !ok);
@@ -1539,7 +1576,7 @@ async function gh(path, opt = {}) {
 function localData() {
   const ghosts = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('piou.ghost.')) ghosts[k.slice(5)] = JSON.parse(localStorage.getItem(k)); } } catch {}
-  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts };
+  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0) };
 }
 function mergeData(a, b) {
   const byD = new Map();
@@ -1548,7 +1585,12 @@ function mergeData(a, b) {
   const nw = (b.prefsAt || 0) > (a.prefsAt || 0) ? b : a;
   const ghosts = { ...(a.ghosts || {}) };
   for (const [k, g] of Object.entries(b.ghosts || {})) if (g && (!ghosts[k] || g.score > ghosts[k].score)) ghosts[k] = g;
-  return { hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts };
+  const pa = a.poems || { p: {} }, pb = b.poems || { p: {} }, poems = { cur: ((b.poemsAt || 0) > (a.poemsAt || 0) ? pb.cur : pa.cur) || pa.cur || pb.cur || null, p: {} };
+  for (const id of new Set([...Object.keys(pa.p || {}), ...Object.keys(pb.p || {})])) {
+    const A = ((pa.p || {})[id] || { st: [] }).st, Bs = ((pb.p || {})[id] || { st: [] }).st;
+    poems.p[id] = { st: Array.from({ length: Math.max(A.length, Bs.length) }, (_, i) => { const x = A[i], y = Bs[i]; return !x ? y : !y ? x : (y.n > x.n || (y.n === x.n && y.lvl > x.lvl)) ? y : x; }) };
+  }
+  return { hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
 }
 async function readGistFile(f) {
   if (!f) return null;
@@ -1573,7 +1615,8 @@ async function doSync(manual) {
     store.set('hist', m.hist);
     if (m.prefs) { Object.assign(prefs, m.prefs); store.set('prefs', prefs); store.set('prefsAt', m.prefsAt); }
     for (const [k, g] of Object.entries(m.ghosts)) store.set(k, g);
-    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
+    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt);
+    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
     if (id) await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) });
     else id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: SYNC_DESC, public: false, files }) })).id;
     store.set('gist', id); store.set('syncAt', Date.now());
@@ -1593,11 +1636,757 @@ $('#tokGo').addEventListener('click', () => {
 $('#syncNow').addEventListener('click', () => doSync(true));
 $('#syncStop').addEventListener('click', () => { try { localStorage.removeItem('piou.token'); localStorage.removeItem('piou.gist'); } catch {} paintSync(); syncStat('Cet appareil n’est plus synchronisé. Ta progression reste ici et dans le Gist.'); });
 
+/* ---------- Les 20 poèmes (domaine public) ---------- */
+const POEMS_RAW = [
+ { id: 'mignonne', title: 'Mignonne, allons voir si la rose', author: 'Pierre de Ronsard', year: 1550, text: `Mignonne, allons voir si la rose
+Qui ce matin avait déclose
+Sa robe de pourpre au soleil,
+A point perdu cette vesprée
+Les plis de sa robe pourprée,
+Et son teint au vôtre pareil.
+
+Las ! voyez comme en peu d'espace,
+Mignonne, elle a dessus la place,
+Las ! las ! ses beautés laissé choir !
+Ô vraiment marâtre Nature,
+Puisqu'une telle fleur ne dure
+Que du matin jusques au soir !
+
+Donc, si vous me croyez, mignonne,
+Tandis que votre âge fleuronne
+En sa plus verte nouveauté,
+Cueillez, cueillez votre jeunesse :
+Comme à cette fleur la vieillesse
+Fera ternir votre beauté.` },
+ { id: 'ulysse', title: 'Heureux qui, comme Ulysse…', author: 'Joachim du Bellay', year: 1558, text: `Heureux qui, comme Ulysse, a fait un beau voyage,
+Ou comme cestui-là qui conquit la toison,
+Et puis est retourné, plein d'usage et raison,
+Vivre entre ses parents le reste de son âge !
+
+Quand reverrai-je, hélas, de mon petit village
+Fumer la cheminée, et en quelle saison
+Reverrai-je le clos de ma pauvre maison,
+Qui m'est une province, et beaucoup davantage ?
+
+Plus me plaît le séjour qu'ont bâti mes aïeux,
+Que des palais romains le front audacieux,
+Plus que le marbre dur me plaît l'ardoise fine :
+
+Plus mon Loire gaulois, que le Tibre latin,
+Plus mon petit Liré, que le mont Palatin,
+Et plus que l'air marin la douceur angevine.` },
+ { id: 'labe', title: 'Je vis, je meurs', author: 'Louise Labé', year: 1555, text: `Je vis, je meurs ; je me brûle et me noie ;
+J'ai chaud extrême en endurant froidure :
+La vie m'est et trop molle et trop dure.
+J'ai grands ennuis entremêlés de joie.
+
+Tout à un coup je ris et je larmoie,
+Et en plaisir maint grief tourment j'endure ;
+Mon bien s'en va, et à jamais il dure ;
+Tout en un coup je sèche et je verdoie.
+
+Ainsi Amour inconstamment me mène ;
+Et, quand je pense avoir plus de douleur,
+Sans y penser je me trouve hors de peine.
+
+Puis, quand je crois ma joie être certaine,
+Et être au haut de mon désiré heur,
+Il me remet en mon premier malheur.` },
+ { id: 'cigale', title: 'La Cigale et la Fourmi', author: 'Jean de La Fontaine', year: 1668, text: `La Cigale, ayant chanté
+Tout l'été,
+Se trouva fort dépourvue
+Quand la bise fut venue :
+Pas un seul petit morceau
+De mouche ou de vermisseau.
+
+Elle alla crier famine
+Chez la Fourmi sa voisine,
+La priant de lui prêter
+Quelque grain pour subsister
+Jusqu'à la saison nouvelle.
+« Je vous paierai, lui dit-elle,
+Avant l'août, foi d'animal,
+Intérêt et principal. »
+
+La Fourmi n'est pas prêteuse :
+C'est là son moindre défaut.
+« Que faisiez-vous au temps chaud ?
+Dit-elle à cette emprunteuse.
+
+— Nuit et jour à tout venant
+Je chantais, ne vous déplaise.
+— Vous chantiez ? j'en suis fort aise.
+Eh bien ! dansez maintenant. »` },
+ { id: 'corbeau', title: 'Le Corbeau et le Renard', author: 'Jean de La Fontaine', year: 1668, text: `Maître Corbeau, sur un arbre perché,
+Tenait en son bec un fromage.
+Maître Renard, par l'odeur alléché,
+Lui tint à peu près ce langage :
+
+« Hé ! bonjour, Monsieur du Corbeau.
+Que vous êtes joli ! que vous me semblez beau !
+Sans mentir, si votre ramage
+Se rapporte à votre plumage,
+Vous êtes le Phénix des hôtes de ces bois. »
+
+À ces mots le Corbeau ne se sent pas de joie ;
+Et pour montrer sa belle voix,
+Il ouvre un large bec, laisse tomber sa proie.
+
+Le Renard s'en saisit, et dit : « Mon bon Monsieur,
+Apprenez que tout flatteur
+Vit aux dépens de celui qui l'écoute :
+Cette leçon vaut bien un fromage, sans doute. »
+
+Le Corbeau, honteux et confus,
+Jura, mais un peu tard, qu'on ne l'y prendrait plus.` },
+ { id: 'lac', title: 'Le Lac', author: 'Alphonse de Lamartine', year: 1820, text: `Ainsi, toujours poussés vers de nouveaux rivages,
+Dans la nuit éternelle emportés sans retour,
+Ne pourrons-nous jamais sur l'océan des âges
+Jeter l'ancre un seul jour ?
+
+Ô lac ! l'année à peine a fini sa carrière,
+Et près des flots chéris qu'elle devait revoir,
+Regarde ! je viens seul m'asseoir sur cette pierre
+Où tu la vis s'asseoir !
+
+Tu mugissais ainsi sous ces roches profondes,
+Ainsi tu te brisais sur leurs flancs déchirés,
+Ainsi le vent jetait l'écume de tes ondes
+Sur ses pieds adorés.
+
+Un soir, t'en souvient-il ? nous voguions en silence ;
+On n'entendait au loin, sur l'onde et sous les cieux,
+Que le bruit des rameurs qui frappaient en cadence
+Tes flots harmonieux.
+
+Tout à coup des accents inconnus à la terre
+Du rivage charmé frappèrent les échos ;
+Le flot fut attentif, et la voix qui m'est chère
+Laissa tomber ces mots :
+
+« Ô temps ! suspends ton vol, et vous, heures propices !
+Suspendez votre cours :
+Laissez-nous savourer les rapides délices
+Des plus beaux de nos jours !
+
+« Assez de malheureux ici-bas vous implorent,
+Coulez, coulez pour eux ;
+Prenez avec leurs jours les soins qui les dévorent ;
+Oubliez les heureux.
+
+« Mais je demande en vain quelques moments encore,
+Le temps m'échappe et fuit ;
+Je dis à cette nuit : Sois plus lente ; et l'aurore
+Va dissiper la nuit.
+
+« Aimons donc, aimons donc ! de l'heure fugitive,
+Hâtons-nous, jouissons !
+L'homme n'a point de port, le temps n'a point de rive ;
+Il coule, et nous passons ! »
+
+Temps jaloux, se peut-il que ces moments d'ivresse,
+Où l'amour à longs flots nous verse le bonheur,
+S'envolent loin de nous de la même vitesse
+Que les jours de malheur ?
+
+Eh quoi ! n'en pourrons-nous fixer au moins la trace ?
+Quoi ! passés pour jamais ! quoi ! tout entiers perdus !
+Ce temps qui les donna, ce temps qui les efface,
+Ne nous les rendra plus !
+
+Éternité, néant, passé, sombres abîmes,
+Que faites-vous des jours que vous engloutissez ?
+Parlez : nous rendrez-vous ces extases sublimes
+Que vous nous ravissez ?
+
+Ô lac ! rochers muets ! grottes ! forêt obscure !
+Vous, que le temps épargne ou qu'il peut rajeunir,
+Gardez de cette nuit, gardez, belle nature,
+Au moins le souvenir !
+
+Qu'il soit dans ton repos, qu'il soit dans tes orages,
+Beau lac, et dans l'aspect de tes riants coteaux,
+Et dans ces noirs sapins, et dans ces rocs sauvages
+Qui pendent sur tes eaux.
+
+Qu'il soit dans le zéphyr qui frémit et qui passe,
+Dans les bruits de tes bords par tes bords répétés,
+Dans l'astre au front d'argent qui blanchit ta surface
+De ses molles clartés.
+
+Que le vent qui gémit, le roseau qui soupire,
+Que les parfums légers de ton air embaumé,
+Que tout ce qu'on entend, l'on voit ou l'on respire,
+Tout dise : Ils ont aimé !` },
+ { id: 'tristesse', title: 'Tristesse', author: 'Alfred de Musset', year: 1840, text: `J'ai perdu ma force et ma vie,
+Et mes amis et ma gaieté ;
+J'ai perdu jusqu'à la fierté
+Qui faisait croire à mon génie.
+
+Quand j'ai connu la Vérité,
+J'ai cru que c'était une amie ;
+Quand je l'ai comprise et sentie,
+J'en étais déjà dégoûté.
+
+Et pourtant elle est éternelle,
+Et ceux qui se sont passés d'elle
+Ici-bas ont tout ignoré.
+
+Dieu parle, il faut qu'on lui réponde.
+Le seul bien qui me reste au monde
+Est d'avoir quelquefois pleuré.` },
+ { id: 'desdichado', title: 'El Desdichado', author: 'Gérard de Nerval', year: 1854, text: `Je suis le Ténébreux, — le Veuf, — l'Inconsolé,
+Le Prince d'Aquitaine à la Tour abolie :
+Ma seule Étoile est morte, — et mon luth constellé
+Porte le Soleil noir de la Mélancolie.
+
+Dans la nuit du Tombeau, Toi qui m'as consolé,
+Rends-moi le Pausilippe et la mer d'Italie,
+La fleur qui plaisait tant à mon cœur désolé,
+Et la treille où le Pampre à la Rose s'allie.
+
+Suis-je Amour ou Phébus ?… Lusignan ou Biron ?
+Mon front est rouge encor du baiser de la Reine ;
+J'ai rêvé dans la Grotte où nage la Sirène…
+
+Et j'ai deux fois vainqueur traversé l'Achéron :
+Modulant tour à tour sur la lyre d'Orphée
+Les soupirs de la Sainte et les cris de la Fée.` },
+ { id: 'demain', title: 'Demain, dès l\'aube…', author: 'Victor Hugo', year: 1856, text: `Demain, dès l'aube, à l'heure où blanchit la campagne,
+Je partirai. Vois-tu, je sais que tu m'attends.
+J'irai par la forêt, j'irai par la montagne.
+Je ne puis demeurer loin de toi plus longtemps.
+
+Je marcherai les yeux fixés sur mes pensées,
+Sans rien voir au dehors, sans entendre aucun bruit,
+Seul, inconnu, le dos courbé, les mains croisées,
+Triste, et le jour pour moi sera comme la nuit.
+
+Je ne regarderai ni l'or du soir qui tombe,
+Ni les voiles au loin descendant vers Harfleur,
+Et quand j'arriverai, je mettrai sur ta tombe
+Un bouquet de houx vert et de bruyère en fleur.` },
+ { id: 'saadi', title: 'Les Roses de Saadi', author: 'Marceline Desbordes-Valmore', year: 1860, text: `J'ai voulu ce matin te rapporter des roses ;
+Mais j'en avais tant pris dans mes ceintures closes
+Que les nœuds trop serrés n'ont pu les contenir.
+
+Les nœuds ont éclaté. Les roses envolées
+Dans le vent, à la mer s'en sont toutes allées.
+Elles ont suivi l'eau pour ne plus revenir.
+
+La vague en a paru rouge et comme enflammée.
+Ce soir, ma robe encore en est tout embaumée…
+Respires-en sur moi l'odorant souvenir.` },
+ { id: 'albatros', title: 'L\'Albatros', author: 'Charles Baudelaire', year: 1861, text: `Souvent, pour s'amuser, les hommes d'équipage
+Prennent des albatros, vastes oiseaux des mers,
+Qui suivent, indolents compagnons de voyage,
+Le navire glissant sur les gouffres amers.
+
+À peine les ont-ils déposés sur les planches,
+Que ces rois de l'azur, maladroits et honteux,
+Laissent piteusement leurs grandes ailes blanches
+Comme des avirons traîner à côté d'eux.
+
+Ce voyageur ailé, comme il est gauche et veule !
+Lui, naguère si beau, qu'il est comique et laid !
+L'un agace son bec avec un brûle-gueule,
+L'autre mime, en boitant, l'infirme qui volait !
+
+Le Poète est semblable au prince des nuées
+Qui hante la tempête et se rit de l'archer ;
+Exilé sur le sol au milieu des huées,
+Ses ailes de géant l'empêchent de marcher.` },
+ { id: 'harmonie', title: 'Harmonie du soir', author: 'Charles Baudelaire', year: 1857, text: `Voici venir les temps où vibrant sur sa tige
+Chaque fleur s'évapore ainsi qu'un encensoir ;
+Les sons et les parfums tournent dans l'air du soir ;
+Valse mélancolique et langoureux vertige !
+
+Chaque fleur s'évapore ainsi qu'un encensoir ;
+Le violon frémit comme un cœur qu'on afflige ;
+Valse mélancolique et langoureux vertige !
+Le ciel est triste et beau comme un grand reposoir.
+
+Le violon frémit comme un cœur qu'on afflige,
+Un cœur tendre, qui hait le néant vaste et noir !
+Le ciel est triste et beau comme un grand reposoir ;
+Le soleil s'est noyé dans son sang qui se fige.
+
+Un cœur tendre, qui hait le néant vaste et noir,
+Du passé lumineux recueille tout vestige !
+Le soleil s'est noyé dans son sang qui se fige…
+Ton souvenir en moi luit comme un ostensoir !` },
+ { id: 'invitation', title: 'L\'Invitation au voyage', author: 'Charles Baudelaire', year: 1857, text: `Mon enfant, ma sœur,
+Songe à la douceur
+D'aller là-bas vivre ensemble !
+Aimer à loisir,
+Aimer et mourir
+Au pays qui te ressemble !
+
+Les soleils mouillés
+De ces ciels brouillés
+Pour mon esprit ont les charmes
+Si mystérieux
+De tes traîtres yeux,
+Brillant à travers leurs larmes.
+
+Là, tout n'est qu'ordre et beauté,
+Luxe, calme et volupté.
+
+Des meubles luisants,
+Polis par les ans,
+Décoreraient notre chambre ;
+Les plus rares fleurs
+Mêlant leurs odeurs
+Aux vagues senteurs de l'ambre,
+
+Les riches plafonds,
+Les miroirs profonds,
+La splendeur orientale,
+Tout y parlerait
+À l'âme en secret
+Sa douce langue natale.
+
+Là, tout n'est qu'ordre et beauté,
+Luxe, calme et volupté.
+
+Vois sur ces canaux
+Dormir ces vaisseaux
+Dont l'humeur est vagabonde ;
+C'est pour assouvir
+Ton moindre désir
+Qu'ils viennent du bout du monde.
+
+— Les soleils couchants
+Revêtent les champs,
+Les canaux, la ville entière,
+D'hyacinthe et d'or ;
+Le monde s'endort
+Dans une chaude lumière.
+
+Là, tout n'est qu'ordre et beauté,
+Luxe, calme et volupté.` },
+ { id: 'reve', title: 'Mon rêve familier', author: 'Paul Verlaine', year: 1866, text: `Je fais souvent ce rêve étrange et pénétrant
+D'une femme inconnue, et que j'aime, et qui m'aime,
+Et qui n'est, chaque fois, ni tout à fait la même
+Ni tout à fait une autre, et m'aime et me comprend.
+
+Car elle me comprend, et mon cœur, transparent
+Pour elle seule, hélas ! cesse d'être un problème
+Pour elle seule, et les moiteurs de mon front blême,
+Elle seule les sait rafraîchir, en pleurant.
+
+Est-elle brune, blonde ou rousse ? — Je l'ignore.
+Son nom ? Je me souviens qu'il est doux et sonore
+Comme ceux des aimés que la Vie exila.
+
+Son regard est pareil au regard des statues,
+Et, pour sa voix, lointaine, et calme, et grave, elle a
+L'inflexion des voix chères qui se sont tues.` },
+ { id: 'automne', title: 'Chanson d\'automne', author: 'Paul Verlaine', year: 1866, text: `Les sanglots longs
+Des violons
+De l'automne
+Blessent mon cœur
+D'une langueur
+Monotone.
+
+Tout suffocant
+Et blême, quand
+Sonne l'heure,
+Je me souviens
+Des jours anciens
+Et je pleure ;
+
+Et je m'en vais
+Au vent mauvais
+Qui m'emporte
+Deçà, delà,
+Pareil à la
+Feuille morte.` },
+ { id: 'pleure', title: 'Il pleure dans mon cœur', author: 'Paul Verlaine', year: 1874, text: `Il pleure dans mon cœur
+Comme il pleut sur la ville ;
+Quelle est cette langueur
+Qui pénètre mon cœur ?
+
+Ô bruit doux de la pluie
+Par terre et sur les toits !
+Pour un cœur qui s'ennuie,
+Ô le chant de la pluie !
+
+Il pleure sans raison
+Dans ce cœur qui s'écœure.
+Quoi ! nulle trahison ?…
+Ce deuil est sans raison.
+
+C'est bien la pire peine
+De ne savoir pourquoi
+Sans amour et sans haine
+Mon cœur a tant de peine !` },
+ { id: 'brise', title: 'Brise marine', author: 'Stéphane Mallarmé', year: 1866, text: `La chair est triste, hélas ! et j'ai lu tous les livres.
+Fuir ! là-bas fuir ! Je sens que des oiseaux sont ivres
+D'être parmi l'écume inconnue et les cieux !
+Rien, ni les vieux jardins reflétés par les yeux
+
+Ne retiendra ce cœur qui dans la mer se trempe
+Ô nuits ! ni la clarté déserte de ma lampe
+Sur le vide papier que la blancheur défend
+Et ni la jeune femme allaitant son enfant.
+
+Je partirai ! Steamer balançant ta mâture,
+Lève l'ancre pour une exotique nature !
+Un Ennui, désolé par les cruels espoirs,
+Croit encore à l'adieu suprême des mouchoirs !
+
+Et, peut-être, les mâts, invitant les orages,
+Sont-ils de ceux qu'un vent penche sur les naufrages
+Perdus, sans mâts, sans mâts, ni fertiles îlots…
+Mais, ô mon cœur, entends le chant des matelots !` },
+ { id: 'conquerants', title: 'Les Conquérants', author: 'José-Maria de Heredia', year: 1893, text: `Comme un vol de gerfauts hors du charnier natal,
+Fatigués de porter leurs misères hautaines,
+De Palos de Moguer, routiers et capitaines
+Partaient, ivres d'un rêve héroïque et brutal.
+
+Ils allaient conquérir le fabuleux métal
+Que Cipango mûrit dans ses mines lointaines,
+Et les vents alizés inclinaient leurs antennes
+Aux bords mystérieux du monde Occidental.
+
+Chaque soir, espérant des lendemains épiques,
+L'azur phosphorescent de la mer des Tropiques
+Enchantait leur sommeil d'un mirage doré ;
+
+Ou, penchés à l'avant des blanches caravelles,
+Ils regardaient monter en un ciel ignoré
+Du fond de l'Océan des étoiles nouvelles.` },
+ { id: 'dormeur', title: 'Le Dormeur du val', author: 'Arthur Rimbaud', year: 1870, text: `C'est un trou de verdure où chante une rivière,
+Accrochant follement aux herbes des haillons
+D'argent ; où le soleil, de la montagne fière,
+Luit : c'est un petit val qui mousse de rayons.
+
+Un soldat jeune, bouche ouverte, tête nue,
+Et la nuque baignant dans le frais cresson bleu,
+Dort ; il est étendu dans l'herbe, sous la nue,
+Pâle dans son lit vert où la lumière pleut.
+
+Les pieds dans les glaïeuls, il dort. Souriant comme
+Sourirait un enfant malade, il fait un somme :
+Nature, berce-le chaudement : il a froid.
+
+Les parfums ne font pas frissonner sa narine ;
+Il dort dans le soleil, la main sur sa poitrine,
+Tranquille. Il a deux trous rouges au côté droit.` },
+ { id: 'boheme', title: 'Ma Bohème', author: 'Arthur Rimbaud', year: 1870, text: `Je m'en allais, les poings dans mes poches crevées ;
+Mon paletot aussi devenait idéal ;
+J'allais sous le ciel, Muse ! et j'étais ton féal ;
+Oh ! là ! là ! que d'amours splendides j'ai rêvées !
+
+Mon unique culotte avait un large trou.
+— Petit-Poucet rêveur, j'égrenais dans ma course
+Des rimes. Mon auberge était à la Grande-Ourse.
+— Mes étoiles au ciel avaient un doux frou-frou
+
+Et je les écoutais, assis au bord des routes,
+Ces bons soirs de septembre où je sentais des gouttes
+De rosée à mon front, comme un vin de vigueur ;
+
+Où, rimant au milieu des ombres fantastiques,
+Comme des lyres je tirais les élastiques
+De mes souliers blessés, un pied près de mon cœur !` },
+];
+/* strophes, apostrophes typographiques, du plus court au plus long */
+const POEMS = POEMS_RAW.map(p => ({ ...p, title: p.title.replace(/'/g, '’'), stanzas: p.text.replace(/'/g, '’').split(/\n\s*\n/).map(s => s.split('\n').map(l => l.trim()).filter(Boolean)) }))
+  .sort((a, b) => a.text.length - b.text.length);
+
+/* ---------- Poésie : apprendre par cœur sans clic ni voix ----------
+   Boule de neige minutée : lire, réciter avec les initiales, vérifier, puis sans aide.
+   Révisions espacées (J+1, 3, 7, 14, 30, 60). Pause automatique pendant les efforts durs. */
+const IVL = [0, 1, 3, 7, 14, 30, 60];
+const lineT = l => 1.6 + l.length * .085;           // secondes pour dire un vers
+const sumT = ls => ls.reduce((a, l) => a + lineT(l), 0);
+const hintOf = l => l.replace(/[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+/g, w => w[0] + '·'.repeat(Math.min(w.length - 1, 5)));
+const pget = () => store.get('poems', { cur: null, p: {} });
+const pset = P => store.set('poems', P);
+function pState(P, id) { const po = POEMS.find(x => x.id === id); P.p[id] = P.p[id] || { st: [] }; const s = P.p[id].st; while (s.length < po.stanzas.length) s.push({ lvl: 0, due: 0, n: 0 }); return P.p[id]; }
+const poemDone = (P, po) => { const q = P.p[po.id]; return !!q && q.st.length >= po.stanzas.length && q.st.every(s => s.lvl >= 3); };
+function curPoem(P) { const c = POEMS.find(x => x.id === P.cur); if (c && !poemDone(P, c)) return c; return POEMS.find(x => !poemDone(P, x)) || POEMS[0]; }
+/* prochain travail : une révision échue en priorité, sinon la strophe nouvelle suivante */
+function nextJob(P, skip) {
+  const now = Date.now(), due = [];
+  for (const po of POEMS) { const q = P.p[po.id]; if (!q) continue; q.st.forEach((s, i) => { if (s.lvl > 0 && s.due <= now && !skip.has(po.id + i)) due.push({ po, i, s }); }); }
+  due.sort((a, b) => a.s.due - b.s.due);
+  if (due.length) return { po: due[0].po, i: due[0].i, review: true };
+  const po = curPoem(P), q = pState(P, po.id), i = q.st.findIndex((s, k) => s.lvl === 0 && !skip.has(po.id + k));
+  return i < 0 ? null : { po, i, review: false };
+}
+function stepsFor(job, P) {
+  const L = job.po.stanzas[job.i], S = [], q = pState(P, job.po.id);
+  const st = (k, upto, label, dur, focus) => S.push({ k, upto, label, dur, focus });
+  if (!job.review) {
+    st('full', L.length - 1, 'Lis la strophe deux fois, tranquillement', sumT(L) * 2 + 2);
+    for (let i = 0; i < L.length; i++) {
+      st('learn', i, `Lis le vers ${i + 1}`, lineT(L[i]) * 1.8 + 1, i);
+      st('hint', i, i ? `Récite les vers 1 à ${i + 1}, aidé des initiales` : 'Récite le vers 1, aidé des initiales', sumT(L.slice(0, i + 1)) * 1.25 + 1.5);
+      st('check', i, 'Vérifie', 2.5 + i * .4);
+    }
+  } else if (q.st[job.i].lvl < 3) {
+    st('hint', L.length - 1, 'Révision : récite avec les initiales', sumT(L) * 1.25 + 1.5);
+    st('check', L.length - 1, 'Vérifie', 3);
+  }
+  st('blank', L.length - 1, job.review ? 'Révision : récite la strophe sans aide' : 'Récite la strophe sans aide', sumT(L) * 1.3 + 2);
+  st('check', L.length - 1, 'Vérifie', 3.5);
+  if (!job.review && job.i > 0 && q.st[job.i - 1].lvl > 0) { st('chain', L.length - 1, `Enchaîne les strophes ${job.i} et ${job.i + 1} sans aide`, (sumT(job.po.stanzas[job.i - 1]) + sumT(L)) * 1.3 + 2); st('chaincheck', L.length - 1, 'Vérifie', 5); }
+  return S;
+}
+/* à appeler à chaque image pendant la séance */
+function poemStep(r, dt, hard) {
+  if (!r.poem) return;
+  const ps = r.ps || (r.ps = { job: null, steps: [], si: 0, el: 0, skip: new Set(), done: 0 });
+  if (!ps.job) {
+    const P = pget(); ps.job = nextJob(P, ps.skip);
+    if (!ps.job) { ps.idle = true; return; }
+    ps.idle = false; ps.steps = stepsFor(ps.job, P); ps.si = 0; ps.el = 0; ps.dirty = true;
+  }
+  if (r.paused || r.cd > 0) return;
+  if (hard) { if (!ps.hold) { ps.hold = true; ps.el = 0; ps.dirty = true; } return; }
+  if (ps.hold) { ps.hold = false; ps.dirty = true; }
+  ps.el += dt;
+  const cur = ps.steps[ps.si];
+  if (ps.el >= cur.dur) {
+    ps.si++; ps.el = 0; ps.dirty = true;
+    if (ps.si >= ps.steps.length) { // strophe terminée
+      const P = pget(), q = pState(P, ps.job.po.id), s = q.st[ps.job.i];
+      s.lvl = Math.min(6, s.lvl + 1); s.n++; s.due = Date.now() + IVL[s.lvl] * 864e5 - 3 * 36e5;
+      if (!ps.job.review) P.cur = ps.job.po.id;
+      pset(P); store.set('poemsAt', Date.now());
+      ps.skip.add(ps.job.po.id + ps.job.i); ps.done++; r.poemDone = (r.poemDone || 0) + 1;
+      toast(ps.job.review ? 'Strophe révisée ✓' : `Strophe ${ps.job.i + 1} de « ${ps.job.po.title} » apprise ✓`);
+      ps.job = null;
+    }
+  }
+}
+function paintPoem(r) {
+  const box = $('#poem'); if (!box) return;
+  const on = !!(r && r.poem && !r.done); box.classList.toggle('hide', !on);
+  $('#dash').classList.toggle('withpoem', on);
+  if (!on) return;
+  const ps = r.ps;
+  if (!ps || ps.idle || !ps.job) { if (ps && ps.dirty !== 'idle') { box.innerHTML = '<p class="plab">Tout est su ou révisé pour aujourd’hui. Bravo ! Profite de la route.</p>'; ps.dirty = 'idle'; } return; }
+  const cur = ps.steps[ps.si] || ps.steps[ps.steps.length - 1];
+  $('#poem').style.setProperty('--pf', (ps.hold ? 0 : clamp(ps.el / cur.dur, 0, 1)).toFixed(3));
+  if (!ps.dirty) return; ps.dirty = false;
+  const po = ps.job.po, L = po.stanzas[ps.job.i];
+  let lines;
+  if (cur.k === 'full' || cur.k === 'check' || cur.k === 'chaincheck') lines = (cur.k === 'chaincheck' ? [...po.stanzas[ps.job.i - 1], '', ...L] : L.slice(0, cur.upto + 1)).map(l => l ? `<p class="pl ${cur.k === 'full' ? '' : 'ok'}">${esc(l)}</p>` : '<p class="pl sp"></p>');
+  else if (cur.k === 'learn') lines = L.slice(0, cur.upto + 1).map((l, i) => `<p class="pl ${i === cur.focus ? 'focus' : 'hint'}">${esc(i === cur.focus ? l : hintOf(l))}</p>`);
+  else if (cur.k === 'hint') lines = L.slice(0, cur.upto + 1).map(l => `<p class="pl hint">${esc(hintOf(l))}</p>`);
+  else { const n = cur.k === 'chain' ? po.stanzas[ps.job.i - 1].length + 1 + L.length : L.length; lines = Array.from({ length: n }, () => '<p class="pl blank"><i></i></p>'); }
+  const head = `<div class="phead"><b>${esc(po.title)}</b><span>${esc(po.author)} · strophe ${ps.job.i + 1}/${po.stanzas.length}${ps.job.review ? ' · révision' : ''}</span></div>`;
+  box.innerHTML = head + (ps.hold ? '<p class="plab hold">Effort ! Le poème t’attend, il reprend à la récup.</p>' : `<p class="plab">${esc(cur.label)}</p>`) + `<div class="plines">${lines.join('')}</div><div class="pbar"><i></i></div>`;
+}
+/* accueil : la liste des poèmes */
+function paintPoems() {
+  const P = pget(), c = curPoem(P), now = Date.now();
+  let dueN = 0, learned = 0, total = 0;
+  for (const po of POEMS) { const q = P.p[po.id]; total += po.stanzas.length; if (q) for (const s of q.st) { if (s.lvl > 0) learned++; if (s.lvl > 0 && s.due <= now) dueN++; } }
+  $('#poemSum').textContent = `${learned} strophe${learned > 1 ? 's' : ''} apprise${learned > 1 ? 's' : ''} sur ${total}` + (dueN ? ` · ${dueN} révision${dueN > 1 ? 's' : ''} à faire` : '');
+  $('#poemList').innerHTML = POEMS.map(po => {
+    const q = P.p[po.id], n = q ? q.st.filter(s => s.lvl > 0).length : 0, su = poemDone(P, po), isC = po.id === c.id;
+    return `<button data-poem="${po.id}" class="${isC ? 'on' : ''}"><span><b>${esc(po.title)}</b><small>${esc(po.author)} · ${po.stanzas.length} strophe${po.stanzas.length > 1 ? 's' : ''}</small></span><em>${su ? 'Su ✓' : isC ? 'En cours' : n ? `${n}/${po.stanzas.length}` : ''}</em><i style="width:${n / po.stanzas.length * 100}%"></i></button>`;
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-poem]'); if (!b) return;
+  const P = pget(); P.cur = b.dataset.poem; pset(P); store.set('poemsAt', Date.now()); paintPoems();
+});
+
+/* ---------- Balade 3D : une Bretagne en cubes, infinie, générée en avançant ----------
+   1 cube = 1 m. On roule sur un sentier côtier ; mer à gauche, terres à droite.
+   Un seul InstancedMesh par tronçon de 16 m (une couleur par cube) : léger pour un téléphone. */
+let THREE = null, W3 = null;
+async function loadThree() {
+  if (THREE) return THREE;
+  try { THREE = await import('./vendor/three.module.min.js'); }
+  catch { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); }
+  return THREE;
+}
+const CH = 16, HALF = 44, AHEAD = 9;
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, s = t => t * t * (3 - 2 * t);
+  const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1);
+  return lerp(lerp(a, b, s(xf)), lerp(c, d, s(xf)), s(zf));
+}
+const fbm = (x, z) => vnoise(x, z) * .6 + vnoise(x * 2.1 + 7, z * 2.1 + 3) * .3 + vnoise(x * 4.3 + 1, z * 4.3 + 9) * .1;
+const pathX = z => 14 * Math.sin(z / 70) + 6 * Math.sin(z / 23 + 1);
+const pathY = z => Math.round(5 + 2.5 * Math.sin(z / 110) + 1.5 * Math.sin(z / 41 + 2));
+const BIOMES = [
+  { k: 'cote', name: 'Côte de granit rose', place: 'Ploumanac’h' },
+  { k: 'lande', name: 'Landes et ajoncs', place: 'Cap Fréhel' },
+  { k: 'village', name: 'Port de pêche', place: 'Le Conquet' },
+  { k: 'plage', name: 'Grande plage', place: 'Plage de la Torche' },
+  { k: 'falaise', name: 'Falaises et phare', place: 'Pointe du Raz' },
+  { k: 'carnac', name: 'Alignements de menhirs', place: 'Carnac' },
+  { k: 'bocage', name: 'Bocage et talus', place: 'Huelgoat' },
+];
+const biomeAt = z => { const seg = Math.floor(z / 260); return seg <= 0 ? BIOMES[2] : BIOMES[Math.floor(hash(seg, 77) * BIOMES.length)]; };
+const coastX = z => { const b = biomeAt(z).k; return pathX(z) - (b === 'plage' ? 18 : b === 'falaise' ? 5 : b === 'village' ? 9 : 7) - 3 * (Math.sin(z / 57) + 1); };
+function heightAt(x, z) {
+  const d = x - coastX(z), b = biomeAt(z).k, px = pathX(z), py = pathY(z);
+  if (d < 0) return -1 - Math.min(4, Math.floor(-d / 3));
+  if (Math.abs(x - px) < 2.6) return py;
+  let h;
+  if (x < px) { // entre le sentier et la mer : plateau qui tombe en falaise, ou plage en pente douce
+    h = b === 'plage' || b === 'village' ? lerp(1, py, clamp((d - 2) / Math.max(1, px - 3 - coastX(z) - 2), 0, 1)) : py - (fbm(x / 9, z / 9) < .35 ? 1 : 0);
+  } else { // les terres : collines douces qui montent en s'éloignant
+    const dd = x - px;
+    h = py + Math.max(0, dd - 3) * (.1 + fbm(x / 30, z / 30) * .22) + (fbm(x / 14, z / 14) - .5) * 2.5 * Math.min(1, (dd - 2.6) / 6);
+    if (dd < 7) h = lerp(py, h, (dd - 2.6) / 4.4);
+  }
+  return Math.max(1, Math.round(h));
+}
+const COL = { grass: 0x6fae4a, grass2: 0x5e9c3f, sand: 0xe9d8a6, rock: 0x9a978f, pink: 0xd49a8a, path: 0xcdb88a, dirt: 0x8a6a45, heather: 0x8e5aa8, gorse: 0xf2c53d,
+  wall: 0xb9b3a7, white: 0xf3efe6, slate: 0x3b4150, door: 0x2d5fa8, win: 0xcfe6ff, trunk: 0x6b4a2b, pine: 0x2f5d3a, hydra: 0x6f8cff, hydra2: 0xe48ac9,
+  red: 0xe14b4b, lamp: 0xffe27a, black: 0x22252e, sea: 0x2a7fb8, hull: 0x2a4f9c, sail: 0xfbf7ee, menhir: 0x8d8a82 };
+function buildChunk(ci) {
+  const z0 = ci * CH, cx = Math.round(pathX(z0 + CH / 2)), B = [], put = (x, y, z, c) => B.push(x, y, z, c);
+  const H = new Map(), hk = (x, z) => x * 4096 + z, h = (x, z) => { const k = hk(x, z); let v = H.get(k); if (v === undefined) { v = heightAt(x, z); H.set(k, v); } return v; };
+  for (let z = z0; z < z0 + CH; z++) for (let x = cx - HALF; x <= cx + HALF; x++) {
+    const y = h(x, z), d = x - coastX(z), b = biomeAt(z).k, dp = Math.abs(x - pathX(z)), n = hash(x, z);
+    let top;
+    if (y < 0) top = d > -6 ? COL.sand : COL.rock;
+    else if (dp < 1.6) top = COL.path;
+    else if (d < 3 || (b === 'plage' && d < 14)) top = COL.sand;
+    else if ((b === 'cote' || b === 'falaise') && d < 6) top = b === 'cote' ? COL.pink : COL.rock;
+    else if (b === 'lande' && n < .35) top = n < .12 ? COL.gorse : COL.heather;
+    else top = n < .5 ? COL.grass : COL.grass2;
+    put(x, y, z, top);
+    const m = Math.min(h(x - 1, z), h(x + 1, z), h(x, z - 1), h(x, z + 1));
+    const side = (b === 'cote') ? COL.pink : (y - m > 2 || d < 6) ? COL.rock : COL.dirt;
+    for (let yy = y - 1; yy > m && yy > y - 8; yy--) put(x, yy, z, side);
+  }
+  const ground = (x, z) => h(x, z);
+  const free = (x, z) => Math.abs(x - pathX(z)) > 4 && x - coastX(z) > 3;
+  for (let z = z0; z < z0 + CH; z++) {
+    const b = biomeAt(z).k, px = Math.round(pathX(z));
+    // maisons de granite au toit d'ardoise
+    if ((b === 'village' || (b === 'bocage' && hash(z, 5) < .15)) && z % 11 === 0) {
+      for (const side of [-1, 1]) {
+        if (hash(z, side + 9) < .35) continue;
+        const hx = px + side * (7 + Math.floor(hash(z, side) * 5)), hz = z, gy = ground(hx, hz);
+        if (!free(hx, hz) || !free(hx + 4, hz + 3) || gy < 1) continue;
+        for (let dx = 0; dx < 5; dx++) for (let dz = 0; dz < 4; dz++) for (let dy = 1; dy <= 3; dy++) {
+          const edge = dx === 0 || dx === 4 || dz === 0 || dz === 3; if (!edge) continue;
+          const isDoor = dz === (side < 0 ? 3 : 0) && dx === 2 && dy <= 2, isWin = dy === 2 && (dx === 1 || dx === 3) && (dz === 0 || dz === 3);
+          put(hx + dx, gy + dy, hz + dz, isDoor ? COL.door : isWin ? COL.win : (dx === 0 || dx === 4) && dy === 3 ? COL.white : COL.wall);
+        }
+        for (let dx = 0; dx < 5; dx++) for (let dz = -1; dz < 5; dz++) put(hx + dx, gy + 4, hz + dz, COL.slate);
+        for (let dx = 1; dx < 4; dx++) for (let dz = 0; dz < 4; dz++) put(hx + dx, gy + 5, hz + dz, COL.slate);
+        for (let dz = 1; dz < 3; dz++) put(hx + 2, gy + 6, hz + dz, COL.slate);
+        put(hx, gy + 5, hz + 1, COL.wall); put(hx, gy + 6, hz + 1, COL.wall);
+        for (let k = 0; k < 3; k++) { const fx = hx - 1 + k * 3, fz = hz + (side < 0 ? 5 : -2); if (free(fx, fz)) put(fx, ground(fx, fz) + 1, fz, hash(fx, fz) < .5 ? COL.hydra : COL.hydra2); }
+      }
+    }
+    // phare rayé sur la pointe
+    if (b === 'falaise' && z % 260 === 130) {
+      const lx = Math.round(coastX(z)) + 5, gy = ground(lx, z);
+      for (let dy = 1; dy <= 15; dy++) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (dx || dz) put(lx + dx, gy + dy, z + dz, Math.floor(dy / 3) % 2 ? COL.red : COL.white);
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { put(lx + dx, gy + 16, z + dz, dx || dz ? COL.black : COL.lamp); put(lx + dx, gy + 18, z + dz, COL.black); }
+      put(lx, gy + 17, z, COL.lamp);
+    }
+    // alignements de Carnac
+    if (b === 'carnac' && z % 5 === 0) for (let row = 0; row < 5; row++) {
+      const mx = px + 8 + row * 4, ht = 2 + Math.floor(hash(z, row) * 3);
+      if (!free(mx, z)) continue; const gy = ground(mx, z);
+      for (let dy = 1; dy <= ht; dy++) put(mx, gy + dy, z, COL.menhir);
+    }
+    // détails épars
+    for (let x = px - HALF; x <= px + HALF; x += 1) {
+      const n = hash(x * 3 + 1, z * 7 + 2); if (n > .985 && free(x, z)) {
+        const gy = ground(x, z);
+        if (b === 'lande' || b === 'cote' || b === 'falaise') { if (n > .996) for (let dy = 1; dy <= 3; dy++) put(x, gy + dy, z, COL.menhir); else put(x, gy + 1, z, COL.gorse); }
+        else { for (let dy = 1; dy <= 3; dy++) put(x, gy + dy, z, COL.trunk); for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { put(x + dx, gy + 4, z + dz, COL.pine); if (!dx || !dz) put(x + dx, gy + 5, z + dz, COL.pine); } put(x, gy + 6, z, COL.pine); }
+      }
+      // muret de pierres le long du sentier dans le bocage
+      if (b === 'bocage' && Math.abs(x - pathX(z) - 3) < .5 && hash(x, z) < .9) put(x, ground(x, z) + 1, z, COL.rock);
+    }
+    // bateaux au mouillage
+    if (z % 23 === 0 && hash(z, 3) < .6) {
+      const bx = Math.round(coastX(z)) - 8 - Math.floor(hash(z, 4) * 14);
+      for (let dz = 0; dz < 4; dz++) { put(bx, 0, z + dz, COL.hull); put(bx + 1, 0, z + dz, COL.hull); }
+      put(bx, 1, z + 1, COL.white); for (let dy = 1; dy <= 4; dy++) put(bx + 1, dy, z + 2, COL.trunk);
+      for (let dy = 2; dy <= 4; dy++) put(bx + 1, dy, z + 1, COL.sail);
+    }
+  }
+  const n = B.length / 4, mesh = new THREE.InstancedMesh(W3.geo, W3.mat, n), m = mesh.instanceMatrix.array, col = new Float32Array(n * 3), c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const o = i * 16; m[o] = m[o + 5] = m[o + 10] = m[o + 15] = 1; m[o + 12] = B[i * 4]; m[o + 13] = B[i * 4 + 1] - .5; m[o + 14] = B[i * 4 + 2];
+    c.setHex(B[i * 4 + 3]); const v = .92 + hash(B[i * 4] * 13, B[i * 4 + 2] * 7 + B[i * 4 + 1]) * .16;
+    col[i * 3] = c.r * v; col[i * 3 + 1] = c.g * v; col[i * 3 + 2] = c.b * v;
+  }
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(col, 3);
+  mesh.instanceMatrix.needsUpdate = true; mesh.frustumCulled = false;
+  return mesh;
+}
+async function worldStart() {
+  await loadThree();
+  const cv = $('#world');
+  if (!W3) {
+    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, .1, 190);
+    scene.fog = new THREE.Fog(0x9fd3f0, 70, 175);
+    const hemi = new THREE.HemisphereLight(0xdff2ff, 0x5a6a3a, 1.15), sun = new THREE.DirectionalLight(0xfff1d6, 1.6);
+    sun.position.set(-40, 60, 80); scene.add(hemi, sun, sun.target);
+    const geo = new THREE.BoxGeometry(1, 1, 1), mat = new THREE.MeshLambertMaterial();
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: COL.sea, transparent: true, opacity: .86 }));
+    water.rotation.x = -Math.PI / 2; water.position.y = -.35; scene.add(water);
+    const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(7, 24), new THREE.MeshBasicMaterial({ color: 0xfff0c0, fog: false }));
+    scene.add(sunDisc);
+    const clouds = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .92 }), 40);
+    const dm = new THREE.Object3D();
+    for (let i = 0; i < 40; i++) { dm.position.set((hash(i, 1) - .5) * 260, 38 + hash(i, 2) * 14, hash(i, 3) * 360); dm.scale.set(8 + hash(i, 4) * 16, 2, 6 + hash(i, 5) * 10); dm.updateMatrix(); clouds.setMatrixAt(i, dm.matrix); }
+    clouds.frustumCulled = false; scene.add(clouds);
+    W3 = { renderer, scene, camera, geo, mat, water, sunDisc, clouds, hemi, sun, chunks: new Map(), dist: 0, v: 0, place: '' };
+  }
+  W3.on = true; worldResize();
+}
+function worldStop() { if (W3) W3.on = false; }
+function worldResize() {
+  if (!W3) return; const cv = $('#world'), w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return; W3.renderer.setSize(w, h, false); W3.camera.aspect = w / h; W3.camera.fov = w < h ? 84 : 66; W3.camera.updateProjectionMatrix();
+}
+function worldFrame(dt, r) {
+  if (!W3 || !W3.on) return;
+  const target = r.paused || r.cd > 0 ? 0 : speedFor(r.pw || 0, 0);
+  W3.v += (target - W3.v) * Math.min(1, dt * 1.5);
+  r.dist = (r.dist || 0) + W3.v * dt; const z = r.dist + 8;
+  const ci0 = Math.floor(z / CH) - 1, ci1 = ci0 + AHEAD + 1;
+  let built = 0;
+  for (let ci = ci0; ci <= ci1; ci++) if (!W3.chunks.has(ci) && built < 1) { const m = buildChunk(ci); W3.scene.add(m); W3.chunks.set(ci, m); built++; }
+  for (const [ci, m] of W3.chunks) if (ci < ci0 - 1 || ci > ci1 + 1) { W3.scene.remove(m); m.dispose(); W3.chunks.delete(ci); }
+  // caméra à hauteur de cycliste, balancement léger au rythme du pédalage
+  const bob = Math.sin(performance.now() / 1000 * Math.max(r.cad || 0, 1) / 60 * Math.PI * 2) * .04 * Math.min(W3.v / 6, 1);
+  const cy = lerp(pathY(z), pathY(z + 1), z % 1) + 2.1 + bob;
+  W3.camera.position.set(pathX(z), cy, z);
+  W3.camera.lookAt(pathX(z + 10) - 4, pathY(z + 10) + 1.2, z + 10); // un œil vers la mer
+  // lumière : de l'après-midi au coucher de soleil au fil de la séance
+  const prog = clamp(r.t / r.total, 0, 1), sky = new THREE.Color(0x9fd3f0).lerp(new THREE.Color(0xf4b183), prog * .85);
+  W3.scene.background = sky; W3.scene.fog.color.copy(sky);
+  W3.sun.color.setHex(0xfff1d6).lerp(new THREE.Color(0xffa060), prog); W3.hemi.intensity = 1.15 - prog * .35;
+  W3.sunDisc.position.set(pathX(z) - 60, 30 - prog * 26, z + 150); W3.sunDisc.lookAt(W3.camera.position);
+  W3.water.position.x = pathX(z); W3.water.position.z = z + 100;
+  W3.water.material.color.setHex(COL.sea).lerp(new THREE.Color(0xf0a070), prog * .25);
+  W3.clouds.position.z = z - 120 + (performance.now() / 1000 * .8) % 40; W3.clouds.position.x = pathX(z);
+  const bio = biomeAt(z + 40);
+  if (bio.place !== W3.place) { if (W3.place) toast(`Vers ${bio.place} · ${bio.name}`); W3.place = bio.place; }
+  W3.renderer.render(W3.scene, W3.camera);
+}
+
+window.addEventListener('resize', worldResize);
 refreshGM();
 show('home');
 if (tok()) setTimeout(() => doSync(false), 800);
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>

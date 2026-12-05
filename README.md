@@ -13,6 +13,8 @@ Mini-jeux et séances de 15 à 45 min pour home trainer connecté (testé pour u
 - **Surprises** (désactivables) : corbeau géant à battre sur le dernier bloc dur, étoiles filantes (sprint facultatif), pluie d'étoiles, bouclier, vent de dos.
 - **Progrès** : km cumulés sur 12 semaines, records par programme, course contre ton fantôme.
 - **Export .fit** à importer dans Garmin Connect, Strava ou intervals.icu.
+- **Balade 3D** : un sentier côtier breton en cubes (three.js), généré à l'infini : côte de granit rose, landes et ajoncs, ports aux maisons de granite, plages, phares, alignements de Carnac, bocage. La vitesse suit tes watts.
+- **Poésie** : 20 grands poèmes français du domaine public à apprendre par cœur pendant les séances (mode Neutre ou Balade), sans clic ni voix : lecture, boule de neige avec initiales, récitation sans aide, révisions espacées ; pause automatique pendant les efforts durs.
 - **Synchro entre appareils** : via un Gist GitHub privé (jeton fine-grained avec le seul droit Gists), à l'ouverture et en fin de séance ; historiques fusionnés, meilleur fantôme gardé, réglages les plus récents.
 - **Hors ligne** : installable sur l'écran d'accueil, fonctionne sans réseau après la première visite.
 - **12 programmes** : Mix surprise, Endurance, Tempo, Sweet spot, Seuil, Over-under, Pyramide, 30/30, 40/20, VO2 3 min, Sprints, Tabata.
