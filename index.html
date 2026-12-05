@@ -108,6 +108,7 @@ input[type=number]{font:inherit;font-size:18px;width:120px;min-height:48px;borde
 .plist button.on{border-color:var(--honey)}.plist b{font-family:"EB Garamond",Georgia,serif;font-size:17px;font-weight:600}.plist small{display:block;font-size:12.5px;color:var(--mute)}
 .plist em{font-style:normal;font-size:13px;color:var(--honey);white-space:nowrap;position:relative}.plist i{position:absolute;left:0;bottom:0;height:3px;background:#6ee7a8}
 .plist span{position:relative}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 auto}.udecks{display:grid;gap:8px;margin-top:8px}.ued{display:grid;gap:8px}.ued input,.ued textarea{width:100%;background:var(--bg2);color:inherit;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}.chk{display:flex;gap:8px;align-items:center;font-size:14px}.uact{display:flex;gap:6px}.uact u{text-decoration:none;font-size:13px;color:var(--honey);padding:4px 6px;cursor:pointer}
 .help{font-size:14px;color:var(--mute)}.help summary{cursor:pointer;min-height:32px}.help p{margin:6px 0}
 button:focus{outline:3px solid var(--honey);outline-offset:2px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}
@@ -137,9 +138,14 @@ small.n{font-size:13px;color:var(--mute)}
    </div>
    <div class="colB">
     <section class="card snap" id="advSnap"></section>
-    <details class="acc" id="dLearn"><summary><span>Apprendre pendant la séance</span><span class="sv" id="svLearn"></span></summary><div class="accb"><div class="row studyRow"><span class="lab">Apprendre pendant la séance (modes Neutre et Balade 3D)</span><div class="seg" data-k="study"><button data-v="none">Rien</button><button data-v="poem">Un poème</button><button data-v="geo">Géographie</button></div>
+    <details class="acc" id="dLearn"><summary><span>Apprendre pendant la séance</span><span class="sv" id="svLearn"></span></summary><div class="accb"><div class="row studyRow"><span class="lab">Apprendre pendant la séance (modes Neutre et Balade 3D)</span><div class="seg" data-k="study"><button data-v="none">Rien</button><button data-v="poem">Un poème</button><button data-v="geo">Cartes mémoire</button></div>
       <small class="n" id="studyHelp"></small></div>
-    <div class="row geoRow"><span class="lab">Paquet de géographie</span><div class="seg" data-k="deck"><button data-v="pays">Pays sur la carte</button><button data-v="capitales">Capitales</button><button data-v="depts">Départements</button></div>
+    <div class="row geoRow"><span class="lab">Paquet</span><div class="seg wrap" data-k="deck" id="deckSeg"></div>
+      <div class="udecks"><div id="uList" class="plist"></div><button class="ghost smb" id="uNew">Créer un paquet perso</button>
+      <div id="uEd" class="ued hide"><input id="uName" maxlength="40" placeholder="Nom du paquet (ex. Vocabulaire anglais)">
+        <textarea id="uTxt" rows="8" placeholder="Une carte par ligne, question puis réponse :&#10;to cope with ; faire face à&#10;Capitale du Pérou ; Lima&#10;1789 = Révolution française"></textarea>
+        <label class="chk"><input type="checkbox" id="uBoth"> Dans les deux sens (réponse → question aussi)</label>
+        <div class="two"><button id="uSave" class="primary">Enregistrer</button><button id="uCancel" class="ghost">Annuler</button></div><small class="n" id="uMsg">Séparateurs acceptés : « ; », tabulation, « = », « - » ou « : » entourés d’espaces. Tu peux coller depuis un tableur.</small></div></div>
       <p class="msg" id="geoSum"></p><small class="n">Mains libres : la question s’affiche, tu réponds dans ta tête, la réponse arrive toute seule. Capitales et départements dans les deux sens.</small>
       <div class="rng"><label for="gThink">Temps pour répondre</label><input id="gThink" type="range" min="2" max="15" step="0.5"><output id="gThinkV"></output></div>
       <div class="rng"><label for="gShow">Temps d’affichage de la réponse</label><input id="gShow" type="range" min="1.5" max="8" step="0.5"><output id="gShowV"></output></div></div><div class="row poemRow"><span class="lab">Vitesse de défilement du poème</span><div class="seg" data-k="pSpeed"><button data-v="lente">Lente</button><button data-v="normale">Normale</button><button data-v="rapide">Rapide</button></div><small class="n">Règle le temps laissé pour lire et réciter chaque vers.</small></div>
@@ -587,7 +593,7 @@ function newRide(snap, opt = {}) {
   }
   if (!snap && !opt.test && ride.mode === 'mixte') { ride.base = 'mixte'; ride.calm = prefs.mixCalm || 'balade'; recompute(); ride.mix = mixPlan(ride); ride.mode = ride.mix[0][2] ? 'jeu' : ride.calm; if (ride.mode === 'jeu') { ride.wasPoem = ride.poem; ride.wasGeo = ride.geo; ride.poem = false; ride.geo = null; } ride.mixI = 0; }
   if (!snap && !opt.test) { prefs.lastCfg = cfgOf(prefs); savePrefs(); }
-  if (ride.geo) loadGeo().catch(() => { ride && (ride.geoErr = true); });
+  if (ride.geo && !deckOf(ride.geo).user) loadGeo().catch(() => { ride && (ride.geoErr = true); });
   recompute(); show('ride');
   if (!snap && !opt.test) { refreshGM(); const c = GM.cal, nb = c.opened.length + 1; if (nb <= c.N && c.openDay(nb) <= new Date().getDate()) setTimeout(() => toast(`Défi du calendrier (case ${nb}) : ${defiOf(nb, c.m)[0]}`), 3600); }
   $('#ride').classList.toggle('test', !!ride.test); $('#ride').classList.toggle('nuit', prefs.amb === 'nuit');
@@ -614,7 +620,7 @@ function setRideMode(m, how = 'pause') {
   if (m === 'jeu') { r.wasPoem = r.poem; r.wasGeo = r.geo; r.poem = false; r.geo = null; paintPoem(null); paintGeo(null); if (r.ctrl === 'cad') { r.ctrl = 'pow'; paintGear(); } }
   else if (r.mode === 'jeu') {
     r.poem = r.wasPoem ?? prefs.study === 'poem'; r.geo = r.wasGeo ?? (prefs.study === 'geo' ? prefs.deck : null);
-    if (r.geo) loadGeo().catch(() => { ride && (ride.geoErr = true); });
+    if (r.geo && !deckOf(r.geo).user) loadGeo().catch(() => { ride && (ride.geoErr = true); });
   }
   if (r.mode === 'jeu' || m === 'jeu') r.modified = true; // pas de record ni de fantôme sur une partie interrompue
   r.mode = m; r.modes = [...new Set([...(r.modes || []), m])];
@@ -1071,7 +1077,7 @@ function paintSeg() {
   document.querySelectorAll('.gameRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'jeu' && prefs.mode !== 'mixte')); document.querySelectorAll('.mixRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'mixte'));
   document.querySelectorAll('.poemRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'poem'));
   document.querySelectorAll('.geoRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'geo'));
-  $('#studyHelp').textContent = prefs.mode === 'jeu' ? 'S’active quand le mode est Neutre ou Balade 3D (les jeux demandent toute ton attention).' : { none: 'Rien d’autre que la route.', poem: 'Le poème défile tout seul, sans clic ni voix.', geo: 'Cartes mémoire mains libres, avec carte du monde ou de France.' }[prefs.study];
+  $('#studyHelp').textContent = prefs.mode === 'jeu' ? 'S’active quand le mode est Neutre ou Balade 3D (les jeux demandent toute ton attention).' : { none: 'Rien d’autre que la route.', poem: 'Le poème défile tout seul, sans clic ni voix.', geo: 'Cartes mémoire mains libres : la géographie avec ses cartes, ou tes propres paquets (vocabulaire, dates…).' }[prefs.study];
   paintSummaries();
   $('#modeHelp').textContent = { jeu: 'Six mini-jeux pilotés par ton effort, avec surprises et fantôme.', neutre: 'Les chiffres en grand, rien d’autre. Idéal pour apprendre un poème.', balade: 'Tu roules sur la côte bretonne, en montée pendant les efforts. Avec ou sans poème.', mixte: 'Le jeu pendant les efforts, le calme (balade ou neutre, poème ou géo possibles) pendant les récups et longs blocs réguliers. Environ moitié-moitié.' }[prefs.mode];
   $('#gameHelp').textContent = { piou: 'Passe dans les portes et ramasse les étoiles.', orbite: 'Garde la fusée dans le couloir lumineux : 1 étoile par seconde.', corde: 'Reste dans la cible pour tirer la corde. Trop faible, le corbeau gagne.', runner: 'Cours devant l’orage. Dans la cible, Piou saute les haies ; les ravins arrivent pendant les sprints.', col: 'Le Kickr durcit vraiment avec la pente. Une étoile par seconde dans la cible, bonus à chaque lacet.', rythme: 'Des notes tombent au tempo de la cadence cible : pédale juste pour faire « Parfait ». Marche même en mode watts.', rotation: 'Les six jeux tournent toutes les 3 minutes.' }[prefs.game];
@@ -1194,7 +1200,7 @@ function harder(d) {
 }
 const KEYS = { PageUp: 'plus', '+': 'plus', '=': 'plus', ArrowRight: 'plus', PageDown: 'minus', '-': 'minus', ArrowLeft: 'minus' };
 function keyBtn(e) {
-  if (e.target.tagName === 'INPUT') return null;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return null;
   if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !(sim.on && riding())) return e.key === 'ArrowUp' ? 'plus' : 'minus';
   return KEYS[e.key] || null;
 }
@@ -1773,7 +1779,7 @@ async function gh(path, opt = {}) {
 function localData() {
   const ghosts = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('piou.ghost.')) ghosts[k.slice(5)] = JSON.parse(localStorage.getItem(k)); } } catch {}
-  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0), geo: store.get('geo', { c: {} }) };
+  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0), geo: store.get('geo', { c: {} }), decks: store.get('decks', { d: {} }) };
 }
 function mergeData(a, b) {
   const byD = new Map();
@@ -1789,7 +1795,9 @@ function mergeData(a, b) {
   }
   const ga = (a.geo || { c: {} }).c, gb = (b.geo || { c: {} }).c, geo = { c: { ...ga } };
   for (const [k, v] of Object.entries(gb)) if (!geo.c[k] || v.n > geo.c[k].n) geo.c[k] = v;
-  return { geo, hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
+  const decks = { d: { ...((a.decks || {}).d || {}) } };
+  for (const [k, v] of Object.entries((b.decks || {}).d || {})) if (!decks.d[k] || (v.at || 0) > (decks.d[k].at || 0)) decks.d[k] = v;
+  return { decks, geo, hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
 }
 async function readGistFile(f) {
   if (!f) return null;
@@ -1814,8 +1822,8 @@ async function doSync(manual) {
     store.set('hist', m.hist);
     if (m.prefs) { Object.assign(prefs, m.prefs); store.set('prefs', prefs); store.set('prefsAt', m.prefsAt); }
     for (const [k, g] of Object.entries(m.ghosts)) store.set(k, g);
-    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt); store.set('geo', m.geo);
-    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt, geo: m.geo }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
+    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt); store.set('geo', m.geo); store.set('decks', m.decks); syncUserDecks();
+    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt, geo: m.geo, decks: m.decks }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
     if (id) await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) });
     else id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: SYNC_DESC, public: false, files }) })).id;
     store.set('gist', id); store.set('syncAt', Date.now());
@@ -2737,11 +2745,55 @@ const DECKS = {
     { id: 'd>' + d.c, map: 'f', hi: d.c, bb: d.b, hiQ: true, q: `Département ${d.c} ?`, a: `${d.n} · ${d.p}`, tag: d.b ? '' : 'Outre-mer' },
     { id: 'd<' + d.c, map: 'f', hi: d.c, bb: d.b, hiQ: true, q: `${d.n} : numéro et chef-lieu ?`, a: `${d.c} · ${d.p}`, tag: d.b ? '' : 'Outre-mer', after: 'd>' + d.c }]) },
 };
+/* Paquets perso : on colle une liste « question ; réponse », elle devient des cartes mains libres
+   (même moteur et même révision espacée que la géographie, synchronisés par le Gist). */
+const deckOf = k => DECKS[k] || DECKS.capitales;
+const uget = () => store.get('decks', { d: {} });
+const hq = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; return h.toString(36); };
+function parseCards(txt) {
+  return txt.split(/\r?\n/).map(l => l.trim().match(/^(.+?)\s*(?:\t|;|\s=\s|\s[-–—]\s|\s:\s)\s*(.+)$/)).filter(Boolean).map(m => [m[1].trim(), m[2].trim()]);
+}
+function syncUserDecks() {
+  for (const k of Object.keys(DECKS)) if (k.startsWith('u:')) delete DECKS[k];
+  for (const [id, d] of Object.entries(uget().d)) if (!d.del) DECKS['u:' + id] = { name: d.name, user: true, items: () => d.cards.flatMap(([q, a]) => {
+    const k = 'u:' + id + ':' + hq(q), fw = { id: k + '>', q, a };
+    return d.both ? [fw, { id: k + '<', q: a, a: q, after: k + '>' }] : [fw];
+  }) };
+}
+function paintDecks() {
+  const seg = $('#deckSeg'); if (!seg) return;
+  seg.innerHTML = Object.entries(DECKS).map(([k, d]) => `<button data-v="${esc(k)}">${esc(d.name)}</button>`).join('');
+  const D = uget().d, ids = Object.keys(D).filter(id => !D[id].del).sort((a, b) => D[b].at - D[a].at);
+  $('#uList').innerHTML = ids.map(id => { const d = D[id], st = deckStats('u:' + id); return `<button data-u="${id}" class="${prefs.deck === 'u:' + id ? 'on' : ''}"><span><b>${esc(d.name)}</b><small>${d.cards.length} cartes${d.both ? ' · deux sens' : ''}${st ? ` · ${st.known}/${st.total} apprises${st.due ? `, ${st.due} à réviser` : ''}` : ''}</small></span><span class="uact"><u data-ue="${id}">Modifier</u><u data-ud="${id}">Supprimer</u></span></button>`; }).join('');
+  paintSeg();
+}
+let uEdit = null;
+function openDeckEditor(id) {
+  const d = id ? uget().d[id] : null; uEdit = id || null;
+  $('#uName').value = d ? d.name : ''; $('#uTxt').value = d ? d.cards.map(c => c.join(' ; ')).join('\n') : ''; $('#uBoth').checked = !!(d && d.both);
+  $('#uEd').classList.remove('hide'); $('#uNew').classList.add('hide'); $('#uName').focus();
+}
+$('#uNew').addEventListener('click', () => openDeckEditor(null));
+$('#uCancel').addEventListener('click', () => { $('#uEd').classList.add('hide'); $('#uNew').classList.remove('hide'); });
+$('#uSave').addEventListener('click', () => {
+  const name = $('#uName').value.trim() || 'Mon paquet', cards = parseCards($('#uTxt').value);
+  if (!cards.length) { $('#uMsg').textContent = 'Aucune carte reconnue : mets une question et sa réponse par ligne, séparées par « ; ».'; return; }
+  const U = uget(), id = uEdit || Date.now().toString(36); U.d[id] = { name, cards, both: $('#uBoth').checked, at: Date.now() }; store.set('decks', U);
+  syncUserDecks(); prefs.deck = 'u:' + id; prefs.study = 'geo'; savePrefs();
+  $('#uEd').classList.add('hide'); $('#uNew').classList.remove('hide'); paintDecks(); paintSeg(); paintGeoSum(); say(`Paquet « ${name} » : ${cards.length} cartes.`);
+});
+$('#uList').addEventListener('click', e => {
+  const ed = e.target.closest('[data-ue]'), del = e.target.closest('[data-ud]'), b = e.target.closest('[data-u]');
+  if (ed) return openDeckEditor(ed.dataset.ue);
+  if (del) { const U = uget(), d = U.d[del.dataset.ud]; if (!d) return; if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Sûr ?'; return; } U.d[del.dataset.ud] = { ...d, del: true, at: Date.now() }; store.set('decks', U); syncUserDecks(); if (prefs.deck === 'u:' + del.dataset.ud) { prefs.deck = 'capitales'; savePrefs(); } paintDecks(); return; }
+  if (b) { prefs.deck = 'u:' + b.dataset.u; savePrefs(); paintDecks(); paintGeoSum(); }
+});
+syncUserDecks();
 const gget = () => store.get('geo', { c: {} });
 const gset = G => { store.set('geo', G); store.set('geoAt', Date.now()); };
 function deckStats(deck) {
-  if (!GEO) return null;
-  const G = gget(), its = DECKS[deck].items(), now = Date.now();
+  if (!GEO && !deckOf(deck).user) return null;
+  const G = gget(), its = deckOf(deck).items(), now = Date.now();
   let known = 0, due = 0;
   for (const it of its) { const s = G.c[it.id]; if (s && s.lvl > 0) { known++; if (s.due <= now) due++; } }
   return { known, due, total: its.length };
@@ -2763,7 +2815,7 @@ const geoDurs = () => ({ intro: Math.max(4, +prefs.gThink || 6), q: +prefs.gThin
 function geoStep(r, dt, hard) {
   if (!r.geo) return;
   if (!GEO) { loadGeo().catch(() => { r.geoErr = true; }); return; }
-  const gs = r.gs || (r.gs = { items: DECKS[r.geo].items(), learn: [], done: new Set(), cur: null, ph: 'q', el: 0, n: 0, dirty: true });
+  const gs = r.gs || (r.gs = { items: deckOf(r.geo).items(), learn: [], done: new Set(), cur: null, ph: 'q', el: 0, n: 0, dirty: true });
   if (r.paused || r.cd > 0) return;
   if (hard) { if (!gs.hold) { gs.hold = true; gs.dirty = true; } return; }
   if (gs.hold) { gs.hold = false; gs.ph = gs.cur && gs.cur.kind === 'intro' ? 'intro' : 'q'; gs.el = 0; gs.dirty = true; }
@@ -2805,28 +2857,31 @@ function paintGeo(r) {
   const on = !!(r && r.geo && !r.done); box.classList.toggle('hide', !on);
   if (on) { $('#dash').classList.add('withpoem'); $('#ride').classList.add('study'); }
   if (!on) return;
-  if (!GEO) { $('#gq').textContent = r.geoErr ? 'Les cartes ne se chargent pas ici : ouvre Piou depuis son adresse GitHub.' : 'Chargement des cartes…'; return; }
+  if (!GEO && !deckOf(r.geo).user) { $('#gq').textContent = r.geoErr ? 'Les cartes ne se chargent pas ici : ouvre Piou depuis son adresse GitHub.' : 'Chargement des cartes…'; return; }
   const gs = r.gs; if (!gs) return;
   const c = gs.cur, prog = c ? clamp(gs.el / geoDurs()[gs.ph], 0, 1) : 0;
   box.style.setProperty('--pf', (gs.hold ? 0 : prog).toFixed(3));
   if (!gs.dirty) return; gs.dirty = false;
   const st = deckStats(r.geo);
-  $('#gh').innerHTML = `<b>${esc(DECKS[r.geo].name)}</b><span>${st.known}/${st.total} appris${gs.n ? ` · ${gs.n} aujourd’hui` : ''}</span>`;
+  $('#gh').innerHTML = `<b>${esc(deckOf(r.geo).name)}</b><span>${st.known}/${st.total} appris${gs.n ? ` · ${gs.n} aujourd’hui` : ''}</span>`;
   if (!c) { $('#gq').textContent = 'Tout est révisé pour aujourd’hui. Bravo !'; $('#ga').textContent = ''; return; }
-  if (geoMapKind !== c.it.map) { $('#gmap').innerHTML = geoMapSvg(c.it.map); geoMapKind = c.it.map; }
+  $('#gmap').classList.toggle('hide', !c.it.map);
+  if (c.it.map && geoMapKind !== c.it.map) { $('#gmap').innerHTML = geoMapSvg(c.it.map); geoMapKind = c.it.map; }
   const svg = $('#gsvg'), show = c.it.hiQ || gs.ph !== 'q';
-  svg.querySelectorAll('.hi').forEach(p => p.classList.remove('hi'));
-  if (show && c.it.hi) svg.querySelectorAll(`[data-g="${c.it.hi}"]`).forEach(p => { p.classList.add('hi'); p.parentNode.appendChild(p); });
-  svg.setAttribute('viewBox', show ? geoView(c.it) : `0 0 ${(c.it.map === 'w' ? GEO.world : GEO.france).w} ${(c.it.map === 'w' ? GEO.world : GEO.france).h}`);
-  $('#glab').textContent = gs.hold ? 'Effort ! La géo t’attend, elle reprend à la récup.' : { intro: 'Nouveau : regarde et retiens', q: c.kind === 'review' ? 'Révision : réponds dans ta tête' : 'Réponds dans ta tête', a: 'Réponse' }[gs.ph];
+  if (c.it.map) svg.querySelectorAll('.hi').forEach(p => p.classList.remove('hi'));
+  if (!c.it.map) {} else if (show && c.it.hi) svg.querySelectorAll(`[data-g="${c.it.hi}"]`).forEach(p => { p.classList.add('hi'); p.parentNode.appendChild(p); });
+  if (c.it.map) svg.setAttribute('viewBox', show ? geoView(c.it) : `0 0 ${(c.it.map === 'w' ? GEO.world : GEO.france).w} ${(c.it.map === 'w' ? GEO.world : GEO.france).h}`);
+  $('#glab').textContent = gs.hold ? 'Effort ! Les cartes t’attendent, elles reprennent à la récup.' : { intro: 'Nouveau : regarde et retiens', q: c.kind === 'review' ? 'Révision : réponds dans ta tête' : 'Réponds dans ta tête', a: 'Réponse' }[gs.ph];
   $('#gq').textContent = c.it.q + (c.it.tag && c.it.tag === 'Outre-mer' ? ' (outre-mer)' : '');
   $('#ga').textContent = gs.ph === 'q' && !gs.hold ? '…' : c.it.a;
   $('#ga').classList.toggle('on', gs.ph !== 'q');
 }
 async function paintGeoSum() {
   const el = $('#geoSum'); if (!el) return;
-  try { await loadGeo(); } catch { el.textContent = 'Les cartes se chargent depuis l’adresse GitHub de Piou.'; return; }
-  el.textContent = Object.keys(DECKS).map(k => { const s = deckStats(k); return `${DECKS[k].name} : ${s.known}/${s.total}${s.due ? ` (${s.due} à réviser)` : ''}`; }).join(' · ');
+  paintDecks(); let geoOk = true;
+  try { await loadGeo(); } catch { geoOk = false; }
+  el.textContent = Object.keys(DECKS).map(k => { const s = deckStats(k); return s ? `${DECKS[k].name} : ${s.known}/${s.total}${s.due ? ` (${s.due} à réviser)` : ''}` : ''; }).filter(Boolean).join(' · ') + (geoOk ? '' : ' (les cartes du monde se chargent depuis l’adresse GitHub de Piou)');
+  paintDecks();
 }
 
 /* ---------- Accueil : rejouer, favoris, pastilles, résumés des réglages ---------- */
@@ -2834,7 +2889,7 @@ const CFG_KEYS = ['mode', 'game', 'prog', 'dur', 'inten', 'ctrl', 'study', 'deck
 const cfgOf = o => Object.fromEntries(CFG_KEYS.map(k => [k, o[k]]));
 const MODE_N = { jeu: 'Jeux', neutre: 'Neutre', balade: 'Balade 3D', mixte: 'Mixte' }, INT_N = { douce: 'Douce', normale: 'Normale', costaud: 'Costaud' };
 const progName = id => (PROGS.find(p => p.id === id) || {}).name || id;
-const studyName = c => c.mode === 'jeu' || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : 'géo · ' + (DECKS[c.deck] || {}).name;
+const studyName = c => c.mode === 'jeu' || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : 'cartes · ' + (DECKS[c.deck] || {}).name;
 function cfgText(c) { return [c.mode === 'jeu' ? (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : c.mode === 'mixte' ? 'Mixte · ' + (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : MODE_N[c.mode], progName(c.prog), c.dur + ' min', studyName(c)].filter(Boolean).join(' · '); }
 function applyCfg(c) { Object.assign(prefs, c); savePrefs(); paintHome(); }
 function launchCfg(c) {
