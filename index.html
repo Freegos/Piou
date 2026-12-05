@@ -108,7 +108,8 @@ input[type=number]{font:inherit;font-size:18px;width:120px;min-height:48px;borde
 .plist button.on{border-color:var(--honey)}.plist b{font-family:"EB Garamond",Georgia,serif;font-size:17px;font-weight:600}.plist small{display:block;font-size:12.5px;color:var(--mute)}
 .plist em{font-style:normal;font-size:13px;color:var(--honey);white-space:nowrap;position:relative}.plist i{position:absolute;left:0;bottom:0;height:3px;background:#6ee7a8}
 .plist span{position:relative}
-.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 auto}.udecks{display:grid;gap:8px;margin-top:8px}.ued{display:grid;gap:8px}.ued input,.ued textarea{width:100%;background:var(--bg2);color:inherit;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}.chk{display:flex;gap:8px;align-items:center;font-size:14px}.uact{display:flex;gap:6px}.uact u{text-decoration:none;font-size:13px;color:var(--honey);padding:4px 6px;cursor:pointer}
+.seg.wrap{flex-wrap:wrap}.zwo{display:grid;gap:6px;margin-top:8px}.filebtn{display:inline-grid;place-items:center;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 14px;font-weight:600}.plan{background:var(--bg2);border:2px solid var(--honey);border-radius:20px;padding:14px 16px;display:grid;gap:8px}.plan .pt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.plan b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}.plan .bar2{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.plan .bar2 i{display:block;height:100%;background:var(--honey)}.plan .acts{display:flex;gap:6px;flex-wrap:wrap}.plan .acts button{flex:1 1 auto;min-height:40px}
+.zlist{display:flex;flex-wrap:wrap;gap:6px}.zlist span{font-size:13px;background:var(--bg2);border-radius:10px;padding:5px 10px}.zlist u{text-decoration:none;color:var(--honey);margin-left:8px;cursor:pointer}.seg.wrap button{flex:1 1 auto}.udecks{display:grid;gap:8px;margin-top:8px}.ued{display:grid;gap:8px}.ued input,.ued textarea{width:100%;background:var(--bg2);color:inherit;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}.chk{display:flex;gap:8px;align-items:center;font-size:14px}.uact{display:flex;gap:6px}.uact u{text-decoration:none;font-size:13px;color:var(--honey);padding:4px 6px;cursor:pointer}
 .help{font-size:14px;color:var(--mute)}.help summary{cursor:pointer;min-height:32px}.help p{margin:6px 0}
 button:focus{outline:3px solid var(--honey);outline-offset:2px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}
@@ -126,6 +127,7 @@ small.n{font-size:13px;color:var(--mute)}
     <div id="resumeBox" class="banner hide"><span id="resumeTxt"></span><span><button id="resumeGo" class="primary">Reprendre</button> <button id="resumeDrop" class="ghost">Oublier</button></span></div>
     <p id="msg" class="msg">Chrome sur PC ou Android. Ferme Zwift et l’appli Wahoo avant de connecter.</p>
     <h2 class="h2">Ce soir</h2>
+    <div id="planBox"></div>
     <div id="replay"></div>
     <div id="favs" class="favs"></div>
     <section class="card custom">
@@ -133,7 +135,7 @@ small.n{font-size:13px;color:var(--mute)}
       <div id="pills" class="pills"></div>
       <details class="acc" id="dSeance"><summary><span>Choisir la séance</span><span class="sv" id="svSeance"></span></summary><div class="accb"><div class="row"><span class="lab">Mode</span><div class="seg" data-k="mode"><button data-v="jeu">Jeux</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button><button data-v="mixte">Mixte</button></div>
       <small class="n" id="modeHelp"></small></div><div class="row mixRow"><span class="lab">Mixte : pendant le calme</span><div class="seg" data-k="mixCalm"><button data-v="balade">Balade 3D</button><button data-v="neutre">Neutre</button></div></div><div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
-      <small class="n" id="gameHelp"></small></div><div class="row"><span class="lab">Programme</span><div class="seg progs" data-k="prog" id="progs"></div></div><div class="row"><span class="lab">Durée</span><div class="seg" data-k="dur"><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60 min</button></div></div><div class="row"><span class="lab">Intensité</span><div class="seg" data-k="inten"><button data-v="douce">Douce</button><button data-v="normale">Normale</button><button data-v="costaud">Costaud</button></div></div></div></details>
+      <small class="n" id="gameHelp"></small></div><div class="row"><span class="lab">Programme</span><div class="seg progs" data-k="prog" id="progs"></div><div class="zwo"><div class="two"><label class="ghost smb filebtn" for="zwoIn">Importer une séance (.zwo)</label><label class="ghost smb filebtn" for="planIn">Importer un plan (plusieurs .zwo ou .zip)</label></div><input type="file" id="zwoIn" accept=".zwo,.xml" multiple hidden><input type="file" id="planIn" accept=".zwo,.xml,.zip" multiple hidden><small class="n" id="zwoMsg">Des milliers de séances gratuites se téléchargent en .zwo, par exemple sur whatsonzwift.com. Leur durée est celle de la séance.</small><div id="zwoList" class="zlist"></div></div></div><div class="row"><span class="lab">Durée</span><div class="seg" data-k="dur"><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60 min</button></div></div><div class="row"><span class="lab">Intensité</span><div class="seg" data-k="inten"><button data-v="douce">Douce</button><button data-v="normale">Normale</button><button data-v="costaud">Costaud</button></div></div></div></details>
     </section>
    </div>
    <div class="colB">
@@ -560,6 +562,7 @@ const scaleK = (segs, k) => segs.map(x => ({ ...x, p0: x.p0 > .6 ? x.p0 * k : x.
 function buildSession(min, inten, seed, prog = 'mix') {
   const wu = Math.min(60 + 8 * min, 540), cd = Math.min(60 + 4 * min, 300);
   const P = PROGS.find(x => x.id === prog) || PROGS[0];
+  if (P.zwo) return scaleK(P.segs.map(a => S(...a)), K[inten]); // séance importée : durée fixe
   return [S('Échauffement', wu, .5, .7, 85, 'wu'), ...scaleK(P.build(min * 60 - wu - cd, rng(seed)), K[inten]), S('Retour au calme', cd, .65, .45, 85, 'cd')];
 }
 function recompute() { let t = 0; for (const s of ride.segs) { s.t0 = t; t += s.dur; } ride.total = t; }
@@ -591,6 +594,7 @@ function newRide(snap, opt = {}) {
       segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
+  if (!snap && !opt.test && String(ride.prog).startsWith('z:')) ride.dur = Math.round(ride.segs.reduce((a, x) => a + x.dur, 0) / 60);
   if (!snap && !opt.test && ride.mode === 'mixte') { ride.base = 'mixte'; ride.calm = prefs.mixCalm || 'balade'; recompute(); ride.mix = mixPlan(ride); ride.mode = ride.mix[0][2] ? 'jeu' : ride.calm; if (ride.mode === 'jeu') { ride.wasPoem = ride.poem; ride.wasGeo = ride.geo; ride.poem = false; ride.geo = null; } ride.mixI = 0; }
   if (!snap && !opt.test) { prefs.lastCfg = cfgOf(prefs); savePrefs(); }
   if (ride.geo && !deckOf(ride.geo).user) loadGeo().catch(() => { ride && (ride.geoErr = true); });
@@ -676,6 +680,7 @@ function addFive() {
   if (ride.test) return toast('Pas pendant le test FTP');
   ride.modified = true;
   const ci = ride.segs.findIndex(s => s.kind === 'cd'); const cd = ride.segs[ci];
+  if (!cd) { ride.segs.push(...fill(300, K[ride.inten], Math.random, 'Bonus · ')); recompute(); saveSnap(); toast('+5 min'); return; }
   const P = PROGS.find(x => x.id === ride.prog);
   const bonus = P && P.bonus ? scaleK(P.bonus(), K[ride.inten]) : fill(300, K[ride.inten], Math.random, 'Bonus · ');
   if (ride.t < cd.t0) ride.segs.splice(ci, 0, ...bonus);
@@ -714,7 +719,7 @@ function finish(early) {
   const before = gami(hist), km = sumBy(sm, x => speedFor(x[0], 0)) / 1000;
   const q = { seuil: Math.round(r.seuilS || 0), parf: r.parf || 0, ghost: !early && !!r.ghost && r.score > r.ghost.score, boss: !!r.bossWin, dplus: Math.round(r.alt || 0), games: r.seen || [], combo: r.best || 0 };
   if (r.t >= 60) { r.histD = r.histD || Date.now(); hist.unshift({ d: r.histD, ext: r.ext || 0, min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.base || r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test, km: Math.round(km * 10) / 10, q }); store.set('hist', hist.slice(0, 800)); }
-  const gains = r.t >= 60 ? gainText(before, gami(hist)) : [];
+  const gains = r.t >= 60 ? gainText(before, gami(hist)) : []; const pl = r.test ? '' : planAdvance(r, early); if (pl) gains.push(pl);
   let title = early ? 'Séance arrêtée' : 'Bravo !', extra = '';
   $('#eFtp').classList.add('hide');
   if (r.test) {
@@ -1086,18 +1091,118 @@ function paintSeg() {
   $('#ghostInfo').textContent = gh ? `Record à battre pour ce réglage : ${gh.score} ★ (${new Date(gh.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}).` : 'Pas encore de fantôme pour ce programme, cette durée et ce jeu : ta prochaine séance complète le deviendra.';
 }
 function progSvg(id) {
-  const segs = buildSession(30, 'normale', 7, id); let t = 0, d = '';
-  for (const x of segs) { for (const [u, p] of [[0, x.p0], [x.dur, x.p1]]) d += `${((t + u) / 1800 * 100).toFixed(1)},${(26 - Math.min(p, 1.5) / 1.5 * 24).toFixed(1)} `; t += x.dur; }
+  const segs = buildSession(30, 'normale', 7, id), T = segs.reduce((a, x) => a + x.dur, 0) || 1; let t = 0, d = '';
+  for (const x of segs) { for (const [u, p] of [[0, x.p0], [x.dur, x.p1]]) d += `${((t + u) / T * 100).toFixed(1)},${(26 - Math.min(p, 1.5) / 1.5 * 24).toFixed(1)} `; t += x.dur; }
   return `<svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline points="${d}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
-$('#progs').innerHTML = PROGS.map(x => `<button data-v="${x.id}"><b>${x.name}</b><span>${x.desc}</span>${progSvg(x.id)}</button>`).join('');
+/* Séances Zwift importées (.zwo) : elles rejoignent la liste des programmes, synchronisées par le Gist. */
+const zget = () => store.get('zwo', { d: {} });
+const zName = p => p < .6 ? 'Récup' : p < .76 ? 'Endurance' : p < .88 ? 'Tempo' : p < .95 ? 'Sweet spot' : p < 1.05 ? 'Seuil' : p < 1.2 ? 'VO2' : 'Sprint';
+function parseZwo(txt, fname) {
+  const doc = new DOMParser().parseFromString(txt, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('fichier illisible');
+  const w = doc.querySelector('workout'); if (!w) throw new Error('pas de bloc <workout>');
+  const num = (e, k, d) => { const v = parseFloat(e.getAttribute(k) ?? e.getAttribute(k.toLowerCase())); return isFinite(v) ? v : d; };
+  const segs = [];
+  for (const e of w.children) {
+    const tag = e.tagName.toLowerCase(), dur = num(e, 'Duration', 0), cad = num(e, 'Cadence', 88);
+    const lo = num(e, 'PowerLow', NaN), hi = num(e, 'PowerHigh', NaN), pw = num(e, 'Power', NaN);
+    if (tag === 'warmup') segs.push(['Échauffement', dur, lo, hi, cad, 'wu']);
+    else if (tag === 'cooldown') segs.push(['Retour au calme', dur, lo, hi, cad, 'cd']);
+    else if (tag === 'ramp') segs.push([hi >= lo ? 'Rampe' : 'Descente', dur, lo, hi, cad, 'main']);
+    else if (tag === 'steadystate' || tag === 'solidstate') { const p = isFinite(pw) ? pw : (lo + hi) / 2; segs.push([zName(p), dur, p, p, cad, 'main']); }
+    else if (tag === 'intervalst') {
+      const n = Math.max(1, Math.round(num(e, 'Repeat', 1))), on = num(e, 'OnDuration', 30), off = num(e, 'OffDuration', 30);
+      const pOn = num(e, 'OnPower', num(e, 'PowerOnHigh', 1)), pOff = num(e, 'OffPower', num(e, 'PowerOffLow', .5)), cOn = num(e, 'Cadence', 95), cOff = num(e, 'CadenceResting', 85);
+      for (let i = 0; i < n; i++) { segs.push([`${zName(pOn)} ${i + 1}/${n}`, on, pOn, pOn, cOn, 'main']); if (off > 0) segs.push(['Récup', off, pOff, pOff, cOff, 'main']); }
+    }
+    else if (tag === 'freeride') segs.push(['Roue libre', dur, .6, .6, 85, 'main']);
+    else if (tag === 'maxeffort') segs.push(['À fond !', dur, 1.5, 1.5, 100, 'main']);
+  }
+  for (const x of segs) { if (!isFinite(x[2])) x[2] = isFinite(x[3]) ? x[3] : .6; if (!isFinite(x[3])) x[3] = x[2]; x[2] = clamp(x[2], .2, 2.5); x[3] = clamp(x[3], .2, 2.5); }
+  const ok = segs.filter(x => x[1] >= 1); if (!ok.length) throw new Error('aucun bloc reconnu');
+  const txt2 = q => ((doc.querySelector('workout_file > ' + q) || {}).textContent || '').trim();
+  return { name: (txt2('name') || fname.replace(/\.(zwo|xml)$/i, '')).slice(0, 40), desc: txt2('description').slice(0, 120), segs: ok };
+}
+function syncZwo(paint = true) {
+  for (let i = PROGS.length - 1; i >= 0; i--) if (PROGS[i].zwo) PROGS.splice(i, 1);
+  const D = zget().d;
+  for (const [id, z] of Object.entries(D)) if (!z.del) { const m = Math.round(z.segs.reduce((a, x) => a + x[1], 0) / 60); PROGS.push({ id: 'z:' + id, zwo: true, plan: z.plan || null, name: z.name, desc: `Zwift · ${m} min`, min: m, segs: z.segs }); }
+  $('#progs').innerHTML = PROGS.filter(x => !x.plan || x.id === prefs.prog).map(x => `<button data-v="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span>${progSvg(x.id)}</button>`).join('');
+  $('#zwoList').innerHTML = Object.entries(D).filter(([, z]) => !z.del && !z.plan).map(([id, z]) => `<span>${esc(z.name)}<u data-zd="${id}">Supprimer</u></span>`).join('');
+  if (String(prefs.prog).startsWith('z:') && !PROGS.some(x => x.id === prefs.prog)) { prefs.prog = 'mix'; savePrefs(); }
+  if (paint) { paintSeg(); paintSummaries(); }
+}
+$('#zwoIn').addEventListener('change', async e => {
+  const D = zget(), out = [];
+  for (const f of e.target.files) { try { const z = parseZwo(await f.text(), f.name), id = Date.now().toString(36) + out.length; D.d[id] = { ...z, at: Date.now() }; out.push(z.name); prefs.prog = 'z:' + id; } catch (err) { out.push(`${f.name} : ${err.message}`); } }
+  store.set('zwo', D); savePrefs(); syncZwo(); $('#zwoMsg').textContent = 'Importé : ' + out.join(' · '); e.target.value = '';
+});
+$('#zwoList').addEventListener('click', e => { const u = e.target.closest('[data-zd]'); if (!u) return; if (!u.dataset.sure) { u.dataset.sure = 1; u.textContent = 'Sûr ?'; return; } const D = zget(); D.d[u.dataset.zd] = { ...D.d[u.dataset.zd], del: true, at: Date.now() }; store.set('zwo', D); syncZwo(); });
+syncZwo(false);
+/* Plans d'entraînement : une suite de séances .zwo importée une fois, qu'on avance au fil des soirs. */
+const plget = () => store.get('plans', { d: {}, cur: null });
+async function unzip(buf) { // lecture minimale d'un .zip (stocké ou « deflate ») avec l'API du navigateur
+  const v = new DataView(buf), out = []; let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('archive .zip illisible');
+  let o = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), dec = new TextDecoder();
+  for (let i = 0; i < n; i++) {
+    const meth = v.getUint16(o + 10, true), csz = v.getUint32(o + 20, true), nl = v.getUint16(o + 28, true), xl = v.getUint16(o + 30, true), cl = v.getUint16(o + 32, true), lo = v.getUint32(o + 42, true);
+    const name = dec.decode(new Uint8Array(buf, o + 46, nl)); o += 46 + nl + xl + cl;
+    if (!/\.(zwo|xml)$/i.test(name) || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+    const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), raw = new Uint8Array(buf, ds, csz);
+    const data = meth === 0 ? raw : new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    out.push({ name: name.split('/').pop(), text: dec.decode(data) });
+  }
+  return out;
+}
+$('#planIn').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = ''; let list = [], errs = [];
+  for (const f of files) { try { if (/\.zip$/i.test(f.name)) list.push(...await unzip(await f.arrayBuffer())); else list.push({ name: f.name, text: await f.text() }); } catch (err) { errs.push(`${f.name} : ${err.message}`); } }
+  list.sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+  const D = zget(), P = plget(), pid = 'p' + Date.now().toString(36), ids = [];
+  for (const [i, f] of list.entries()) { try { const z = parseZwo(f.text, f.name), id = pid + '-' + i; D.d[id] = { ...z, plan: pid, at: Date.now() }; ids.push(id); } catch (err) { errs.push(`${f.name} : ${err.message}`); } }
+  if (!ids.length) { $('#zwoMsg').textContent = 'Aucune séance lue. ' + errs.join(' · '); return; }
+  const zipName = (files.find(f => /\.zip$/i.test(f.name)) || {}).name;
+  P.d[pid] = { name: (zipName ? zipName.replace(/\.zip$/i, '') : `Plan de ${ids.length} séances`).slice(0, 40), items: ids, next: 0, done: [], at: Date.now() }; P.cur = pid;
+  store.set('zwo', D); store.set('plans', P); syncZwo(); paintPlan();
+  $('#zwoMsg').textContent = `Plan importé : ${ids.length} séances, dans l’ordre des noms de fichiers.` + (errs.length ? ' Ignorés : ' + errs.join(' · ') : '');
+});
+function paintPlan() {
+  const P = plget(), p = P.d[P.cur], box = $('#planBox'); if (!box) return;
+  if (!p || p.del) { box.innerHTML = ''; return; }
+  const D = zget().d, N = p.items.length, z = D[p.items[p.next]], others = Object.entries(P.d).filter(([k, x]) => !x.del && k !== P.cur);
+  const mins = z ? Math.round(z.segs.reduce((a, x) => a + x[1], 0) / 60) : 0;
+  box.innerHTML = `<div class="plan"><div class="pt"><span>Plan · ${esc(p.name)}</span><span>${Math.min(p.next, N)}/${N} faites</span></div>
+    <b>${z ? `Séance ${p.next + 1}/${N} : ${esc(z.name)} · ${mins} min` : 'Plan terminé, bravo !'}</b><div class="bar2"><i style="width:${Math.min(p.next, N) / N * 100}%"></i></div>
+    <div class="acts">${z ? `<button class="primary" data-pl="go">Lancer cette séance</button><button class="ghost" data-pl="skip">Passer</button>` : `<button class="ghost" data-pl="restart">Recommencer</button>`}${p.next > 0 ? `<button class="ghost" data-pl="back">◀ Précédente</button>` : ''}${others.length ? `<button class="ghost" data-pl="switch">Autre plan (${others.length})</button>` : ''}<button class="ghost" data-pl="del">Supprimer</button></div></div>`;
+}
+function planSave(P) { P.d[P.cur].at = Date.now(); store.set('plans', P); paintPlan(); }
+$('#planBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-pl]'); if (!b) return; const P = plget(), p = P.d[P.cur]; if (!p) return; const a = b.dataset.pl;
+  if (a === 'go') { prefs.prog = 'z:' + p.items[p.next]; savePrefs(); syncZwo(); $('#btnStart').click(); return; }
+  if (a === 'skip') p.next = Math.min(p.items.length, p.next + 1);
+  if (a === 'back') p.next = Math.max(0, p.next - 1);
+  if (a === 'restart') { p.next = 0; p.done = []; }
+  if (a === 'switch') { const ks = Object.keys(P.d).filter(k => !P.d[k].del), i = ks.indexOf(P.cur); P.cur = ks[(i + 1) % ks.length]; store.set('plans', P); paintPlan(); return; }
+  if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sûr ?'; return; } p.del = true; const D = zget(); for (const id of p.items) if (D.d[id]) D.d[id] = { ...D.d[id], del: true, at: Date.now() }; store.set('zwo', D); P.d[P.cur] = p; planSave(P); P.cur = Object.keys(P.d).find(k => !P.d[k].del) || null; store.set('plans', P); syncZwo(); paintPlan(); return; }
+  planSave(P);
+});
+/* une séance du plan finie (ou faite à 90 %) fait avancer le plan */
+function planAdvance(r, early) {
+  if (r.planDone || !String(r.prog).startsWith('z:') || (early && r.t < r.total * .9)) return '';
+  const P = plget(), id = r.prog.slice(2);
+  for (const [k, p] of Object.entries(P.d)) { const i = p.items.indexOf(id); if (i >= 0 && !p.del && i >= p.next) { p.next = i + 1; p.done.push(Date.now()); p.at = Date.now(); P.cur = k; store.set('plans', P); r.planDone = true; return `Plan « ${p.name} » : séance ${i + 1}/${p.items.length} validée`; } }
+  return '';
+}
 function paintHome() {
   paintSeg(); paintStatus(); $('#ftp').value = prefs.ftp; $('#hrmax').value = prefs.hrmax;
   for (const k of ['gThink', 'gShow']) { $('#' + k).value = prefs[k]; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; }
   const h = store.get('hist', []);
   const lbl = x => x.test ? 'Test FTP' : (x.mode === 'mixte' ? 'Mixte' : x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : x.mode === 'balade' ? 'Balade' : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
-  paintProgress(h); paintAdventure(); paintSync(); paintPoems(); paintGeoSum(); paintFavs(); paintSnap(); paintSummaries();
+  paintProgress(h); paintAdventure(); paintSync(); paintPoems(); paintGeoSum(); paintPlan(); paintFavs(); paintSnap(); paintSummaries();
   const snap = store.get('snap', null);
   const ok = snap && Date.now() - snap.savedAt < 3 * 3600e3 && snap.t > 30;
   $('#resumeBox').classList.toggle('hide', !ok);
@@ -1758,7 +1863,7 @@ function gainText(before, after) {
   const its = ITEMS.filter(i => unlockedIn(after, i) && !unlockedIn(before, i)).map(i => i.name);
   if (its.length) out.push('Nouvelle tenue : ' + its.join(', '));
   if (after.si !== before.si || after.lap !== before.lap) out.push(`Tu arrives à ${STAGES[after.si][0]} : nouveau décor ${THEMES[STAGES[after.si][2]].name}`);
-  after.quests.forEach((s, i) => { if (s.done && !(before.quests[i] && before.quests[i].done)) out.push('Quête accomplie : ' + s.q.txt); });
+  after.quests.forEach((s, i) => { if (s.done && !(before.quests[i] && before.quests[i].done)) out.push('Quête accomplie : ' + (typeof s.q.txt === 'function' ? s.q.txt() : s.q.txt)); });
   if (after.cal.opened.length > before.cal.opened.length) { const o = after.cal.opened[after.cal.opened.length - 1]; out.push(`Case ${o.b} du calendrier ouverte${o.joker ? ' (joker)' : ''}`); }
   if (after.week >= goal() && before.week < goal()) out.push('Objectif de la semaine atteint !');
   return out;
@@ -1779,7 +1884,7 @@ async function gh(path, opt = {}) {
 function localData() {
   const ghosts = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('piou.ghost.')) ghosts[k.slice(5)] = JSON.parse(localStorage.getItem(k)); } } catch {}
-  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0), geo: store.get('geo', { c: {} }), decks: store.get('decks', { d: {} }) };
+  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0), geo: store.get('geo', { c: {} }), decks: store.get('decks', { d: {} }), zwo: store.get('zwo', { d: {} }), plans: store.get('plans', { d: {}, cur: null }) };
 }
 function mergeData(a, b) {
   const byD = new Map();
@@ -1797,7 +1902,11 @@ function mergeData(a, b) {
   for (const [k, v] of Object.entries(gb)) if (!geo.c[k] || v.n > geo.c[k].n) geo.c[k] = v;
   const decks = { d: { ...((a.decks || {}).d || {}) } };
   for (const [k, v] of Object.entries((b.decks || {}).d || {})) if (!decks.d[k] || (v.at || 0) > (decks.d[k].at || 0)) decks.d[k] = v;
-  return { decks, geo, hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
+  const zwo = { d: { ...((a.zwo || {}).d || {}) } };
+  for (const [k, v] of Object.entries((b.zwo || {}).d || {})) if (!zwo.d[k] || (v.at || 0) > (zwo.d[k].at || 0)) zwo.d[k] = v;
+  const pla = a.plans || { d: {} }, plb = b.plans || { d: {} }, plans = { d: { ...(pla.d || {}) }, cur: pla.cur || plb.cur || null };
+  for (const [k, v] of Object.entries(plb.d || {})) if (!plans.d[k] || (v.at || 0) > (plans.d[k].at || 0)) plans.d[k] = v;
+  return { plans, zwo, decks, geo, hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
 }
 async function readGistFile(f) {
   if (!f) return null;
@@ -1822,8 +1931,8 @@ async function doSync(manual) {
     store.set('hist', m.hist);
     if (m.prefs) { Object.assign(prefs, m.prefs); store.set('prefs', prefs); store.set('prefsAt', m.prefsAt); }
     for (const [k, g] of Object.entries(m.ghosts)) store.set(k, g);
-    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt); store.set('geo', m.geo); store.set('decks', m.decks); syncUserDecks();
-    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt, geo: m.geo, decks: m.decks }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
+    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt); store.set('geo', m.geo); store.set('decks', m.decks); syncUserDecks(); store.set('zwo', m.zwo); syncZwo(); store.set('plans', m.plans); paintPlan();
+    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt, geo: m.geo, decks: m.decks, zwo: m.zwo, plans: m.plans }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
     if (id) await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) });
     else id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: SYNC_DESC, public: false, files }) })).id;
     store.set('gist', id); store.set('syncAt', Date.now());
@@ -2889,8 +2998,9 @@ const CFG_KEYS = ['mode', 'game', 'prog', 'dur', 'inten', 'ctrl', 'study', 'deck
 const cfgOf = o => Object.fromEntries(CFG_KEYS.map(k => [k, o[k]]));
 const MODE_N = { jeu: 'Jeux', neutre: 'Neutre', balade: 'Balade 3D', mixte: 'Mixte' }, INT_N = { douce: 'Douce', normale: 'Normale', costaud: 'Costaud' };
 const progName = id => (PROGS.find(p => p.id === id) || {}).name || id;
+const durOf = c => (PROGS.find(p => p.id === c.prog) || {}).min || c.dur;
 const studyName = c => c.mode === 'jeu' || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : 'cartes · ' + (DECKS[c.deck] || {}).name;
-function cfgText(c) { return [c.mode === 'jeu' ? (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : c.mode === 'mixte' ? 'Mixte · ' + (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : MODE_N[c.mode], progName(c.prog), c.dur + ' min', studyName(c)].filter(Boolean).join(' · '); }
+function cfgText(c) { return [c.mode === 'jeu' ? (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : c.mode === 'mixte' ? 'Mixte · ' + (c.game === 'rotation' ? 'Rotation' : GNAME[c.game]) : MODE_N[c.mode], progName(c.prog), durOf(c) + ' min', studyName(c)].filter(Boolean).join(' · '); }
 function applyCfg(c) { Object.assign(prefs, c); savePrefs(); paintHome(); }
 function launchCfg(c) {
   applyCfg(c);
@@ -2905,7 +3015,7 @@ function paintFavs() {
 }
 function paintSummaries() {
   if (!$('#pills')) return;
-  const c = prefs, pills = [['Mode', MODE_N[c.mode], 'dSeance'], c.mode === 'jeu' || c.mode === 'mixte' ? ['Jeu', c.game === 'rotation' ? 'Rotation' : GNAME[c.game], 'dSeance'] : null, ['Programme', progName(c.prog), 'dSeance'], ['Durée', c.dur + ' min', 'dSeance'], ['Intensité', INT_N[c.inten], 'dSeance'], c.mode !== 'jeu' ? ['Apprendre', studyName(c) || 'rien', 'dLearn'] : null].filter(Boolean);
+  const c = prefs, pills = [['Mode', MODE_N[c.mode], 'dSeance'], c.mode === 'jeu' || c.mode === 'mixte' ? ['Jeu', c.game === 'rotation' ? 'Rotation' : GNAME[c.game], 'dSeance'] : null, ['Programme', progName(c.prog), 'dSeance'], ['Durée', durOf(c) + ' min', 'dSeance'], ['Intensité', INT_N[c.inten], 'dSeance'], c.mode !== 'jeu' ? ['Apprendre', studyName(c) || 'rien', 'dLearn'] : null].filter(Boolean);
   $('#pills').innerHTML = pills.map(p => `<button data-open="${p[2]}" aria-label="${p[0]} : ${esc(p[1])}">${esc(p[1])} ›</button>`).join('');
   const set = (id, t) => { const e = $('#sv' + id); if (e) e.textContent = t; };
   set('Learn', c.mode === 'jeu' ? 'en Neutre ou Balade' : studyName(c) || 'rien');
