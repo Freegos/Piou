@@ -22,6 +22,10 @@ async def page(b, prefs, vp=DESK, demo=True, start=True):
     if start: await pg.click("#btnStart"); await pg.wait_for_timeout(3800)
     return ctx, pg
 ev = lambda pg, js: pg.evaluate(js)
+async def to_end(pg):  # fait finir la séance et attend l'écran de fin (les machines lentes ont besoin de temps)
+    await ev(pg, "piou.ride.t = piou.ride.total - 1")
+    await pg.wait_for_function("!document.querySelector('#end').classList.contains('hide')", timeout=30000)
+async def until(pg, js, timeout=20000): await pg.wait_for_function(js, timeout=timeout)
 def check(cond, msg):
     if not cond: raise AssertionError(msg)
 async def done(ctx, pg, name=None):
@@ -50,13 +54,13 @@ async def modes(b):
 @test
 async def prolongation(b):
     ctx, pg = await page(b, {"mode": "jeu", "dur": 15}, PHONE)
-    await ev(pg, "piou.ride.t = piou.ride.total - 1"); await pg.wait_for_timeout(2000)
-    await pg.click("#eMin button[data-v='15']"); await pg.click("#eZ2"); await pg.wait_for_timeout(3800)  # compte à rebours de 3 s
+    await to_end(pg)
+    await pg.click("#eMin button[data-v='15']"); await pg.click("#eZ2"); await until(pg, "piou.ride && piou.ride.cd <= 0")
     check(await ev(pg, "[piou.ride.mode, piou.ride.total]") == ['balade', 1800], 'rab zone 2')
-    await ev(pg, "piou.ride.t = piou.ride.total - 1"); await pg.wait_for_timeout(2000)
-    await pg.click("#eMin button[data-v='5']"); await pg.click("#eGame"); await pg.wait_for_timeout(3800)
+    await to_end(pg)
+    await pg.click("#eMin button[data-v='5']"); await pg.click("#eGame"); await until(pg, "piou.ride && piou.ride.cd <= 0")
     check(await ev(pg, "piou.ride.mode") == 'jeu', 'rab de jeu')
-    await ev(pg, "piou.ride.t = piou.ride.total - 1"); await pg.wait_for_timeout(2000)
+    await to_end(pg)
     h = await ev(pg, "JSON.parse(localStorage['piou.hist'])")
     check(len(h) == 1 and h[0]['min'] == 35 and h[0]['ext'] == 20, f'une seule séance de 35 min : {h}')
     await done(ctx, pg, 'fin')
@@ -84,7 +88,7 @@ async def mixte(b):
     check(await ev(pg, "[piou.ride.mode, piou.ride.hold]") == ['balade', True], 'bascule manuelle tenue')
     await ev(pg, f"piou.ride.t = {g[1] + 5}"); await pg.wait_for_timeout(800)
     check(await ev(pg, "piou.ride.hold") is False, 'nouvelle phase')
-    await ev(pg, "piou.ride.t = piou.ride.total - 1"); await pg.wait_for_timeout(2000)
+    await to_end(pg)
     check(await ev(pg, "JSON.parse(localStorage['piou.hist'])[0].mode") == 'mixte', 'historique en mixte')
     await done(ctx, pg)
 
@@ -133,7 +137,7 @@ async def zwo_et_plan(b):
     await pg.click("[data-pl=go]"); await pg.wait_for_timeout(3500)
     check(await ev(pg, "piou.ride.total") == 2700, 'séance du plan lancée')
     await ev(pg, "piou.addFive()"); check(await ev(pg, "piou.ride.total") == 3000, '+5 min sur séance importée')
-    await ev(pg, "piou.ride.t = piou.ride.total - 1"); await pg.wait_for_timeout(2000)
+    await to_end(pg)
     P = await ev(pg, "JSON.parse(localStorage['piou.plans'])")
     check(P['d'][P['cur']]['next'] == 1, 'le plan avance')
     await done(ctx, pg, 'plan')
