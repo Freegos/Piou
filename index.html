@@ -58,6 +58,30 @@ input[type=number]{font:inherit;font-size:18px;width:120px;min-height:48px;borde
 .progs svg{width:100%;height:26px;margin-top:4px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.grid3 button{flex:none}
 .stats.mini div{font-size:22px;padding:10px}
+.adv{display:grid;gap:16px;background:var(--bg2);border-radius:20px;padding:16px}
+.advtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:center}
+.goal{display:flex;gap:12px;align-items:center}.ring{width:64px;height:64px;flex:none}
+.goal small,.lvl small{display:block;color:var(--mute);font-size:13px}
+.xpbar{height:10px;border-radius:5px;background:#ffffff1a;margin-top:6px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff5f8a);border-radius:5px}
+.map svg{width:100%;height:auto;display:block}
+.quests{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.quests li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff0d;overflow:hidden;font-size:14px}
+.quests li i{position:absolute;left:0;bottom:0;height:3px;background:var(--honey)}
+.quests li span{position:relative}.quests li span:last-of-type{white-space:nowrap;color:var(--mute)}
+.quests li.done{color:#6ee7a8}.quests li.done i{background:#6ee7a8}
+.avent{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.avent span{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:#ffffff12;font-weight:600;font-size:14px}
+.avent .o{background:#e53950;color:#fff}.avent .n{outline:3px solid var(--honey)}.avent .f{opacity:.35}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.coll button{display:grid;justify-items:center;gap:2px;padding:8px 4px;background:var(--bg);border:2px solid var(--line);font-size:13px;min-height:auto;line-height:1.2}
+.coll canvas{width:72px;height:58px}.coll small{font-size:11.5px;color:var(--mute)}
+.coll button.on,.decors button.on{border-color:var(--honey)}
+.decors{display:flex;flex-wrap:wrap;gap:8px}
+.decors button{border:2px solid var(--line);background:linear-gradient(135deg,var(--a,#232c5e),var(--b,#232c5e));font-size:14px;min-height:40px;text-shadow:0 1px 3px #000c}
+.kmc svg{width:100%;height:90px;display:block}
+.kmleg{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.startbar{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#141a3a00,#141a3a 35%);z-index:2}
+.startbar button{width:100%}
 .help{font-size:14px;color:var(--mute)}.help summary{cursor:pointer;min-height:32px}.help p{margin:6px 0}
 button:focus{outline:3px solid var(--honey);outline-offset:2px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}
@@ -71,6 +95,12 @@ small.n{font-size:13px;color:var(--mute)}
   <div class="hero"><canvas id="hero"></canvas><div class="ttl"><h1>Piou</h1><p>Des mini-séances de 15 à 45 min où tes watts font voler un oiseau.</p></div></div>
   <div class="setup">
     <div id="resumeBox" class="banner hide"><span id="resumeTxt"></span><span><button id="resumeGo" class="primary">Reprendre</button> <button id="resumeDrop" class="ghost">Oublier</button></span></div>
+    <section class="adv">
+      <div id="advTop" class="advtop"></div>
+      <div class="row"><span class="lab">Le voyage de Piou</span><div id="map" class="map"></div><p id="mapTxt" class="msg"></p></div>
+      <div class="row"><span class="lab">Quêtes de la semaine (+100 XP chacune)</span><ul id="quests" class="quests"></ul></div>
+      <div class="row" id="aventRow"><span class="lab">Calendrier de l’Avent</span><div id="avent" class="avent"></div><p id="aventTxt" class="msg"></p></div>
+    </section>
     <div class="row">
       <span class="lab">Home trainer</span>
       <div class="conn"><button id="btnConn" class="primary">Connecter le Kickr</button><button id="btnDemo" class="ghost">Essayer en démo</button><span class="chip"><i class="dot" id="hdot"></i><span id="hstat">Non connecté</span></span></div>
@@ -94,6 +124,7 @@ small.n{font-size:13px;color:var(--mute)}
     <div class="row"><label for="hrmax">Ta FC max (pour le pilotage cardio)</label><div class="conn"><input id="hrmax" type="number" min="140" max="220" step="1" inputmode="numeric"><small class="n">Le cardio réagit avec 20 à 40 s de retard : idéal pour Endurance et Tempo.</small></div></div>
     <div class="row"><span class="lab">Ambiance</span><div class="seg" data-k="amb"><button data-v="normale">Normale</button><button data-v="douce">Douce</button><button data-v="nuit">Nuit (muet)</button></div>
       <small class="n">Douce : sons très bas. Nuit : aucun son et écran tamisé, pour ne réveiller personne.</small></div>
+    <div class="row gameRow"><span class="lab">Surprises : boss final, étoiles filantes, bonus</span><div class="seg" data-k="surp"><button data-v="true">Oui</button><button data-v="false">Non</button></div></div>
     <div class="row gameRow"><span class="lab">Course contre ton fantôme</span><div class="seg" data-k="ghost"><button data-v="false">Non</button><button data-v="true">Oui</button></div>
       <small class="n" id="ghostInfo"></small></div>
     <div class="row"><span class="lab">Télécommande (optionnel)</span>
@@ -103,7 +134,10 @@ small.n{font-size:13px;color:var(--mute)}
         <p><b>En pause et dans les menus</b> : + / − pour choisir, <b>appui long</b> pour valider.</p>
         <p><b>Click v2 (kit Cog)</b> : il passe par une liaison chiffrée de Zwift que Piou ne contourne pas. Deux solutions : une télécommande de présentation Bluetooth (Page ↑ / Page ↓) ou l’appli BikeControl réglée sur ces touches. Au clavier : flèches ou + / −, Espace = pause.</p>
       </details></div>
-    <button id="btnStart" class="primary" disabled>C’est parti</button>
+    <div class="row"><span class="lab">Tenues de Piou</span><div id="coll" class="coll"></div></div>
+    <div class="row"><span class="lab">Décor</span><div id="decors" class="decors"></div><small class="n">Chaque étape du voyage débloque un décor. « Auto » prend celui de l’étape où tu es.</small></div>
+    <div class="startbar"><button id="btnStart" class="primary" disabled>C’est parti</button></div>
+    <div class="row"><span class="lab">Kilomètres cumulés (12 dernières semaines)</span><div id="kmChart" class="kmc"></div><div id="kmLeg" class="kmleg"></div></div>
     <div class="row"><span class="lab">Tes progrès</span><div class="stats mini" id="prog3"></div><ul class="hist" id="recs"></ul></div>
     <div class="row"><span class="lab">Dernières séances</span><ul class="hist" id="hist"></ul></div>
   </div>
@@ -187,6 +221,7 @@ small.n{font-size:13px;color:var(--mute)}
 .endbox{width:min(560px,100%);display:grid;gap:18px;text-align:center}
 .endbox h2{font-size:clamp(38px,8vw,56px)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.gains{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}.gains span{background:#ffb3472a;color:#ffe2b8;border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px}
 .stats div{background:var(--card);border-radius:16px;padding:14px;font-family:Fredoka,sans-serif;font-size:28px;font-weight:600}
 .stats small{display:block;font:500 13px system-ui,sans-serif;color:var(--mute)}
 </style>
@@ -211,7 +246,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
 const savePrefs = () => store.set('prefs', prefs);
 
 /* ---------- Données en direct (Kickr ou démo) ---------- */
@@ -336,7 +371,7 @@ function applyResistance(force) {
   const simBytes = pct => { const g = Math.round(pct * 100); return [0x11, 0, 0, g & 255, (g >> 8) & 255, 40, 51]; };
   if (!ride || ride.paused || ride.done) { key = 'rest'; bytes = simBytes(-2); }
   else if ((ride.ctrl === 'cad' || ride.test) && !ride.ergRel) { const w = Math.round(targetAt(ride.t).f * ride.ftp / 5) * 5; key = 'e' + w; bytes = [0x05, w & 255, (w >> 8) & 255]; }
-  else { let g = gearGrade(ride.gear); if (ride.mode === 'jeu' && gameAt(ride) === 'col') g += colGrade(targetAt(ride.t).f); g = Math.round(g * 2) / 2; key = 'g' + g; bytes = simBytes(g); }
+  else { let g = gearGrade(ride.gear); if (ride.mode === 'jeu' && gameAt(ride) === 'col') g += colGrade(targetAt(ride.t).f); if (ride.ev && ride.ev.k === 'vent') g -= 1.5; g = Math.round(g * 2) / 2; key = 'g' + g; bytes = simBytes(g); }
   if (key !== ble.lastKey || force) { ble.lastKey = key; write(bytes); }
 }
 
@@ -444,11 +479,12 @@ function newRide(snap, opt = {}) {
   } else {
     const gh = prefs.ghost && prefs.mode === 'jeu' ? store.get(ghostKey(prefs), null) : null;
     const seed = gh ? gh.seed : Math.floor(Math.random() * 1e9);
-    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
+    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
       segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
   recompute(); show('ride');
+  if (!snap && !opt.test && ride.mode === 'jeu') { refreshGM(); const nb = GM.av.length + 1; if (new Date().getMonth() === 11 && nb <= Math.min(new Date().getDate(), 24)) setTimeout(() => toast(`Défi de l’Avent (case ${nb}) : ${aventOf(nb)[0]}`), 3600); }
   $('#ride').classList.toggle('test', !!ride.test); $('#ride').classList.toggle('nuit', prefs.amb === 'nuit');
   $('#dash').classList.toggle('hide', ride.mode !== 'neutre');
   $('#simbox').classList.toggle('hide', !sim.on);
@@ -505,7 +541,10 @@ function finish(early) {
   const kj = sum / 1000, zone = r.st.inz / Math.max(1, r.t) * 100;
   const hist = store.get('hist', []);
   const prevBest = hist.filter(h => h.prog === r.prog && h.mode === 'jeu' && h.dur === r.dur).reduce((m, h) => Math.max(m, h.sc || 0), 0);
-  if (r.t >= 60) { hist.unshift({ d: Date.now(), min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test }); store.set('hist', hist.slice(0, 300)); }
+  const before = gami(hist), km = sumBy(sm, x => speedFor(x[0], 0)) / 1000;
+  const q = { seuil: Math.round(r.seuilS || 0), parf: r.parf || 0, ghost: !early && !!r.ghost && r.score > r.ghost.score, boss: !!r.bossWin, dplus: Math.round(r.alt || 0), games: r.seen || [], combo: r.best || 0 };
+  if (r.t >= 60) { hist.unshift({ d: Date.now(), min: Math.round(r.t / 60), dur: r.dur, p: Math.round(avgP), z: Math.round(zone), mode: r.mode, sc: r.score, prog: r.prog, game: r.game, kj: Math.round(kj), hr: Math.round(avgH) || 0, test: !!r.test, km: Math.round(km * 10) / 10, q }); store.set('hist', hist.slice(0, 800)); }
+  const gains = r.t >= 60 ? gainText(before, gami(hist)) : [];
   let title = early ? 'Séance arrêtée' : 'Bravo !', extra = '';
   $('#eFtp').classList.add('hide');
   if (r.test) {
@@ -521,11 +560,12 @@ function finish(early) {
   }
   $('#eTitle').textContent = title;
   $('#eTxt').textContent = r.mode === 'jeu' ? `${r.st.gok} réussites sur ${r.st.g} · meilleure série ×${r.best}` : r.test ? '' : 'Séance terminée, bien joué.';
-  $('#eExtra').innerHTML = extra.trim();
+  $('#eExtra').innerHTML = (gains.length ? `<div class="gains">${gains.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '') + extra.trim();
   const cells = [[mmss(r.t), 'durée'], [Math.round(avgP) + ' W', 'puissance moy.'], [Math.round(kj) + ' kJ', 'travail'], [Math.round(avgC) + ' rpm', 'cadence moy.']];
   if (avgH > 0) cells.push([Math.round(avgH) + ' bpm', 'cardio moy.']);
   if (!r.test) cells.push([Math.round(zone) + ' %', 'temps dans la cible']);
   if (r.mode === 'jeu') cells.push([r.score, 'étoiles']);
+  cells.push([km.toFixed(1) + ' km', 'distance virtuelle']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
   last = r; ride = null; show('end');
 }
@@ -556,8 +596,12 @@ function step(dt) {
   const tg = targetAt(r.t); r.inZone = Math.abs(r.val - tg.v) <= tg.tol;
   if (r.inZone) r.st.inz += dt;
   const game = r.mode === 'neutre' ? 'neutre' : gameAt(r);
+  if (game !== r.curGame && r.seen && !r.seen.includes(game) && game !== 'neutre') r.seen.push(game);
   if (game !== r.curGame) { if (r.curGame && game !== 'neutre') { toast('Nouveau jeu : ' + GNAME[game]); beep(990, .1); } r.curGame = game; r.rope = 0; }
+  const sc0 = r.score;
+  if (r.inZone && tg.f >= .9) r.seuilS = (r.seuilS || 0) + dt;
   gameStep(r, game, tg, dt);
+  if (r.surp && r.mode === 'jeu') surpriseStep(r, tg, dt);
   if ((game === 'orbite' || game === 'col') && r.inZone) { r.orb = (r.orb || 0) + dt; if (r.orb >= 1) { r.orb -= 1; r.score++; } }
   if (game === 'corde') {
     const below = r.val < tg.v - tg.tol;
@@ -570,6 +614,7 @@ function step(dt) {
     r.lastGate++; const tt = r.lastGate * G; if (!['piou', 'runner', 'col'].includes(game) || tt < 6 || tt > r.total - 2) continue;
     const g = targetAt(tt); r.st.g++;
     if (Math.abs(r.val - g.v) <= g.tol) { r.st.gok++; r.combo++; r.best = Math.max(r.best, r.combo); r.score += 5 * Math.min(r.combo, 5); burst('#ffe08a', 14); beep(880, .07); setTimeout(() => beep(1320, .09), 70); if (game === 'runner') r.jumpT = 0; }
+    else if (r.ev && r.ev.k === 'bouclier') { beep(400, .08); }
     else { r.combo = 0; if (game !== 'col') { effects.flash = 1; effects.shake = .4; burst('#ffffff', 10); } beep(150, .18, .2); if (game === 'runner') r.trip = .6; }
   }
   const s2 = Math.floor(r.t * 2);
@@ -578,6 +623,7 @@ function step(dt) {
     const g = targetAt(r.lastStar / 2);
     if (Math.abs(r.val - g.v) <= g.tol) { r.collected.add(r.lastStar); r.score++; }
   }
+  if (r.ev && r.ev.k === 'pluie' && r.score > sc0) r.score += r.score - sc0;
   r.acc = (r.acc || 0) + dt;
   if (r.acc >= 1) {
     r.acc -= 1; r.samples.push([Math.round(d.p), Math.round(d.c), Math.round(d.hr || 0), Math.round(Date.now() / 1000)]);
@@ -594,8 +640,8 @@ function fit(c) { const dpr = Math.min(2, window.devicePixelRatio || 1), w = c.c
 const mix = (a, b, f) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], f))).join(',')})`; };
 const STARS = Array.from({ length: 70 }, (_, i) => [((i * 97) % 100) / 100, ((i * 57) % 60) / 100, (i % 3) + 1]);
 function sky(x, W, H, prog, scroll, ground) {
-  const g = x.createLinearGradient(0, 0, 0, ground);
-  g.addColorStop(0, mix('#3b3f9a', '#0b1030', prog)); g.addColorStop(.6, mix('#b25fa0', '#25306a', prog)); g.addColorStop(1, mix('#ffb07a', '#4a3f8a', prog));
+  const T = theme(), g = x.createLinearGradient(0, 0, 0, ground);
+  g.addColorStop(0, mix(T.sky[0], '#0b1030', prog)); g.addColorStop(.6, mix(T.sky[1], '#25306a', prog)); g.addColorStop(1, mix(T.sky[2], '#4a3f8a', prog));
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = '#fff';
   for (const [sx, sy, r] of STARS) { x.globalAlpha = clamp(prog * 1.4 - .1, 0, .9) * (r / 3); x.fillRect((sx * W - scroll * .02 * r + W * 10) % W, sy * ground, r * .8, r * .8); }
@@ -603,23 +649,24 @@ function sky(x, W, H, prog, scroll, ground) {
   const mx = W * .78, my = lerp(ground * .55, ground * .18, prog);
   x.fillStyle = mix('#ffe7b0', '#f4f1ff', prog); x.shadowColor = '#fff6'; x.shadowBlur = 30; x.beginPath(); x.arc(mx, my, clamp(W * .04, 18, 40), 0, 7); x.fill(); x.shadowBlur = 0;
   const layer = (base, amp, f, sp, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W + 8; px += 8) { const u = (px + scroll * sp) * f; x.lineTo(px, base - amp * (Math.sin(u) * .6 + Math.sin(u * 2.3 + 1) * .3 + Math.sin(u * .37) * .4)); } x.lineTo(W, H); x.fill(); };
-  layer(ground - H * .14, H * .08, .006, .15, mix('#6a4a9a', '#1d2358', prog));
-  layer(ground - H * .05, H * .05, .011, .4, mix('#4d3a86', '#151b48', prog));
-  x.fillStyle = mix('#2f2a6b', '#0f1438', prog); x.fillRect(0, ground, W, H - ground);
-  x.fillStyle = mix('#8a6fd0', '#3a4590', prog); for (let px = -((scroll * 1) % 40); px < W; px += 40) x.fillRect(px, ground, 22, 3);
+  layer(ground - H * .14, H * .08, .006, .15, mix(T.hills[0], '#1d2358', prog));
+  layer(ground - H * .05, H * .05, .011, .4, mix(T.hills[1], '#151b48', prog));
+  x.fillStyle = mix(T.ground, '#0f1438', prog); x.fillRect(0, ground, W, H - ground);
+  x.fillStyle = mix(T.stripe, '#3a4590', prog); for (let px = -((scroll * 1) % 40); px < W; px += 40) x.fillRect(px, ground, 22, 3);
 }
-function bird(x, bx, by, r, phase, tilt, glow, pal = ['#ffe08a', '#ff9a3c', '#fff1d2', '#8ea2ff']) {
+function bird(x, bx, by, r, phase, tilt, glow, pal = ['#ffe08a', '#ff9a3c', '#fff1d2', '#8ea2ff'], L = null) {
   x.save(); x.translate(bx, by); x.rotate(tilt);
   if (glow) { x.shadowColor = '#ffd27a'; x.shadowBlur = r * 1.4; }
   const g = x.createRadialGradient(-r * .3, -r * .4, r * .2, 0, 0, r); g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]);
   x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, r * 1.08, r, 0, 0, 7); x.fill(); x.shadowBlur = 0;
-  x.fillStyle = pal[2]; x.beginPath(); x.ellipse(r * .25, r * .35, r * .55, r * .45, 0, 0, 7); x.fill();
-  x.fillStyle = pal[3]; x.beginPath(); x.arc(-r * .05, -r * .15, r * .95, Math.PI * 1.12, Math.PI * 1.72); x.lineTo(-r * .05, -r * .15); x.fill();
+  x.fillStyle = L && L.maillot === 'jaune' ? '#ffd84a' : pal[2]; x.beginPath(); x.ellipse(r * .25, r * .35, r * .55, r * .45, 0, 0, 7); x.fill();
+  if (!L || !['couronne', 'bonnet'].includes(L.tete)) x.fillStyle = pal[3], x.beginPath(), x.arc(-r * .05, -r * .15, r * .95, Math.PI * 1.12, Math.PI * 1.72), x.lineTo(-r * .05, -r * .15), x.fill();
   x.fillStyle = '#fff'; x.beginPath(); x.arc(r * .45, -r * .2, r * .26, 0, 7); x.fill();
   x.fillStyle = '#1b1640'; x.beginPath(); x.arc(r * .52, -r * .2, r * .13, 0, 7); x.fill();
   x.fillStyle = '#ff6b3d'; x.beginPath(); x.moveTo(r * .9, -r * .05); x.lineTo(r * 1.45, r * .12); x.lineTo(r * .9, r * .3); x.fill();
+  if (L) dress(x, r, L);
   x.save(); x.translate(-r * .25, r * .05); x.rotate(Math.sin(phase) * .7 - .2);
-  x.fillStyle = '#ffb347'; x.strokeStyle = '#c86b1c'; x.lineWidth = 2; x.beginPath(); x.ellipse(-r * .3, 0, r * .6, r * .32, 0, 0, 7); x.fill(); x.stroke(); x.restore();
+  x.fillStyle = L && PLUMES[L.plumes] ? PLUMES[L.plumes][0] : '#ffb347'; x.strokeStyle = '#c86b1c'; x.lineWidth = 2; x.beginPath(); x.ellipse(-r * .3, 0, r * .6, r * .32, 0, 0, 7); x.fill(); x.stroke(); x.restore();
   x.restore();
 }
 function burst(col, n) { if (!ride) return; for (let i = 0; i < n; i++) effects.parts.push({ x: 0, y: 0, vx: (Math.random() - .4) * 260, vy: (Math.random() - .5) * 260, life: 1, col }); }
@@ -715,9 +762,9 @@ function drawGame() {
   phase += (Math.max(r.cad || 0, 25) / 60) * Math.PI * 2 * dt;
   const sh = effects.shake > 0 ? Math.sin(performance.now() / 20) * 8 * effects.shake : 0; effects.shake = Math.max(0, effects.shake - dt);
   const rad = clamp(H * .042, 15, 30), glow = r.inZone && !r.paused;
-  if (game === 'piou') bird(x, bx + sh, by, rad, phase, clamp(vy * .0015, -.5, .5), glow);
+  if (game === 'piou') piou(x, bx + sh, by, rad, phase, clamp(vy * .0015, -.5, .5), glow);
   else rocket(x, bx, by, rad, clamp(vy * .0012, -.4, .4), (r.cad || 0) / 60, glow);
-  if (glow && Math.random() < .5) effects.parts.push({ x: bx - rad, y: by + (Math.random() - .5) * rad, vx: -120 - Math.random() * 80, vy: (Math.random() - .5) * 30, life: .7, col: game === 'piou' ? '#ffe08a' : '#8ea2ff', rel: true });
+  if (glow && Math.random() < .5) effects.parts.push({ x: bx - rad, y: by + (Math.random() - .5) * rad, vx: -120 - Math.random() * 80, vy: (Math.random() - .5) * 30, life: .7, col: game === 'piou' ? trailCol() : '#8ea2ff', rel: true });
   particles(x, dt, bx, by);
   if (effects.flash > 0) { x.fillStyle = `rgba(255,80,120,${effects.flash * .35})`; x.fillRect(0, 0, W, H); effects.flash = Math.max(0, effects.flash - dt * 2.5); }
   if (game === 'piou' && r.combo >= 2) { x.textAlign = 'left'; x.font = '600 18px Fredoka,system-ui'; x.fillStyle = '#ffe08a'; x.fillText('série ×' + r.combo, bx - rad, by - rad - 12); }
@@ -735,7 +782,7 @@ function drawCorde(x, W, H, ground, dt) {
   x.fillStyle = '#ff5f8a'; x.beginPath(); x.moveTo(W * .5 + off, cy + 4); x.lineTo(W * .5 + off - 9, cy + 30); x.lineTo(W * .5 + off + 9, cy + 30); x.fill();
   phase += (Math.max(r.cad || 0, 25) / 60) * Math.PI * 2 * dt;
   const glow = r.inZone && !r.paused;
-  bird(x, lx, cy - 6, rad, phase, -.15 - (glow ? .1 : 0), glow);
+  piou(x, lx, cy - 6, rad, phase, -.15 - (glow ? .1 : 0), glow);
   x.save(); x.translate(rx, cy - 6); x.scale(-1, 1); bird(x, 0, 0, rad, performance.now() / 120, -.15, false, CROW); x.restore();
   x.font = '600 14px Fredoka,system-ui'; x.textAlign = 'center'; x.fillStyle = '#fff';
   x.fillText('Toi', lx, cy + rad + 22); x.fillText('Le corbeau', rx, cy + rad + 22);
@@ -784,7 +831,7 @@ function drawHero(dt) {
   const [x, W, H] = fit($('#hero')); heroT += dt;
   const ground = H - 30; sky(x, W, H, .35, heroT * 60, ground);
   const by = ground * .5 + Math.sin(heroT * 1.3) * ground * .14;
-  phase += dt * 9; bird(x, W * .3, by, clamp(H * .07, 18, 30), phase, Math.cos(heroT * 1.3) * .25, true);
+  phase += dt * 9; piou(x, W * .3, by, clamp(H * .07, 18, 30), phase, Math.cos(heroT * 1.3) * .25, true);
   const colW = clamp(W * .055, 26, 56);
   for (let i = 0; i < 4; i++) {
     const px = W - ((heroT * 90 + i * W / 3) % (W + 80)) + 40, yc = ground * .5 + Math.sin(i * 2.1) * ground * .15, gap = ground * .17, col = zoneCol([.7, .85, 1, .6][i]);
@@ -797,7 +844,7 @@ let lastNow = performance.now();
 function frame(now) {
   const dt = Math.min(.25, (now - lastNow) / 1000); lastNow = now;
   try {
-    if (screen === 'ride' && ride) { step(dt); if (ride) { drawGame(); paintHud(); } paintCd(); }
+    if (screen === 'ride' && ride) { step(dt); if (ride) { drawGame(); drawOverlay(); paintHud(); } paintCd(); }
     else if (screen === 'home') drawHero(dt);
   } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
@@ -834,7 +881,7 @@ function paintHome() {
   const h = store.get('hist', []);
   const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
-  paintProgress(h);
+  paintProgress(h); paintAdventure();
   const snap = store.get('snap', null);
   const ok = snap && Date.now() - snap.savedAt < 3 * 3600e3 && snap.t > 30;
   $('#resumeBox').classList.toggle('hide', !ok);
@@ -978,6 +1025,7 @@ function beep(f, d, v = .12) {
   try { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch {}
 }
 /* ---------- Jeux : logique propre à chacun ---------- */
+const BOSS = ['#4a4f7a', '#1c1f3e', '#9aa0c8', '#ff3d6e'];
 const GHOST = ['#e6e8ff', '#9aa3d6', '#ffffff', '#c9d2ff'];
 const ghostKey = o => `ghost.${o.prog}.${o.dur}.${o.ctrl}.${o.inten}.${o.game}`;
 function ghostVal(r) { if (!r.ghost || !r.ghost.v || !r.ghost.v.length) return null; const i = Math.min(Math.floor(r.t), r.ghost.v.length - 1); return r.ghost.v[i] / 100; }
@@ -1006,7 +1054,7 @@ function gameStep(r, game, tg, dt) {
       const e = Math.abs((r.cad || 0) - n.cad);
       n.res = e <= tol / 2 ? 'Parfait' : e <= tol ? 'Bien' : 'Raté';
       r.st.g++;
-      if (n.res !== 'Raté') { r.st.gok++; r.combo++; r.best = Math.max(r.best, r.combo); r.score += n.res === 'Parfait' ? 3 : 1; beep(n.res === 'Parfait' ? 1320 : 990, .05, .08); }
+      if (n.res !== 'Raté') { r.st.gok++; r.combo++; r.best = Math.max(r.best, r.combo); r.score += n.res === 'Parfait' ? 3 : 1; if (n.res === 'Parfait') r.parf = (r.parf || 0) + 1; beep(n.res === 'Parfait' ? 1320 : 990, .05, .08); }
       else { r.combo = 0; beep(220, .06, .08); }
       r.lastRes = n.res; r.lastResT = r.t;
     }
@@ -1045,7 +1093,7 @@ function drawRunner(x, W, H, ground, dt, bx, pps, back, ahead, G) {
   phase += (Math.max(r.cad || 0, 30) / 60) * Math.PI * 2 * dt;
   x.strokeStyle = '#ff9a3c'; x.lineWidth = 4; x.lineCap = 'round';
   for (const o of [0, Math.PI]) { const a = Math.sin(phase + o) * (jh ? .2 : .7); x.beginPath(); x.moveTo(bx - 3, ry + rad * .7); x.lineTo(bx - 3 + Math.sin(a) * 16, ry + rad * .7 + Math.cos(a) * 16); x.stroke(); }
-  bird(x, bx, ry, rad, phase * 1.5, tr ? .5 : jh ? -.25 : 0, r.inZone && !r.paused);
+  piou(x, bx, ry, rad, phase * 1.5, tr ? .5 : jh ? -.25 : 0, r.inZone && !r.paused);
   // l'orage qui te poursuit
   const cx = -55 + (1 - (r.chase ?? .7)) * (bx + 10), cy = ground - rad * 3.2;
   x.fillStyle = '#4b4f8a';
@@ -1082,7 +1130,7 @@ function drawCol(x, W, H, ground, dt, bx, pps, back, ahead) {
   for (const wx of [-rad * 1.1, rad * 1.1]) { x.beginPath(); x.arc(wx, -rad * .75, rad * .75, 0, 7); x.stroke(); }
   x.beginPath(); x.moveTo(-rad * 1.1, -rad * .75); x.lineTo(0, -rad * .75); x.lineTo(rad * 1.1, -rad * .75); x.lineTo(rad * .5, -rad * 1.7); x.lineTo(-rad * .3, -rad * .75); x.stroke();
   x.strokeStyle = '#ff9a3c'; x.beginPath(); x.moveTo(0, -rad * .75); x.lineTo(Math.cos(phase) * rad * .45, -rad * .75 + Math.sin(phase) * rad * .45); x.stroke();
-  bird(x, -rad * .1, -rad * 2.3, rad * .85, phase, 0, r.inZone && !r.paused);
+  piou(x, -rad * .1, -rad * 2.3, rad * .85, phase, 0, r.inZone && !r.paused);
   x.restore();
   x.textAlign = 'center'; x.font = `600 ${Math.round(clamp(W * .04, 15, 22))}px Fredoka,system-ui`; x.fillStyle = '#fff';
   x.fillText(`Pente ${(r.cgr || 0).toFixed(1)} % · ${Math.round(r.alt || 0)} m de D+ · ${((r.cv || 0) * 3.6).toFixed(1)} km/h`, W / 2, Math.max(196, ground * .3) - 50);
@@ -1151,7 +1199,7 @@ function paintProgress(h) {
   let streak = 0; while (days.has(+dd)) { streak++; dd.setDate(dd.getDate() - 1); }
   const mon = new Date(day(Date.now())); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
   const wk = h.filter(x => x.d >= +mon), wmin = wk.reduce((a, x) => a + x.min, 0), wkj = wk.reduce((a, x) => a + (x.kj || 0), 0);
-  $('#prog3').innerHTML = [[wk.length, wk.length > 1 ? 'séances cette semaine' : 'séance cette semaine'], [wmin + ' min', `${wkj} kJ cette semaine`], [streak + (streak > 1 ? ' jours' : ' jour'), 'd’affilée']].map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
+  $('#prog3').innerHTML = [[wmin + ' min', 'cette semaine'], [wkj + ' kJ', 'cette semaine'], [h.length, h.length > 1 ? 'séances au total' : 'séance au total']].map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
   const best = {};
   for (const x of h) if (x.mode === 'jeu' && x.prog && !x.test && x.sc > 0) { const k = x.prog + '.' + (x.dur || ''); if (!best[k] || x.sc > best[k].sc) best[k] = x; }
   const tests = h.filter(x => x.test).slice(0, 3);
@@ -1206,9 +1254,229 @@ function downloadFit(r) {
   } catch (e) { $('#eFit').textContent = 'Téléchargement impossible ici : ouvre Piou depuis son adresse GitHub'; }
 }
 
+/* ---------- Aventure : voyage, niveaux, tenues, objectifs, quêtes, Avent ---------- */
+const GOAL = 2; // séances par semaine
+const THEMES = {
+  crepuscule: { name: 'Crépuscule', sky: ['#3b3f9a', '#b25fa0', '#ffb07a'], hills: ['#6a4a9a', '#4d3a86'], ground: '#2f2a6b', stripe: '#8a6fd0' },
+  foret: { name: 'Forêt', sky: ['#2f5d8a', '#6fa3a0', '#f3d49b'], hills: ['#2e5e4e', '#21473b'], ground: '#1d3a2f', stripe: '#6fb38a' },
+  lac: { name: 'Lac', sky: ['#4a6fb0', '#8ab0d8', '#ffd3b0'], hills: ['#5a7aa8', '#3f5f8f'], ground: '#2a4a7a', stripe: '#a8d0ff' },
+  plage: { name: 'Plage', sky: ['#3a8fd0', '#7fd0e0', '#ffe0a8'], hills: ['#e8c07a', '#d9a95a'], ground: '#c98f4a', stripe: '#ffe6b0' },
+  ville: { name: 'Ville la nuit', sky: ['#1a1f4a', '#3a2f6e', '#ff7aa8'], hills: ['#2a2c5a', '#1b1d44'], ground: '#14163a', stripe: '#ffd27a' },
+  neige: { name: 'Col enneigé', sky: ['#5b7bb8', '#a9c4ea', '#f2f6ff'], hills: ['#dfe8f7', '#bfcde6'], ground: '#8fa3cc', stripe: '#ffffff' },
+  desert: { name: 'Désert', sky: ['#d9824a', '#f0b070', '#ffe3a8'], hills: ['#c9773e', '#a85f2e'], ground: '#8a4a24', stripe: '#ffd08a' },
+  cosmos: { name: 'Sommet des étoiles', sky: ['#120a3a', '#3a1a7a', '#8a4ad0'], hills: ['#2a1a5a', '#1a0f40'], ground: '#0d0828', stripe: '#c9a0ff' },
+};
+const STAGES = [['Le nid', 0, 'crepuscule'], ['La forêt', 15, 'foret'], ['Le lac', 40, 'lac'], ['La plage', 80, 'plage'], ['La ville la nuit', 130, 'ville'], ['Le col enneigé', 200, 'neige'], ['Le désert', 290, 'desert'], ['Le sommet des étoiles', 400, 'cosmos']];
+const LAP = 520; // km pour boucler le tour et repartir du nid
+const ITEMS = [
+  { id: 'cap', slot: 'tete', name: 'Casquette', lvl: 1 }, { id: 'casque', slot: 'tete', name: 'Casque rouge', lvl: 2 },
+  { id: 'pois', slot: 'maillot', name: 'Maillot à pois', lvl: 3 }, { id: 'lunettes', slot: 'acc', name: 'Lunettes', lvl: 4 },
+  { id: 'arcenciel', slot: 'trainee', name: 'Traînée arc-en-ciel', lvl: 5 }, { id: 'or', slot: 'plumes', name: 'Plumes dorées', lvl: 6 },
+  { id: 'echarpe', slot: 'acc', name: 'Écharpe', lvl: 7 }, { id: 'jaune', slot: 'maillot', name: 'Maillot jaune', lvl: 8 },
+  { id: 'couronne', slot: 'tete', name: 'Couronne', lvl: 10 }, { id: 'cosmos', slot: 'plumes', name: 'Plumes cosmiques', lvl: 12 },
+  { id: 'bonnet', slot: 'tete', name: 'Bonnet de Noël', avent: 1 }, { id: 'guirlande', slot: 'trainee', name: 'Guirlande', avent: 8 },
+];
+const sumBy = (a, f) => a.reduce((s, e) => s + (f(e) || 0), 0);
+const lvlNeed = n => 150 * n * (n - 1); // XP pour atteindre le niveau n
+const lvlFor = xp => { let n = 1; while (xp >= lvlNeed(n + 1)) n++; return n; };
+const kmOf = e => e.km ?? (e.p ? speedFor(e.p, 0) * e.min * 60 / 1000 : 0);
+function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return +x; }
+const QUESTS = [
+  { id: 'km', txt: 'Rouler 25 km', goal: 25, unit: ' km', val: W => sumBy(W, kmOf) },
+  { id: 'seuil', txt: 'Tenir 8 min au seuil dans la cible', goal: 8, unit: ' min', val: W => sumBy(W, e => e.q && e.q.seuil) / 60 },
+  { id: 'stars', txt: 'Gagner 500 étoiles', goal: 500, unit: ' ★', val: W => sumBy(W, e => e.sc) },
+  { id: 'parfait', txt: 'Faire 25 « Parfait » au Rythme', goal: 25, unit: '', val: W => sumBy(W, e => e.q && e.q.parf) },
+  { id: 'ghost', txt: 'Battre un fantôme', goal: 1, unit: '', val: W => W.filter(e => e.q && e.q.ghost).length },
+  { id: 'boss', txt: 'Vaincre le corbeau géant', goal: 1, unit: '', val: W => W.filter(e => e.q && e.q.boss).length },
+  { id: 'dplus', txt: 'Grimper 150 m au Col', goal: 150, unit: ' m', val: W => sumBy(W, e => e.q && e.q.dplus) },
+  { id: 'jeux', txt: 'Jouer à 3 jeux différents', goal: 3, unit: '', val: W => new Set(W.flatMap(e => (e.q && e.q.games) || [])).size },
+  { id: 'long', txt: 'Faire une séance de 45 min', goal: 1, unit: '', val: W => W.filter(e => e.min >= 44).length },
+  { id: 'zone', txt: 'Une séance à 70 % dans la cible', goal: 1, unit: '', val: W => W.filter(e => !e.test && e.z >= 70).length },
+  { id: 'serie', txt: 'Faire une série de ×10', goal: 10, unit: '', val: W => Math.max(0, ...W.map(e => (e.q && e.q.combo) || 0)) },
+];
+function weekQuests(ws) { const rnd = rng(Math.round(ws / 864e5)), pool = [...QUESTS], out = []; while (out.length < 3) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]); return out; }
+function questState(ws, h) { const W = h.filter(e => weekStart(e.d) === ws); return weekQuests(ws).map(q => { const v = q.val(W); return { q, v, done: v >= q.goal }; }); }
+const AVENT = [
+  ['Rouler 8 km', e => kmOf(e) >= 8], ['Passer 60 % du temps dans la cible', e => e.z >= 60], ['Faire une série de ×8', e => ((e.q && e.q.combo) || 0) >= 8],
+  ['Gagner 150 étoiles', e => e.sc >= 150], ['Tenir 3 min au seuil dans la cible', e => ((e.q && e.q.seuil) || 0) >= 180], ['Vaincre le corbeau géant', e => !!(e.q && e.q.boss)],
+  ['Rouler au moins 20 min', e => e.min >= 20], ['Dépenser 250 kJ', e => e.kj >= 250],
+];
+const aventOf = b => AVENT[(b * 5 + 2) % AVENT.length];
+function aventOpened(h, year) {
+  const opened = [];
+  for (const e of h.filter(e => { const d = new Date(e.d); return d.getFullYear() === year && d.getMonth() === 11; }).sort((a, b) => a.d - b.d)) {
+    const b = opened.length + 1;
+    if (b <= Math.min(new Date(e.d).getDate(), 24) && aventOf(b)[1](e)) opened.push({ b, d: e.d });
+  }
+  return opened;
+}
+function gami(h) {
+  const weeks = [...new Set(h.map(e => weekStart(e.d)))];
+  const qdone = sumBy(weeks, ws => questState(ws, h).filter(s => s.done).length);
+  const years = [...new Set(h.map(e => new Date(e.d).getFullYear()))];
+  const av = sumBy(years, y => aventOpened(h, y).length), avMax = Math.max(0, ...years.map(y => aventOpened(h, y).length));
+  const boss = h.filter(e => e.q && e.q.boss).length;
+  const xp = Math.round(sumBy(h, e => e.kj) + 100 * qdone + 50 * boss + 50 * av), lvl = lvlFor(xp);
+  const km = sumBy(h, kmOf), lap = Math.floor(km / LAP), inLap = km - lap * LAP;
+  let si = 0; STAGES.forEach((s, i) => { if (inLap >= s[1]) si = i; });
+  const reached = lap > 0 ? STAGES.length : si + 1;
+  const now = weekStart(Date.now()), cnt = ws => h.filter(e => weekStart(e.d) === ws && e.min >= 10).length;
+  let streak = 0; const w = new Date(now); if (cnt(+w) < GOAL) w.setDate(w.getDate() - 7);
+  while (cnt(+w) >= GOAL) { streak++; w.setDate(w.getDate() - 7); }
+  return { xp, lvl, km, lap, inLap, si, reached, week: cnt(now), streak, quests: questState(now, h), av: aventOpened(h, new Date().getFullYear()), avMax, boss };
+}
+let GM = null;
+const refreshGM = () => (GM = gami(store.get('hist', [])));
+const unlocked = it => it.lvl ? GM.lvl >= it.lvl : GM.avMax >= it.avent;
+function look() {
+  const L = Object.assign({ tete: 'cap', plumes: '', maillot: '', acc: '', trainee: '', decor: 'auto' }, prefs.look || {});
+  for (const k of ['tete', 'plumes', 'maillot', 'acc', 'trainee']) { const it = ITEMS.find(i => i.id === L[k]); if (L[k] && (!it || !GM || !unlocked(it))) L[k] = k === 'tete' ? 'cap' : ''; }
+  return L;
+}
+function theme() {
+  const L = look(), auto = STAGES[GM ? (GM.lap > 0 ? STAGES.length - 1 : GM.si) : 0][2];
+  const ok = d => GM && STAGES.findIndex(s => s[2] === d) < GM.reached;
+  return THEMES[L.decor !== 'auto' && ok(L.decor) ? L.decor : auto];
+}
+function trailCol() {
+  const t = look().trainee;
+  if (t === 'arcenciel') return `hsl(${(performance.now() / 6) % 360} 90% 65%)`;
+  if (t === 'guirlande') return ['#ff4f5e', '#5ee08a', '#ffd84a'][Math.floor(Math.random() * 3)];
+  return '#ffe08a';
+}
+/* habille Piou : appelé à l'intérieur du repère de bird() */
+function dress(x, r, L) {
+  if (L.maillot === 'pois') { x.fillStyle = '#ff4f5e'; for (const [dx, dy] of [[.1, .25], [.42, .3], [.25, .58], [.55, .55]]) { x.beginPath(); x.arc(r * dx, r * dy, r * .08, 0, 7); x.fill(); } }
+  if (L.tete === 'casque') { x.fillStyle = '#ff4f5e'; x.beginPath(); x.arc(-r * .05, -r * .15, r * .98, Math.PI * 1.1, Math.PI * 1.75); x.lineTo(-r * .05, -r * .15); x.fill(); x.fillStyle = '#fff'; x.fillRect(-r * .35, -r * 1.12, r * .12, r * .4); }
+  if (L.tete === 'couronne') { x.fillStyle = '#ffd84a'; x.beginPath(); x.moveTo(-r * .55, -r * .78); for (const [px, py] of [[-.45, -1.35], [-.2, -1.0], [.05, -1.45], [.28, -1.0], [.5, -1.32], [.55, -.8]]) x.lineTo(r * px, r * py); x.fill(); x.fillStyle = '#ff5f8a'; x.beginPath(); x.arc(r * .05, -r * 1.05, r * .09, 0, 7); x.fill(); }
+  if (L.tete === 'bonnet') { x.fillStyle = '#e53950'; x.beginPath(); x.moveTo(-r * .75, -r * .55); x.quadraticCurveTo(-r * .1, -r * 1.9, -r * 1.25, -r * 1.35); x.lineTo(r * .45, -r * .78); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(-r * .15, -r * .68, r * .65, r * .16, -.35, 0, 7); x.fill(); x.beginPath(); x.arc(-r * 1.25, -r * 1.35, r * .17, 0, 7); x.fill(); }
+  if (L.acc === 'lunettes') { x.fillStyle = '#1b1640'; x.beginPath(); x.ellipse(r * .47, -r * .22, r * .3, r * .2, 0, 0, 7); x.fill(); x.fillStyle = '#8ea2ff99'; x.beginPath(); x.ellipse(r * .52, -r * .27, r * .14, r * .07, 0, 0, 7); x.fill(); x.strokeStyle = '#1b1640'; x.lineWidth = r * .08; x.beginPath(); x.moveTo(r * .18, -r * .25); x.lineTo(-r * .3, -r * .3); x.stroke(); }
+  if (L.acc === 'echarpe') { x.strokeStyle = '#5ee0c0'; x.lineWidth = r * .22; x.lineCap = 'round'; x.beginPath(); x.arc(r * .05, r * .05, r * .7, Math.PI * .1, Math.PI * .75); x.stroke(); x.beginPath(); x.moveTo(-r * .45, r * .5); x.lineTo(-r * .85, r * .95); x.stroke(); }
+}
+const PLUMES = { or: ['#fff3b0', '#e0a800', '#fff8dc', '#8ea2ff'], cosmos: ['#c9a0ff', '#5a3ad0', '#efe6ff', '#ff9ad5'] };
+function piou(x, bx, by, r, ph, tilt, glow) { const L = look(); bird(x, bx, by, r, ph, tilt, glow, PLUMES[L.plumes] || undefined, L); }
+
+/* ---------- Surprises : boss final et événements ---------- */
+function bossIdx(r) {
+  const ci = r.segs.findIndex(s => s.kind === 'cd'); if (ci < 0) return -1;
+  for (let i = ci - 1; i >= 0 && r.segs[i].kind === 'main'; i--) if (r.segs[i].p0 >= .85 && r.segs[i].dur >= 15) return i;
+  for (let i = ci - 1; i >= 0 && r.segs[i].kind === 'main'; i--) if (r.segs[i].dur >= 60) return i;
+  return -1;
+}
+const EVENTS = {
+  filante: { name: 'Étoile filante', dur: 10 }, pluie: { name: 'Pluie d’étoiles ×2', dur: 30 },
+  bouclier: { name: 'Bouclier : tes ratés ne cassent pas la série', dur: 45 }, vent: { name: 'Vent de dos', dur: 30 },
+};
+function surpriseStep(r, tg, dt) {
+  const bi = bossIdx(r);
+  if (bi >= 0) {
+    const bs = r.segs[bi], inB = r.t >= bs.t0 && r.t < bs.t0 + bs.dur;
+    if (inB && !r.bossOn && !r.bossDone) { r.bossOn = true; r.bossHp = 1; r.ev = null; toast('Le corbeau géant attaque ! Reste dans la cible pour le battre'); beep(260, .35, .18); }
+    if (r.bossOn) {
+      if (r.inZone) r.bossHp -= dt / (bs.dur * .7);
+      if (r.bossHp <= 0) { r.bossOn = false; r.bossDone = true; r.bossWin = true; r.score += 100; burst('#ffd84a', 40); toast('Corbeau géant vaincu ! +100 ★'); [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(f, .15), i * 120)); }
+      else if (!inB) { r.bossOn = false; r.bossDone = true; toast('Le corbeau géant s’est envolé… la prochaine fois !'); }
+    }
+  }
+  if (r.ev && r.t > r.ev.end) r.ev = null;
+  if (r.nextEv == null) r.nextEv = 150 + Math.random() * 120;
+  if (!r.ev && !r.bossOn && r.t >= r.nextEv && r.total - r.t > 90) {
+    const ks = ['pluie', 'bouclier'];
+    if (tg.f < .85 && r.ctrl !== 'hr') ks.push('filante', 'filante');
+    if (r.ctrl !== 'cad' && !r.test) ks.push('vent');
+    const k = ks[Math.floor(Math.random() * ks.length)];
+    r.ev = { k, end: r.t + EVENTS[k].dur, hold: 0, ok: false, ref: r.ctrl === 'cad' ? tg.s.cad + 12 : tg.f * r.ftp * 1.25 };
+    r.nextEv = r.t + 180 + Math.random() * 180;
+    toast(k === 'filante' ? `Étoile filante ! Sprint facultatif : dépasse ${Math.round(r.ev.ref)}${r.ctrl === 'cad' ? ' rpm' : ' W'} pendant 6 s` : EVENTS[k].name + ' !');
+    beep(1200, .08); setTimeout(() => beep(1600, .1), 90); applyResistance();
+  }
+  if (r.ev && r.ev.k === 'filante' && !r.ev.ok) {
+    if ((r.ctrl === 'cad' ? r.cad : r.pw) >= r.ev.ref) r.ev.hold += dt;
+    if (r.ev.hold >= 6) { r.ev.ok = true; r.score += 50; burst('#ffffff', 24); toast('Étoile filante attrapée ! +50 ★'); beep(1500, .2); }
+  }
+}
+function drawOverlay() {
+  const r = ride; if (!r || r.mode !== 'jeu' || !r.surp) return;
+  const [x, W, H] = fit($('#game')), now = performance.now() / 1000;
+  if (r.ev) {
+    const left = Math.ceil(r.ev.end - r.t), e = EVENTS[r.ev.k];
+    const txt = r.ev.k === 'filante' ? (r.ev.ok ? 'Étoile filante attrapée !' : `Étoile filante : ${Math.round(r.ev.hold)}/6 s au-dessus de ${Math.round(r.ev.ref)}${r.ctrl === 'cad' ? ' rpm' : ' W'}`) : e.name;
+    x.font = '600 15px system-ui'; const tw = x.measureText(txt).width + 70;
+    x.fillStyle = '#000a'; x.beginPath(); x.roundRect(W / 2 - tw / 2, H - 236, tw, 34, 17); x.fill();
+    x.fillStyle = '#ffe08a'; x.textAlign = 'center'; x.fillText(`★ ${txt} · ${left} s`, W / 2, H - 213);
+    if (r.ev.k === 'filante' && !r.ev.ok) { const p = ((now * .6) % 1); x.strokeStyle = '#fff'; x.lineWidth = 3; x.globalAlpha = 1 - p; x.beginPath(); x.moveTo(W * (1 - p * .8), 90 + p * 120); x.lineTo(W * (1 - p * .8) + 70, 90 + p * 120 - 28); x.stroke(); x.globalAlpha = 1; }
+    if (r.ev.k === 'vent') { x.strokeStyle = '#ffffff55'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { const yy = 140 + i * 60, xx = W - ((now * 420 + i * 137) % (W + 120)); x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + 60, yy); x.stroke(); } }
+  }
+  if (r.bossOn) {
+    const bx = W * .8, by = 168 + Math.sin(now * 2.2) * 10, rad = clamp(W * .085, 34, 58), hit = r.inZone && !r.paused;
+    x.save(); x.translate(bx + (hit ? Math.sin(now * 60) * 3 : 0), by); x.scale(-1, 1); bird(x, 0, 0, rad, now * 9, -.1, false, BOSS); x.restore();
+    x.fillStyle = '#000a'; x.beginPath(); x.roundRect(bx - 60, by + rad + 10, 120, 12, 6); x.fill();
+    x.fillStyle = '#ff5f8a'; x.beginPath(); x.roundRect(bx - 60, by + rad + 10, 120 * clamp(r.bossHp, 0, 1), 12, 6); x.fill();
+    x.font = '600 13px system-ui'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('Corbeau géant', bx, by + rad + 40);
+    if (hit && Math.random() < .4) effects.parts.push({ x: bx - rad, y: by + (Math.random() - .5) * rad, vx: -60 - Math.random() * 60, vy: (Math.random() - .5) * 60, life: .6, col: '#ffd84a', rel: true });
+  }
+}
+
+/* ---------- Accueil : l'aventure ---------- */
+function paintAdventure() {
+  refreshGM(); const g = GM, h = store.get('hist', []);
+  const need0 = lvlNeed(g.lvl), need1 = lvlNeed(g.lvl + 1), pct = (g.xp - need0) / (need1 - need0) * 100;
+  const ring = n => { const C = 2 * Math.PI * 26, f = Math.min(n / GOAL, 1); return `<svg viewBox="0 0 64 64" class="ring"><circle cx="32" cy="32" r="26" fill="none" stroke="#ffffff22" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="${f >= 1 ? '#6ee7a8' : '#ffb347'}" stroke-width="8" stroke-linecap="${f > 0 ? 'round' : 'butt'}" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${n}/${GOAL}</text></svg>`; };
+  $('#advTop').innerHTML = `<div class="goal">${ring(g.week)}<div><b>${g.week >= GOAL ? 'Objectif de la semaine atteint' : `Objectif : ${GOAL} séances cette semaine`}</b><small>${g.streak ? `${g.streak} semaine${g.streak > 1 ? 's' : ''} d’affilée à l’objectif` : 'Atteins-le pour lancer ta série de semaines'}</small></div></div>
+    <div class="lvl"><b>Niveau ${g.lvl}</b><small>${g.xp - need0} / ${need1 - need0} XP vers le niveau ${g.lvl + 1}</small><div class="xpbar"><i style="width:${clamp(pct, 2, 100)}%"></i></div></div>`;
+  // carte du voyage
+  const P = f => [40 + 920 * f, 120 + 62 * Math.sin(f * Math.PI * 3)];
+  let d = ''; for (let i = 0; i <= 60; i++) { const [px, py] = P(i / 60); d += (i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); }
+  const [mx, my] = P(g.inLap / LAP), nx = STAGES[g.si + 1];
+  const dots = STAGES.map((s, i) => { const [px, py] = P(s[1] / LAP), on = i <= g.si || g.lap > 0; return `<circle cx="${px}" cy="${py}" r="${i === g.si ? 15 : 11}" fill="${on ? THEMES[s[2]].sky[2] : '#2a3266'}" stroke="${on ? '#fff' : '#4a5490'}" stroke-width="3"/>`; }).join('');
+  $('#map').innerHTML = `<svg viewBox="0 0 1000 220" preserveAspectRatio="xMidYMid meet"><path d="${d}" fill="none" stroke="#ffffff30" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/><path d="${d}" fill="none" stroke="#ffb347" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="${g.inLap / LAP} 1"/>${dots}<circle cx="${mx}" cy="${my}" r="20" fill="#ffb347" stroke="#fff" stroke-width="4"/><circle cx="${mx + 7}" cy="${my - 5}" r="5" fill="#1b1640"/></svg>`;
+  $('#mapTxt').innerHTML = `<b>${esc(STAGES[g.si][0])}${g.lap ? ` · tour ${g.lap + 1}` : ''}</b> · ${g.km.toFixed(1)} km au total<br><small>${nx ? `Encore ${(nx[1] - g.inLap).toFixed(1)} km jusqu’à ${esc(nx[0])} (nouveau décor : ${THEMES[nx[2]].name})` : `Encore ${(LAP - g.inLap).toFixed(1)} km pour boucler le tour`}</small>`;
+  // quêtes
+  $('#quests').innerHTML = g.quests.map(s => `<li class="${s.done ? 'done' : ''}"><span>${s.done ? '✓ ' : ''}${esc(s.q.txt)}</span><span>${s.done ? '+100 XP' : `${Math.floor(s.v)}${s.q.unit} / ${s.q.goal}${s.q.unit}`}</span><i style="width:${clamp(s.v / s.q.goal * 100, 0, 100)}%"></i></li>`).join('');
+  // Avent
+  const dt = new Date(), dec = dt.getMonth() === 11;
+  $('#aventRow').classList.toggle('hide', !dec);
+  if (dec) {
+    const op = g.av.map(o => o.b), nb = op.length + 1, today = Math.min(dt.getDate(), 24);
+    $('#avent').innerHTML = Array.from({ length: 24 }, (_, i) => { const b = i + 1, o = op.includes(b); return `<span class="${o ? 'o' : b === nb && b <= today ? 'n' : b > today ? 'f' : ''}">${o ? '★' : b}</span>`; }).join('');
+    $('#aventTxt').textContent = nb <= today ? `Prochaine case : n° ${nb}. Défi à réussir pendant une séance : ${aventOf(nb)[0]}. +50 XP${nb === 1 ? ' et le bonnet de Noël' : nb === 8 ? ' et la guirlande' : ''}.` : nb > 24 ? 'Calendrier complet, bravo !' : `Toutes les cases jusqu’à aujourd’hui sont ouvertes. Reviens demain !`;
+  }
+  // collection
+  const L = look();
+  $('#coll').innerHTML = ITEMS.map(it => { const u = unlocked(it), on = L[it.slot] === it.id; return `<button data-item="${it.id}" class="${on ? 'on' : ''}" ${u ? '' : 'disabled'}><canvas width="120" height="96"></canvas><span>${esc(it.name)}</span><small>${u ? (on ? 'Porté' : 'Mettre') : it.lvl ? 'Niveau ' + it.lvl : it.avent + ' case' + (it.avent > 1 ? 's' : '') + ' de l’Avent'}</small></button>`; }).join('');
+  $('#coll').querySelectorAll('button').forEach(b => { const it = ITEMS.find(i => i.id === b.dataset.item), c = b.querySelector('canvas'), x = c.getContext('2d'); const Lp = Object.assign({}, L, { [it.slot]: it.id }); bird(x, 58, 54, 24, 1, 0, false, PLUMES[Lp.plumes] || undefined, Lp); if (it.slot === 'trainee') { x.fillStyle = it.id === 'guirlande' ? '#5ee08a' : '#ff9ad5'; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(24 - i * 5, 60 + (i % 2) * 6, 3, 0, 7); x.fill(); } } });
+  $('#decors').innerHTML = `<button data-decor="auto" class="${L.decor === 'auto' ? 'on' : ''}">Auto</button>` + STAGES.map((s, i) => { const u = i < g.reached; return `<button data-decor="${s[2]}" class="${L.decor === s[2] ? 'on' : ''}" ${u ? '' : 'disabled'} style="--a:${THEMES[s[2]].sky[0]};--b:${THEMES[s[2]].sky[2]}">${esc(THEMES[s[2]].name)}</button>`; }).join('');
+  // km cumulés par semaine
+  const now = weekStart(Date.now()), wk = []; const w0 = new Date(now); w0.setDate(w0.getDate() - 7 * 11);
+  let cum = sumBy(h.filter(e => e.d < +w0), kmOf);
+  for (let i = 0; i < 12; i++) { const a = new Date(w0); a.setDate(a.getDate() + 7 * i); const b = new Date(a); b.setDate(b.getDate() + 7); cum += sumBy(h.filter(e => e.d >= +a && e.d < +b), kmOf); wk.push([+a, cum]); }
+  const mxk = Math.max(10, ...wk.map(v => v[1])), pts = wk.map((v, i) => `${(i / 11 * 100).toFixed(1)},${(58 - v[1] / mxk * 54).toFixed(1)}`).join(' ');
+  $('#kmChart').innerHTML = `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 100,60" fill="#ffb34733"/><polyline points="${pts}" fill="none" stroke="#ffb347" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  const fd = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  $('#kmLeg').innerHTML = `<span>${fd(wk[0][0])}</span><span><b>${g.km.toFixed(1)} km</b> cumulés</span><span>cette semaine</span>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-item],[data-decor]'); if (!b || b.disabled) return;
+  const L = look();
+  if (b.dataset.item) { const it = ITEMS.find(i => i.id === b.dataset.item); L[it.slot] = L[it.slot] === it.id ? (it.slot === 'tete' ? 'cap' : '') : it.id; }
+  else L.decor = b.dataset.decor;
+  prefs.look = L; savePrefs(); paintAdventure();
+});
+/* bilan de fin : ce que la séance a débloqué */
+function gainText(before, after) {
+  const out = [`+${after.xp - before.xp} XP`];
+  if (after.lvl > before.lvl) { const its = ITEMS.filter(i => i.lvl > before.lvl && i.lvl <= after.lvl).map(i => i.name); out.push(`Niveau ${after.lvl} !${its.length ? ' Nouvelle tenue : ' + its.join(', ') : ''}`); }
+  if (after.si !== before.si || after.lap !== before.lap) out.push(`Tu arrives à ${STAGES[after.si][0]} : nouveau décor ${THEMES[STAGES[after.si][2]].name}`);
+  after.quests.forEach((s, i) => { if (s.done && !(before.quests[i] && before.quests[i].done)) out.push('Quête accomplie : ' + s.q.txt); });
+  if (after.av.length > before.av.length) out.push(`Case ${after.av[after.av.length - 1].b} de l’Avent ouverte${after.av.length === 1 ? ' : bonnet de Noël débloqué' : after.av.length === 8 ? ' : guirlande débloquée' : ''}`);
+  if (after.week >= GOAL && before.week < GOAL) out.push('Objectif de la semaine atteint !');
+  return out;
+}
+
+refreshGM();
 show('home');
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>

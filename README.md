@@ -9,7 +9,9 @@ Mini-jeux et séances de 15 à 45 min pour home trainer connecté (testé pour u
 - **6 jeux** : Piou (passer dans les portes), Orbite (garder la fusée dans le couloir), Tir à la corde, Runner (fuir l'orage, sauter haies et ravins), Le Col (le Kickr durcit avec la pente), Rythme (notes au tempo de la cadence), ou Rotation toutes les 3 min. Plus un mode neutre sans jeu.
 - **Pilotage** : aux watts (résistance libre + vitesses virtuelles), à la cadence (ERG) ou au cardio (montre Garmin qui diffuse la FC).
 - **Test FTP** en rampe ERG, largeur des cibles réglable, ambiance douce ou nuit (muet, écran tamisé).
-- **Progrès** : séances et minutes de la semaine, série de jours, records par programme, course contre ton fantôme.
+- **Aventure** : objectif de 2 séances par semaine (et série de semaines), voyage de Piou sur une carte selon les km cumulés avec un décor par étape, niveaux et tenues à débloquer, 3 quêtes par semaine, calendrier de l'Avent en décembre.
+- **Surprises** (désactivables) : corbeau géant à battre sur le dernier bloc dur, étoiles filantes (sprint facultatif), pluie d'étoiles, bouclier, vent de dos.
+- **Progrès** : km cumulés sur 12 semaines, records par programme, course contre ton fantôme.
 - **Export .fit** à importer dans Garmin Connect, Strava ou intervals.icu.
 - **Hors ligne** : installable sur l'écran d'accueil, fonctionne sans réseau après la première visite.
 - **12 programmes** : Mix surprise, Endurance, Tempo, Sweet spot, Seuil, Over-under, Pyramide, 30/30, 40/20, VO2 3 min, Sprints, Tabata.
