@@ -46,9 +46,10 @@ button.smb{min-height:40px;padding:0 12px;font-size:14px;flex:none;white-space:n
 .favs{display:grid;gap:8px}.fav{display:flex;gap:6px}.fav .go{flex:1;text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:10px 14px;display:grid;gap:2px;min-height:auto}
 .fav .go b{font-family:Fredoka,sans-serif;font-size:17px;font-weight:600}.fav .go span{font-size:13px;color:var(--mute)}.fav .x{background:transparent;border:2px solid var(--line);min-width:48px;padding:0;font-size:18px;color:var(--mute)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}.pills button{min-height:40px;padding:0 12px;border-radius:99px;background:var(--bg);border:2px solid var(--line);font-size:14px}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px;align-items:center;font-size:14px}.rng label{grid-column:1/-1;color:var(--mute)}.rng input{width:100%;min-height:36px;accent-color:var(--honey)}.rng output{font-weight:600;text-align:right}
 .acc{background:var(--bg2);border-radius:18px}.acc>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-weight:600}
 .acc>summary::-webkit-details-marker{display:none}.acc>summary::after{content:"›";font-size:22px;color:var(--mute);transition:transform .2s}.acc[open]>summary::after{transform:rotate(90deg)}
-.acc>summary>span:first-child{white-space:nowrap}.acc .sv{margin-left:auto;font-weight:400;font-size:13px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.acc>summary>span:first-child{white-space:nowrap;flex:none}.acc .sv{flex:1 1 0;min-width:0;font-weight:400;font-size:13px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .accb{display:grid;gap:18px;padding:4px 16px 18px}.custom .acc{background:var(--bg)}
 .snap{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}.snap .ring{width:58px;height:58px}
 .snap small{display:block;color:var(--mute);font-size:13px}
@@ -139,7 +140,10 @@ small.n{font-size:13px;color:var(--mute)}
     <details class="acc" id="dLearn"><summary><span>Apprendre pendant la séance</span><span class="sv" id="svLearn"></span></summary><div class="accb"><div class="row studyRow"><span class="lab">Apprendre pendant la séance (modes Neutre et Balade 3D)</span><div class="seg" data-k="study"><button data-v="none">Rien</button><button data-v="poem">Un poème</button><button data-v="geo">Géographie</button></div>
       <small class="n" id="studyHelp"></small></div>
     <div class="row geoRow"><span class="lab">Paquet de géographie</span><div class="seg" data-k="deck"><button data-v="pays">Pays sur la carte</button><button data-v="capitales">Capitales</button><button data-v="depts">Départements</button></div>
-      <p class="msg" id="geoSum"></p><small class="n">Mains libres : la question s’affiche, tu réponds dans ta tête, la réponse arrive toute seule. Capitales et départements dans les deux sens.</small></div><div class="row poemRow"><span class="lab">Tes poèmes</span><p class="msg" id="poemSum"></p><div id="poemList" class="plist"></div><small class="n">Touche un poème pour l’apprendre ensuite. Les révisions passent toujours en premier.</small></div></div></details>
+      <p class="msg" id="geoSum"></p><small class="n">Mains libres : la question s’affiche, tu réponds dans ta tête, la réponse arrive toute seule. Capitales et départements dans les deux sens.</small>
+      <div class="rng"><label for="gThink">Temps pour répondre</label><input id="gThink" type="range" min="2" max="15" step="0.5"><output id="gThinkV"></output></div>
+      <div class="rng"><label for="gShow">Temps d’affichage de la réponse</label><input id="gShow" type="range" min="1.5" max="8" step="0.5"><output id="gShowV"></output></div></div><div class="row poemRow"><span class="lab">Vitesse de défilement du poème</span><div class="seg" data-k="pSpeed"><button data-v="lente">Lente</button><button data-v="normale">Normale</button><button data-v="rapide">Rapide</button></div><small class="n">Règle le temps laissé pour lire et réciter chaque vers.</small></div>
+    <div class="row poemRow"><span class="lab">Tes poèmes</span><p class="msg" id="poemSum"></p><div id="poemList" class="plist"></div><small class="n">Touche un poème pour l’apprendre ensuite. Les révisions passent toujours en premier.</small></div></div></details>
     <details class="acc" id="dPilot"><summary><span>Pilotage et cibles</span><span class="sv" id="svPilot"></span></summary><div class="accb"><div class="row" id="ctrlRow"><span class="lab">Pilotage</span><div class="seg" data-k="ctrl"><button data-v="pow">Watts, résistance libre</button><button data-v="cad">Cadence, ERG</button><button data-v="hr">Cardio</button></div>
       <small class="n" id="ctrlHelp"></small></div><div class="row"><span class="lab">Largeur des cibles (portes, couloirs)</span><div class="seg" data-k="tolw"><button data-v="etroite">Étroite</button><button data-v="normale">Normale</button><button data-v="large">Large</button></div></div><div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div><div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><button id="btnTest" class="ghost">Faire le test FTP (~20 min)</button></div>
       <small class="n">Le test : 5 min d’échauffement puis des paliers d’1 min qui montent de 6 % en ERG, jusqu’à ce que tu ne tiennes plus. FTP = 75 % de ta meilleure minute.</small></div><div class="row"><label for="hrmax">Ta FC max (pour le pilotage cardio)</label><div class="conn"><input id="hrmax" type="number" min="140" max="220" step="1" inputmode="numeric"><small class="n">Le cardio réagit avec 20 à 40 s de retard : idéal pour Endurance et Tempo.</small></div></div></div></details>
@@ -152,7 +156,12 @@ small.n{font-size:13px;color:var(--mute)}
       
     </div><div class="row"><span class="lab">Cardio (optionnel)</span>
       <div class="conn"><button id="btnHR" class="ghost">Connecter la cardio (Garmin)</button></div>
-      <small class="n">Sur ta montre : menu des commandes (appui long sur LIGHT) → « Diffuser la fréquence cardiaque ». Selon le modèle, l’option est aussi dans Réglages → Capteurs.</small></div><div class="row"><span class="lab">Télécommande (optionnel)</span>
+      <button id="btnHRall" class="ghost smb">Voir tous les appareils</button>
+      <details class="help"><summary>Ma montre n’apparaît pas</summary>
+        <p><b>1. Lance la diffusion</b> : sur la plupart des Forerunner, appui long sur HAUT (ou depuis le widget Fréquence cardiaque) → Options → « Diffuser la fréquence cardiaque ». Une icône d’émission apparaît.</p>
+        <p><b>2. Forerunner 245, 645, 945 et plus anciennes</b> : ce mode n’émet souvent qu’en ANT+, que Chrome ne capte pas. Lance alors une activité <b>Course virtuelle</b> (Virtual Run) : la montre émet sa FC en Bluetooth pendant l’activité.</p>
+        <p><b>3. Forerunner 255, 265, 955, 965 et récentes</b> : la diffusion passe aussi en Bluetooth. Si rien n’apparaît, essaie « Voir tous les appareils » et choisis ta montre.</p>
+        <p><b>4. Sur Android</b> : autorise « Appareils à proximité » pour Chrome, et rapproche la montre du téléphone.</p></details></div><div class="row"><span class="lab">Télécommande (optionnel)</span>
       <div class="conn"><button id="btnClick" class="ghost">Connecter un Zwift Click</button></div>
       <details class="help"><summary>Comment ça marche ?</summary>
         <p><b>En séance</b> : + / − = plus dur / plus facile (vitesses en mode watts, intensité ±5 % en ERG). <b>Appui long</b> = pause.</p>
@@ -307,7 +316,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ study: 'none', deck: 'capitales', favs: [], lastCfg: null, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ gThink: 6, gShow: 3.5, pSpeed: 'normale', study: 'none', deck: 'capitales', favs: [], lastCfg: null, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
 if (prefs.poem === true && prefs.study === 'none') prefs.study = 'poem'; delete prefs.poem;
 const savePrefs = () => { store.set('prefs', prefs); store.set('prefsAt', Date.now()); };
 
@@ -957,6 +966,7 @@ function progSvg(id) {
 $('#progs').innerHTML = PROGS.map(x => `<button data-v="${x.id}"><b>${x.name}</b><span>${x.desc}</span>${progSvg(x.id)}</button>`).join('');
 function paintHome() {
   paintSeg(); paintStatus(); $('#ftp').value = prefs.ftp; $('#hrmax').value = prefs.hrmax;
+  for (const k of ['gThink', 'gShow']) { $('#' + k).value = prefs[k]; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; }
   const h = store.get('hist', []);
   const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? (GNAME[x.game] || (x.game === 'rotation' ? 'Rotation' : 'Jeu')) : x.mode === 'balade' ? 'Balade' : 'Neutre') + ' · ' + ((PROGS.find(p => p.id === x.prog) || {}).name || '');
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
@@ -984,9 +994,11 @@ document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => 
   const b = e.target.closest('button'); if (!b) return;
   const v = b.dataset.v; prefs[g.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; savePrefs(); paintSeg(); if (g.dataset.k === 'goal') paintAdventure(); if (g.dataset.k === 'deck' || g.dataset.k === 'study') paintGeoSum();
 }));
+for (const k of ['gThink', 'gShow']) $('#' + k).addEventListener('input', e => { prefs[k] = +e.target.value; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; savePrefs(); });
 $('#hrmax').addEventListener('change', e => { prefs.hrmax = clamp(Math.round(+e.target.value || 185), 140, 220); e.target.value = prefs.hrmax; savePrefs(); });
 $('#btnTest').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return say('Connecte d’abord le Kickr (ou lance la démo).', true); unlockAudio(); newRide(null, { test: true }); });
-$('#btnHR').addEventListener('click', connectHR);
+$('#btnHR').addEventListener('click', () => connectHR(false));
+$('#btnHRall').addEventListener('click', () => { hrm.dev = null; connectHR(true); });
 $('#eFtp').addEventListener('click', () => { if (!last || !last.ftpNew) return; prefs.ftp = last.ftpNew; savePrefs(); $('#eFtp').textContent = 'FTP enregistrée ✓'; $('#eFtp').disabled = true; });
 $('#eFit').addEventListener('click', () => { if (last) downloadFit(last); });
 $('#ftp').addEventListener('change', e => { prefs.ftp = clamp(Math.round(+e.target.value || 200), 80, 500); e.target.value = prefs.ftp; savePrefs(); });
@@ -1258,15 +1270,23 @@ async function hrDrop() {
   for (let i = 0; i < 60 && !hrm.dev.gatt.connected; i++) { await wait(3000); try { await openHR(); } catch {} }
   if (hrm.status !== 'ok') hrStat('idle');
 }
-async function connectHR() {
+async function connectHR(all) {
   if (!navigator.bluetooth) return say('Pas de Bluetooth ici (Chrome sur PC ou Android).', true);
   try {
-    if (!hrm.dev) { hrm.dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [U(0x180d)] }] }); hrm.dev.addEventListener('gattserverdisconnected', hrDrop); }
+    if (!hrm.dev || all) {
+      /* certaines Garmin n'annoncent pas le service cardio dans leur publicité Bluetooth : on cherche aussi par nom,
+         et « tous les appareils » sert de diagnostic */
+      const NAMES = ['Forerunner', 'FR', 'fenix', 'fēnix', 'Fenix', 'Venu', 'vivoactive', 'vívoactive', 'epix', 'Epix', 'Enduro', 'Instinct', 'MARQ', 'Garmin', 'HRM'];
+      const opt = all ? { acceptAllDevices: true, optionalServices: [U(0x180d)] } : { filters: [{ services: [U(0x180d)] }, ...NAMES.map(n => ({ namePrefix: n }))], optionalServices: [U(0x180d)] };
+      hrm.dev = await navigator.bluetooth.requestDevice(opt); hrm.dev.addEventListener('gattserverdisconnected', hrDrop);
+    }
     await openHR(); say('Cardio connectée : ' + (hrm.dev.name || 'ta montre') + '.');
   } catch (e) {
     hrStat('idle');
-    if (e && e.name !== 'NotFoundError') say('Cardio : ' + (e.message || e) + '. Vérifie que la montre diffuse bien la fréquence cardiaque.', true);
-    else if (e && e.name === 'NotFoundError') say('Montre introuvable ? Lance « Diffuser la fréquence cardiaque » sur la Garmin puis réessaie.');
+    const noHR = e && (e.name === 'NotFoundError' && hrm.dev) || /service/i.test(e && e.message || '');
+    if (noHR) { say(`« ${hrm.dev ? hrm.dev.name : 'Cet appareil'} » est trouvé mais n’envoie pas la fréquence cardiaque en Bluetooth. Sur certaines Forerunner, « Diffuser la FC » passe uniquement par ANT+ : lance plutôt une activité « Course virtuelle » (Virtual Run) sur la montre, puis réessaie.`, true); hrm.dev = null; }
+    else if (e && e.name === 'NotFoundError') say('Montre introuvable. Vérifie que la diffusion est lancée (icône d’émission sur la montre), que la montre est à moins de 2 m, puis réessaie ou utilise « Voir tous les appareils ».');
+    else say('Cardio : ' + (e.message || e) + '. Vérifie que la montre diffuse bien la fréquence cardiaque.', true);
   }
 }
 
@@ -2132,7 +2152,8 @@ const POEMS = POEMS_RAW.map(p => ({ ...p, title: p.title.replace(/'/g, '’'), s
    Boule de neige minutée : lire, réciter avec les initiales, vérifier, puis sans aide.
    Révisions espacées (J+1, 3, 7, 14, 30, 60). Pause automatique pendant les efforts durs. */
 const IVL = [0, 1, 3, 7, 14, 30, 60];
-const lineT = l => 1.6 + l.length * .085;           // secondes pour dire un vers
+const PSPD = { lente: 1.35, normale: 1, rapide: .8 };
+const lineT = l => (1.6 + l.length * .085) * (PSPD[prefs.pSpeed] || 1);           // secondes pour dire un vers
 const sumT = ls => ls.reduce((a, l) => a + lineT(l), 0);
 const hintOf = l => l.replace(/[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+/g, w => w[0] + '·'.repeat(Math.min(w.length - 1, 5)));
 const pget = () => store.get('poems', { cur: null, p: {} });
@@ -2452,6 +2473,7 @@ function geoNext(r) {
   const soon = gs.learn.sort((a, b) => a.at - b.at)[0];
   return soon ? { it: soon.it, kind: 'test', l: soon } : null;
 }
+const geoDurs = () => ({ intro: Math.max(4, +prefs.gThink || 6), q: +prefs.gThink || 6, a: +prefs.gShow || 3.5 });
 function geoStep(r, dt, hard) {
   if (!r.geo) return;
   if (!GEO) { loadGeo().catch(() => { r.geoErr = true; }); return; }
@@ -2461,7 +2483,7 @@ function geoStep(r, dt, hard) {
   if (gs.hold) { gs.hold = false; gs.ph = gs.cur && gs.cur.kind === 'intro' ? 'intro' : 'q'; gs.el = 0; gs.dirty = true; }
   if (!gs.cur) { gs.cur = geoNext(r); gs.ph = gs.cur && gs.cur.kind === 'intro' ? 'intro' : 'q'; gs.el = 0; gs.dirty = true; if (!gs.cur) return; }
   gs.el += dt;
-  const think = gs.cur.it.map === 'w' && gs.cur.it.id.startsWith('p:') ? 6.5 : 5.5, durs = { intro: 6, q: think, a: 3.5 };
+  const durs = geoDurs();
   if (gs.el < durs[gs.ph]) return;
   gs.el = 0; gs.dirty = true;
   if (gs.ph === 'q') { gs.ph = 'a'; return; }
@@ -2499,7 +2521,7 @@ function paintGeo(r) {
   if (!on) return;
   if (!GEO) { $('#gq').textContent = r.geoErr ? 'Les cartes ne se chargent pas ici : ouvre Piou depuis son adresse GitHub.' : 'Chargement des cartes…'; return; }
   const gs = r.gs; if (!gs) return;
-  const c = gs.cur, prog = c ? clamp(gs.el / ({ intro: 6, q: c.it.id.startsWith('p:') ? 6.5 : 5.5, a: 3.5 }[gs.ph]), 0, 1) : 0;
+  const c = gs.cur, prog = c ? clamp(gs.el / geoDurs()[gs.ph], 0, 1) : 0;
   box.style.setProperty('--pf', (gs.hold ? 0 : prog).toFixed(3));
   if (!gs.dirty) return; gs.dirty = false;
   const st = deckStats(r.geo);
@@ -2578,7 +2600,7 @@ refreshGM();
 show('home');
 if (tok()) setTimeout(() => doSync(false), 800);
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { geoDurs, loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>
