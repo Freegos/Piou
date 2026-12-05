@@ -99,7 +99,9 @@ small.n{font-size:13px;color:var(--mute)}
       <div id="advTop" class="advtop"></div>
       <div class="row"><span class="lab">Le voyage de Piou</span><div id="map" class="map"></div><p id="mapTxt" class="msg"></p></div>
       <div class="row"><span class="lab">Quêtes de la semaine (+100 XP chacune)</span><ul id="quests" class="quests"></ul></div>
-      <div class="row" id="aventRow"><span class="lab">Calendrier de l’Avent</span><div id="avent" class="avent"></div><p id="aventTxt" class="msg"></p></div>
+      <div class="row"><span class="lab" id="calLab">Calendrier</span><div id="avent" class="avent"></div><p id="aventTxt" class="msg"></p></div>
+      <div class="row"><span class="lab">Ton objectif : séances par semaine</span><div class="seg" data-k="goal"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+        <small class="n">Il règle l’anneau de la semaine, la série, la taille des quêtes et le nombre de cases du calendrier (objectif × 4 par mois).</small></div>
     </section>
     <div class="row">
       <span class="lab">Home trainer</span>
@@ -246,7 +248,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
 const savePrefs = () => store.set('prefs', prefs);
 
 /* ---------- Données en direct (Kickr ou démo) ---------- */
@@ -484,7 +486,7 @@ function newRide(snap, opt = {}) {
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
   recompute(); show('ride');
-  if (!snap && !opt.test && ride.mode === 'jeu') { refreshGM(); const nb = GM.av.length + 1; if (new Date().getMonth() === 11 && nb <= Math.min(new Date().getDate(), 24)) setTimeout(() => toast(`Défi de l’Avent (case ${nb}) : ${aventOf(nb)[0]}`), 3600); }
+  if (!snap && !opt.test) { refreshGM(); const c = GM.cal, nb = c.opened.length + 1; if (nb <= c.N && c.openDay(nb) <= new Date().getDate()) setTimeout(() => toast(`Défi du calendrier (case ${nb}) : ${defiOf(nb, c.m)[0]}`), 3600); }
   $('#ride').classList.toggle('test', !!ride.test); $('#ride').classList.toggle('nuit', prefs.amb === 'nuit');
   $('#dash').classList.toggle('hide', ride.mode !== 'neutre');
   $('#simbox').classList.toggle('hide', !sim.on);
@@ -659,8 +661,8 @@ function bird(x, bx, by, r, phase, tilt, glow, pal = ['#ffe08a', '#ff9a3c', '#ff
   if (glow) { x.shadowColor = '#ffd27a'; x.shadowBlur = r * 1.4; }
   const g = x.createRadialGradient(-r * .3, -r * .4, r * .2, 0, 0, r); g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]);
   x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, r * 1.08, r, 0, 0, 7); x.fill(); x.shadowBlur = 0;
-  x.fillStyle = L && L.maillot === 'jaune' ? '#ffd84a' : pal[2]; x.beginPath(); x.ellipse(r * .25, r * .35, r * .55, r * .45, 0, 0, 7); x.fill();
-  if (!L || !['couronne', 'bonnet'].includes(L.tete)) x.fillStyle = pal[3], x.beginPath(), x.arc(-r * .05, -r * .15, r * .95, Math.PI * 1.12, Math.PI * 1.72), x.lineTo(-r * .05, -r * .15), x.fill();
+  x.fillStyle = L && { jaune: '#ffd84a', tour: '#4cd07d' }[L.maillot] || pal[2]; x.beginPath(); x.ellipse(r * .25, r * .35, r * .55, r * .45, 0, 0, 7); x.fill();
+  if (!L || !L.tete || ['cap', 'casque'].includes(L.tete)) x.fillStyle = pal[3], x.beginPath(), x.arc(-r * .05, -r * .15, r * .95, Math.PI * 1.12, Math.PI * 1.72), x.lineTo(-r * .05, -r * .15), x.fill();
   x.fillStyle = '#fff'; x.beginPath(); x.arc(r * .45, -r * .2, r * .26, 0, 7); x.fill();
   x.fillStyle = '#1b1640'; x.beginPath(); x.arc(r * .52, -r * .2, r * .13, 0, 7); x.fill();
   x.fillStyle = '#ff6b3d'; x.beginPath(); x.moveTo(r * .9, -r * .05); x.lineTo(r * 1.45, r * .12); x.lineTo(r * .9, r * .3); x.fill();
@@ -903,7 +905,7 @@ function shift(d) { if (!ride) return; ride.gear = clamp(ride.gear + d, 1, 12); 
 
 document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const v = b.dataset.v; prefs[g.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; savePrefs(); paintSeg();
+  const v = b.dataset.v; prefs[g.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; savePrefs(); paintSeg(); if (g.dataset.k === 'goal') paintAdventure();
 }));
 $('#hrmax').addEventListener('change', e => { prefs.hrmax = clamp(Math.round(+e.target.value || 185), 140, 220); e.target.value = prefs.hrmax; savePrefs(); });
 $('#btnTest').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return say('Connecte d’abord le Kickr (ou lance la démo).', true); unlockAudio(); newRide(null, { test: true }); });
@@ -1255,7 +1257,7 @@ function downloadFit(r) {
 }
 
 /* ---------- Aventure : voyage, niveaux, tenues, objectifs, quêtes, Avent ---------- */
-const GOAL = 2; // séances par semaine
+const goal = () => clamp(+prefs.goal || 2, 1, 5); // séances par semaine
 const THEMES = {
   crepuscule: { name: 'Crépuscule', sky: ['#3b3f9a', '#b25fa0', '#ffb07a'], hills: ['#6a4a9a', '#4d3a86'], ground: '#2f2a6b', stripe: '#8a6fd0' },
   foret: { name: 'Forêt', sky: ['#2f5d8a', '#6fa3a0', '#f3d49b'], hills: ['#2e5e4e', '#21473b'], ground: '#1d3a2f', stripe: '#6fb38a' },
@@ -1274,60 +1276,84 @@ const ITEMS = [
   { id: 'arcenciel', slot: 'trainee', name: 'Traînée arc-en-ciel', lvl: 5 }, { id: 'or', slot: 'plumes', name: 'Plumes dorées', lvl: 6 },
   { id: 'echarpe', slot: 'acc', name: 'Écharpe', lvl: 7 }, { id: 'jaune', slot: 'maillot', name: 'Maillot jaune', lvl: 8 },
   { id: 'couronne', slot: 'tete', name: 'Couronne', lvl: 10 }, { id: 'cosmos', slot: 'plumes', name: 'Plumes cosmiques', lvl: 12 },
-  { id: 'bonnet', slot: 'tete', name: 'Bonnet de Noël', avent: 1 }, { id: 'guirlande', slot: 'trainee', name: 'Guirlande', avent: 8 },
+  { id: 'galette', slot: 'tete', name: 'Couronne des Rois', cal: [0, 'last'] }, { id: 'masque', slot: 'acc', name: 'Masque de carnaval', cal: [1, 'last'] },
+  { id: 'fleur', slot: 'tete', name: 'Fleur de printemps', cal: [2, 'last'] }, { id: 'pastel', slot: 'plumes', name: 'Plumes pastel', cal: [3, 'last'] },
+  { id: 'muguet', slot: 'acc', name: 'Brin de muguet', cal: [4, 'last'] }, { id: 'bob', slot: 'tete', name: 'Bob de plage', cal: [5, 'last'] },
+  { id: 'tour', slot: 'maillot', name: 'Maillot vert', cal: [6, 'last'] }, { id: 'bouee', slot: 'acc', name: 'Bouée', cal: [7, 'last'] },
+  { id: 'cartable', slot: 'acc', name: 'Cartable', cal: [8, 'last'] }, { id: 'sorciere', slot: 'tete', name: 'Chapeau de sorcière', cal: [9, 'last'] },
+  { id: 'feuilles', slot: 'trainee', name: 'Feuilles d’automne', cal: [10, 'last'] },
+  { id: 'bonnet', slot: 'tete', name: 'Bonnet de Noël', cal: [11, 'first'] }, { id: 'guirlande', slot: 'trainee', name: 'Guirlande', cal: [11, 'last'] },
 ];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const calTitle = m => m === 11 ? 'Calendrier de l’Avent' : 'Calendrier de ' + MOIS[m];
 const sumBy = (a, f) => a.reduce((s, e) => s + (f(e) || 0), 0);
 const lvlNeed = n => 150 * n * (n - 1); // XP pour atteindre le niveau n
 const lvlFor = xp => { let n = 1; while (xp >= lvlNeed(n + 1)) n++; return n; };
 const kmOf = e => e.km ?? (e.p ? speedFor(e.p, 0) * e.min * 60 / 1000 : 0);
 function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return +x; }
 const QUESTS = [
-  { id: 'km', txt: 'Rouler 25 km', goal: 25, unit: ' km', val: W => sumBy(W, kmOf) },
-  { id: 'seuil', txt: 'Tenir 8 min au seuil dans la cible', goal: 8, unit: ' min', val: W => sumBy(W, e => e.q && e.q.seuil) / 60 },
-  { id: 'stars', txt: 'Gagner 500 étoiles', goal: 500, unit: ' ★', val: W => sumBy(W, e => e.sc) },
-  { id: 'parfait', txt: 'Faire 25 « Parfait » au Rythme', goal: 25, unit: '', val: W => sumBy(W, e => e.q && e.q.parf) },
-  { id: 'ghost', txt: 'Battre un fantôme', goal: 1, unit: '', val: W => W.filter(e => e.q && e.q.ghost).length },
-  { id: 'boss', txt: 'Vaincre le corbeau géant', goal: 1, unit: '', val: W => W.filter(e => e.q && e.q.boss).length },
-  { id: 'dplus', txt: 'Grimper 150 m au Col', goal: 150, unit: ' m', val: W => sumBy(W, e => e.q && e.q.dplus) },
-  { id: 'jeux', txt: 'Jouer à 3 jeux différents', goal: 3, unit: '', val: W => new Set(W.flatMap(e => (e.q && e.q.games) || [])).size },
-  { id: 'long', txt: 'Faire une séance de 45 min', goal: 1, unit: '', val: W => W.filter(e => e.min >= 44).length },
-  { id: 'zone', txt: 'Une séance à 70 % dans la cible', goal: 1, unit: '', val: W => W.filter(e => !e.test && e.z >= 70).length },
-  { id: 'serie', txt: 'Faire une série de ×10', goal: 10, unit: '', val: W => Math.max(0, ...W.map(e => (e.q && e.q.combo) || 0)) },
+  { id: 'km', txt: G => `Rouler ${12 * G} km`, goal: G => 12 * G, unit: ' km', val: W => sumBy(W, kmOf) },
+  { id: 'seuil', txt: G => `Tenir ${4 * G} min au seuil dans la cible`, goal: G => 4 * G, unit: ' min', val: W => sumBy(W, e => e.q && e.q.seuil) / 60 },
+  { id: 'stars', txt: G => `Gagner ${250 * G} étoiles`, goal: G => 250 * G, unit: ' ★', val: W => sumBy(W, e => e.sc) },
+  { id: 'parfait', txt: G => `Faire ${12 * G} « Parfait » au Rythme`, goal: G => 12 * G, unit: '', val: W => sumBy(W, e => e.q && e.q.parf) },
+  { id: 'ghost', txt: () => 'Battre un fantôme', goal: () => 1, unit: '', val: W => W.filter(e => e.q && e.q.ghost).length },
+  { id: 'boss', txt: () => 'Vaincre le corbeau géant', goal: () => 1, unit: '', val: W => W.filter(e => e.q && e.q.boss).length },
+  { id: 'dplus', txt: G => `Grimper ${75 * G} m au Col`, goal: G => 75 * G, unit: ' m', val: W => sumBy(W, e => e.q && e.q.dplus) },
+  { id: 'jeux', txt: G => `Jouer à ${Math.min(G + 1, 4)} jeux différents`, goal: G => Math.min(G + 1, 4), unit: '', val: W => new Set(W.flatMap(e => (e.q && e.q.games) || [])).size },
+  { id: 'long', txt: () => 'Faire une séance de 45 min', goal: () => 1, unit: '', val: W => W.filter(e => e.min >= 44).length },
+  { id: 'zone', txt: () => 'Une séance à 70 % dans la cible', goal: () => 1, unit: '', val: W => W.filter(e => !e.test && e.z >= 70).length },
+  { id: 'serie', txt: () => 'Faire une série de ×10', goal: () => 10, unit: '', val: W => Math.max(0, ...W.map(e => (e.q && e.q.combo) || 0)) },
 ];
 function weekQuests(ws) { const rnd = rng(Math.round(ws / 864e5)), pool = [...QUESTS], out = []; while (out.length < 3) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]); return out; }
-function questState(ws, h) { const W = h.filter(e => weekStart(e.d) === ws); return weekQuests(ws).map(q => { const v = q.val(W); return { q, v, done: v >= q.goal }; }); }
-const AVENT = [
-  ['Rouler 8 km', e => kmOf(e) >= 8], ['Passer 60 % du temps dans la cible', e => e.z >= 60], ['Faire une série de ×8', e => ((e.q && e.q.combo) || 0) >= 8],
-  ['Gagner 150 étoiles', e => e.sc >= 150], ['Tenir 3 min au seuil dans la cible', e => ((e.q && e.q.seuil) || 0) >= 180], ['Vaincre le corbeau géant', e => !!(e.q && e.q.boss)],
-  ['Rouler au moins 20 min', e => e.min >= 20], ['Dépenser 250 kJ', e => e.kj >= 250],
+function questState(ws, h) { const W = h.filter(e => weekStart(e.d) === ws), G = goal(); return weekQuests(ws).map(q => { const v = q.val(W), gl = q.goal(G); return { q, v, gl, txt: q.txt(G), done: v >= gl }; }); }
+const DEFIS = [
+  ['Dépenser 200 kJ', e => e.kj >= 200], ['Tenir 3 min au seuil dans la cible', e => ((e.q && e.q.seuil) || 0) >= 180],
+  ['Passer 60 % du temps dans la cible', e => e.z >= 60], ['Rouler au moins 20 min', e => e.min >= 20], ['Gagner 150 étoiles', e => e.sc >= 150],
+  ['Rouler 8 km', e => kmOf(e) >= 8], ['Faire une série de ×8', e => ((e.q && e.q.combo) || 0) >= 8], ['Vaincre le corbeau géant', e => !!(e.q && e.q.boss)],
+  ['Faire 10 « Parfait » au Rythme', e => ((e.q && e.q.parf) || 0) >= 10], ['Grimper 80 m au Col', e => ((e.q && e.q.dplus) || 0) >= 80],
+  ['Jouer à 2 jeux dans la séance', e => ((e.q && e.q.games) || []).length >= 2], ['Dépenser 300 kJ', e => e.kj >= 300],
 ];
-const aventOf = b => AVENT[(b * 5 + 2) % AVENT.length];
-function aventOpened(h, year) {
-  const opened = [];
-  for (const e of h.filter(e => { const d = new Date(e.d); return d.getFullYear() === year && d.getMonth() === 11; }).sort((a, b) => a.d - b.d)) {
-    const b = opened.length + 1;
-    if (b <= Math.min(new Date(e.d).getDate(), 24) && aventOf(b)[1](e)) opened.push({ b, d: e.d });
+const defiOf = (b, m) => b === 1 ? DEFIS[0] : DEFIS[(b * 5 + m * 3) % DEFIS.length];
+/* N = objectif × 4 cases par mois, débloquées au fil du mois ; une séance ouvre au plus une case ;
+   joker : après 2 séances qui ratent le défi, la case s'ouvre quand même (moitié des XP). */
+function calState(h, y, m) {
+  const N = clamp(goal() * 4, 4, 20), dim = new Date(y, m + 1, 0).getDate(), openDay = b => Math.max(1, 1 + Math.floor((b - 1) * dim / N) - 3);
+  const opened = []; let fails = 0;
+  for (const e of h.filter(e => { const d = new Date(e.d); return d.getFullYear() === y && d.getMonth() === m && e.min >= 10; }).sort((a, b) => a.d - b.d)) {
+    const b = opened.length + 1; if (b > N) break;
+    if (new Date(e.d).getDate() < openDay(b)) continue;
+    if (defiOf(b, m)[1](e)) { opened.push({ b, d: e.d }); fails = 0; }
+    else if (++fails >= 2) { opened.push({ b, d: e.d, joker: true }); fails = 0; }
   }
-  return opened;
+  return { y, m, N, openDay, opened, fails };
+}
+function calsOf(h) {
+  const now = new Date(), keys = new Set(h.map(e => { const d = new Date(e.d); return d.getFullYear() * 12 + d.getMonth(); }));
+  keys.add(now.getFullYear() * 12 + now.getMonth());
+  return [...keys].map(k => calState(h, Math.floor(k / 12), k % 12));
+}
+function unlockedIn(gm, it) {
+  if (it.lvl) return gm.lvl >= it.lvl;
+  return gm.cals.some(c => c.m === it.cal[0] && c.opened.length >= (it.cal[1] === 'first' ? 1 : c.N));
 }
 function gami(h) {
   const weeks = [...new Set(h.map(e => weekStart(e.d)))];
   const qdone = sumBy(weeks, ws => questState(ws, h).filter(s => s.done).length);
-  const years = [...new Set(h.map(e => new Date(e.d).getFullYear()))];
-  const av = sumBy(years, y => aventOpened(h, y).length), avMax = Math.max(0, ...years.map(y => aventOpened(h, y).length));
+  const cals = calsOf(h), calXp = sumBy(cals, c => sumBy(c.opened, o => o.joker ? 25 : 50));
   const boss = h.filter(e => e.q && e.q.boss).length;
-  const xp = Math.round(sumBy(h, e => e.kj) + 100 * qdone + 50 * boss + 50 * av), lvl = lvlFor(xp);
+  const xp = Math.round(sumBy(h, e => e.kj) + 100 * qdone + 50 * boss + calXp), lvl = lvlFor(xp);
   const km = sumBy(h, kmOf), lap = Math.floor(km / LAP), inLap = km - lap * LAP;
   let si = 0; STAGES.forEach((s, i) => { if (inLap >= s[1]) si = i; });
   const reached = lap > 0 ? STAGES.length : si + 1;
   const now = weekStart(Date.now()), cnt = ws => h.filter(e => weekStart(e.d) === ws && e.min >= 10).length;
-  let streak = 0; const w = new Date(now); if (cnt(+w) < GOAL) w.setDate(w.getDate() - 7);
-  while (cnt(+w) >= GOAL) { streak++; w.setDate(w.getDate() - 7); }
-  return { xp, lvl, km, lap, inLap, si, reached, week: cnt(now), streak, quests: questState(now, h), av: aventOpened(h, new Date().getFullYear()), avMax, boss };
+  const G = goal(); let streak = 0; const w = new Date(now); if (cnt(+w) < G) w.setDate(w.getDate() - 7);
+  while (cnt(+w) >= G) { streak++; w.setDate(w.getDate() - 7); }
+  const nd = new Date(), cal = cals.find(c => c.y === nd.getFullYear() && c.m === nd.getMonth());
+  return { xp, lvl, km, lap, inLap, si, reached, week: cnt(now), streak, quests: questState(now, h), cals, cal, boss };
 }
 let GM = null;
 const refreshGM = () => (GM = gami(store.get('hist', [])));
-const unlocked = it => it.lvl ? GM.lvl >= it.lvl : GM.avMax >= it.avent;
+const unlocked = it => !!GM && unlockedIn(GM, it);
 function look() {
   const L = Object.assign({ tete: 'cap', plumes: '', maillot: '', acc: '', trainee: '', decor: 'auto' }, prefs.look || {});
   for (const k of ['tete', 'plumes', 'maillot', 'acc', 'trainee']) { const it = ITEMS.find(i => i.id === L[k]); if (L[k] && (!it || !GM || !unlocked(it))) L[k] = k === 'tete' ? 'cap' : ''; }
@@ -1342,10 +1368,19 @@ function trailCol() {
   const t = look().trainee;
   if (t === 'arcenciel') return `hsl(${(performance.now() / 6) % 360} 90% 65%)`;
   if (t === 'guirlande') return ['#ff4f5e', '#5ee08a', '#ffd84a'][Math.floor(Math.random() * 3)];
+  if (t === 'feuilles') return ['#e8762c', '#c9401f', '#e0a83a', '#8a5a2b'][Math.floor(Math.random() * 4)];
   return '#ffe08a';
 }
 /* habille Piou : appelé à l'intérieur du repère de bird() */
 function dress(x, r, L) {
+  if (L.tete === 'galette') { x.fillStyle = '#f6d36b'; x.beginPath(); x.moveTo(-r * .6, -r * .72); for (const [px, py] of [[-.55, -1.22], [-.32, -.95], [-.1, -1.3], [.12, -.95], [.35, -1.24], [.52, -.75]]) x.lineTo(r * px, r * py); x.fill(); x.fillStyle = '#e53950'; for (const px of [-.32, .12]) { x.beginPath(); x.arc(r * px, -r * .86, r * .07, 0, 7); x.fill(); } }
+  if (L.tete === 'sorciere') { x.fillStyle = '#2a2140'; x.beginPath(); x.ellipse(-r * .05, -r * .78, r * .95, r * .2, -.1, 0, 7); x.fill(); x.beginPath(); x.moveTo(-r * .55, -r * .82); x.lineTo(-r * .35, -r * 1.95); x.lineTo(r * .45, -r * .85); x.fill(); x.fillStyle = '#a55cff'; x.fillRect(-r * .5, -r * 1.02, r * .9, r * .14); }
+  if (L.tete === 'fleur') { x.fillStyle = '#ff9ad5'; for (let i = 0; i < 5; i++) { const a = i * 1.2566; x.beginPath(); x.arc(-r * .15 + Math.cos(a) * r * .22, -r * 1.02 + Math.sin(a) * r * .22, r * .17, 0, 7); x.fill(); } x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(-r * .15, -r * 1.02, r * .13, 0, 7); x.fill(); }
+  if (L.tete === 'bob') { x.fillStyle = '#7fd0e0'; x.beginPath(); x.ellipse(-r * .05, -r * .72, r * 1.02, r * .2, -.08, 0, 7); x.fill(); x.beginPath(); x.arc(-r * .05, -r * .72, r * .7, Math.PI, 0); x.fill(); x.fillStyle = '#fff'; x.fillRect(-r * .7, -r * .9, r * 1.3, r * .1); }
+  if (L.acc === 'masque') { x.fillStyle = '#a55cff'; x.beginPath(); x.ellipse(r * .42, -r * .2, r * .42, r * .24, 0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(r * .48, -r * .2, r * .14, 0, 7); x.fill(); x.fillStyle = '#1b1640'; x.beginPath(); x.arc(r * .52, -r * .2, r * .08, 0, 7); x.fill(); x.strokeStyle = '#ffd84a'; x.lineWidth = r * .08; x.beginPath(); x.moveTo(r * .1, -r * .35); x.quadraticCurveTo(-r * .1, -r * 1.1, r * .3, -r * 1.2); x.stroke(); }
+  if (L.acc === 'muguet') { x.strokeStyle = '#3fae5f'; x.lineWidth = r * .07; x.beginPath(); x.moveTo(r * .05, r * .75); x.quadraticCurveTo(r * .2, r * .2, r * .5, r * .05); x.stroke(); x.fillStyle = '#fff'; for (const [px, py] of [[.2, .45], [.32, .27], [.45, .12]]) { x.beginPath(); x.arc(r * px + r * .08, r * py + r * .08, r * .09, 0, 7); x.fill(); } }
+  if (L.acc === 'bouee') { x.lineWidth = r * .26; for (let i = 0; i < 8; i++) { x.strokeStyle = i % 2 ? '#fff' : '#ff4f5e'; x.beginPath(); x.ellipse(0, r * .55, r * 1.15, r * .38, 0, i * .785, (i + 1) * .785); x.stroke(); } }
+  if (L.acc === 'cartable') { x.fillStyle = '#b06a3a'; x.beginPath(); x.roundRect(-r * 1.35, -r * .45, r * .55, r * .8, r * .12); x.fill(); x.strokeStyle = '#6e3f1f'; x.lineWidth = r * .08; x.beginPath(); x.moveTo(-r * .85, -r * .35); x.lineTo(-r * .3, -r * .1); x.stroke(); }
   if (L.maillot === 'pois') { x.fillStyle = '#ff4f5e'; for (const [dx, dy] of [[.1, .25], [.42, .3], [.25, .58], [.55, .55]]) { x.beginPath(); x.arc(r * dx, r * dy, r * .08, 0, 7); x.fill(); } }
   if (L.tete === 'casque') { x.fillStyle = '#ff4f5e'; x.beginPath(); x.arc(-r * .05, -r * .15, r * .98, Math.PI * 1.1, Math.PI * 1.75); x.lineTo(-r * .05, -r * .15); x.fill(); x.fillStyle = '#fff'; x.fillRect(-r * .35, -r * 1.12, r * .12, r * .4); }
   if (L.tete === 'couronne') { x.fillStyle = '#ffd84a'; x.beginPath(); x.moveTo(-r * .55, -r * .78); for (const [px, py] of [[-.45, -1.35], [-.2, -1.0], [.05, -1.45], [.28, -1.0], [.5, -1.32], [.55, -.8]]) x.lineTo(r * px, r * py); x.fill(); x.fillStyle = '#ff5f8a'; x.beginPath(); x.arc(r * .05, -r * 1.05, r * .09, 0, 7); x.fill(); }
@@ -1353,7 +1388,7 @@ function dress(x, r, L) {
   if (L.acc === 'lunettes') { x.fillStyle = '#1b1640'; x.beginPath(); x.ellipse(r * .47, -r * .22, r * .3, r * .2, 0, 0, 7); x.fill(); x.fillStyle = '#8ea2ff99'; x.beginPath(); x.ellipse(r * .52, -r * .27, r * .14, r * .07, 0, 0, 7); x.fill(); x.strokeStyle = '#1b1640'; x.lineWidth = r * .08; x.beginPath(); x.moveTo(r * .18, -r * .25); x.lineTo(-r * .3, -r * .3); x.stroke(); }
   if (L.acc === 'echarpe') { x.strokeStyle = '#5ee0c0'; x.lineWidth = r * .22; x.lineCap = 'round'; x.beginPath(); x.arc(r * .05, r * .05, r * .7, Math.PI * .1, Math.PI * .75); x.stroke(); x.beginPath(); x.moveTo(-r * .45, r * .5); x.lineTo(-r * .85, r * .95); x.stroke(); }
 }
-const PLUMES = { or: ['#fff3b0', '#e0a800', '#fff8dc', '#8ea2ff'], cosmos: ['#c9a0ff', '#5a3ad0', '#efe6ff', '#ff9ad5'] };
+const PLUMES = { pastel: ['#ffe0ef', '#b8a6ff', '#fff7fb', '#8ee0d0'], or: ['#fff3b0', '#e0a800', '#fff8dc', '#8ea2ff'], cosmos: ['#c9a0ff', '#5a3ad0', '#efe6ff', '#ff9ad5'] };
 function piou(x, bx, by, r, ph, tilt, glow) { const L = look(); bird(x, bx, by, r, ph, tilt, glow, PLUMES[L.plumes] || undefined, L); }
 
 /* ---------- Surprises : boss final et événements ---------- */
@@ -1421,8 +1456,9 @@ function drawOverlay() {
 function paintAdventure() {
   refreshGM(); const g = GM, h = store.get('hist', []);
   const need0 = lvlNeed(g.lvl), need1 = lvlNeed(g.lvl + 1), pct = (g.xp - need0) / (need1 - need0) * 100;
-  const ring = n => { const C = 2 * Math.PI * 26, f = Math.min(n / GOAL, 1); return `<svg viewBox="0 0 64 64" class="ring"><circle cx="32" cy="32" r="26" fill="none" stroke="#ffffff22" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="${f >= 1 ? '#6ee7a8' : '#ffb347'}" stroke-width="8" stroke-linecap="${f > 0 ? 'round' : 'butt'}" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${n}/${GOAL}</text></svg>`; };
-  $('#advTop').innerHTML = `<div class="goal">${ring(g.week)}<div><b>${g.week >= GOAL ? 'Objectif de la semaine atteint' : `Objectif : ${GOAL} séances cette semaine`}</b><small>${g.streak ? `${g.streak} semaine${g.streak > 1 ? 's' : ''} d’affilée à l’objectif` : 'Atteins-le pour lancer ta série de semaines'}</small></div></div>
+  const ring = n => { const C = 2 * Math.PI * 26, f = Math.min(n / goal(), 1); return `<svg viewBox="0 0 64 64" class="ring"><circle cx="32" cy="32" r="26" fill="none" stroke="#ffffff22" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="${f >= 1 ? '#6ee7a8' : '#ffb347'}" stroke-width="8" stroke-linecap="${f > 0 ? 'round' : 'butt'}" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${n}/${goal()}</text></svg>`; };
+  const G = goal();
+  $('#advTop').innerHTML = `<div class="goal">${ring(g.week)}<div><b>${g.week >= G ? 'Objectif de la semaine atteint' : `Objectif : ${G} séance${G > 1 ? 's' : ''} cette semaine`}</b><small>${g.streak ? `${g.streak} semaine${g.streak > 1 ? 's' : ''} d’affilée à l’objectif` : 'Atteins-le pour lancer ta série de semaines'}</small></div></div>
     <div class="lvl"><b>Niveau ${g.lvl}</b><small>${g.xp - need0} / ${need1 - need0} XP vers le niveau ${g.lvl + 1}</small><div class="xpbar"><i style="width:${clamp(pct, 2, 100)}%"></i></div></div>`;
   // carte du voyage
   const P = f => [40 + 920 * f, 120 + 62 * Math.sin(f * Math.PI * 3)];
@@ -1432,18 +1468,21 @@ function paintAdventure() {
   $('#map').innerHTML = `<svg viewBox="0 0 1000 220" preserveAspectRatio="xMidYMid meet"><path d="${d}" fill="none" stroke="#ffffff30" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/><path d="${d}" fill="none" stroke="#ffb347" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="${g.inLap / LAP} 1"/>${dots}<circle cx="${mx}" cy="${my}" r="20" fill="#ffb347" stroke="#fff" stroke-width="4"/><circle cx="${mx + 7}" cy="${my - 5}" r="5" fill="#1b1640"/></svg>`;
   $('#mapTxt').innerHTML = `<b>${esc(STAGES[g.si][0])}${g.lap ? ` · tour ${g.lap + 1}` : ''}</b> · ${g.km.toFixed(1)} km au total<br><small>${nx ? `Encore ${(nx[1] - g.inLap).toFixed(1)} km jusqu’à ${esc(nx[0])} (nouveau décor : ${THEMES[nx[2]].name})` : `Encore ${(LAP - g.inLap).toFixed(1)} km pour boucler le tour`}</small>`;
   // quêtes
-  $('#quests').innerHTML = g.quests.map(s => `<li class="${s.done ? 'done' : ''}"><span>${s.done ? '✓ ' : ''}${esc(s.q.txt)}</span><span>${s.done ? '+100 XP' : `${Math.floor(s.v)}${s.q.unit} / ${s.q.goal}${s.q.unit}`}</span><i style="width:${clamp(s.v / s.q.goal * 100, 0, 100)}%"></i></li>`).join('');
-  // Avent
-  const dt = new Date(), dec = dt.getMonth() === 11;
-  $('#aventRow').classList.toggle('hide', !dec);
-  if (dec) {
-    const op = g.av.map(o => o.b), nb = op.length + 1, today = Math.min(dt.getDate(), 24);
-    $('#avent').innerHTML = Array.from({ length: 24 }, (_, i) => { const b = i + 1, o = op.includes(b); return `<span class="${o ? 'o' : b === nb && b <= today ? 'n' : b > today ? 'f' : ''}">${o ? '★' : b}</span>`; }).join('');
-    $('#aventTxt').textContent = nb <= today ? `Prochaine case : n° ${nb}. Défi à réussir pendant une séance : ${aventOf(nb)[0]}. +50 XP${nb === 1 ? ' et le bonnet de Noël' : nb === 8 ? ' et la guirlande' : ''}.` : nb > 24 ? 'Calendrier complet, bravo !' : `Toutes les cases jusqu’à aujourd’hui sont ouvertes. Reviens demain !`;
+  $('#quests').innerHTML = g.quests.map(s => `<li class="${s.done ? 'done' : ''}"><span>${s.done ? '✓ ' : ''}${esc(s.txt)}</span><span>${s.done ? '+100 XP' : `${Math.floor(s.v)}${s.q.unit} / ${s.gl}${s.q.unit}`}</span><i style="width:${clamp(s.v / s.gl * 100, 0, 100)}%"></i></li>`).join('');
+  // calendrier du mois
+  { const c = g.cal, day = new Date().getDate(), nb = c.opened.length + 1, op = new Map(c.opened.map(o => [o.b, o]));
+    const rewards = ITEMS.filter(it => it.cal && it.cal[0] === c.m);
+    $('#calLab').textContent = `${calTitle(c.m)} · ${c.opened.length}/${c.N} cases`;
+    $('#avent').style.gridTemplateColumns = `repeat(${Math.min(c.N, 8)},minmax(0,1fr))`;
+    $('#avent').innerHTML = Array.from({ length: c.N }, (_, i) => { const b = i + 1, o = op.get(b); return `<span class="${o ? 'o' : b === nb && c.openDay(b) <= day ? 'n' : c.openDay(b) > day ? 'f' : ''}" title="${o ? '' : 'dès le ' + c.openDay(b)}">${o ? (o.joker ? '☆' : '★') : b}</span>`; }).join('');
+    const rw = rewards.map(it => `${it.name} ${it.cal[1] === 'first' ? 'à la 1re case' : 'à la dernière case'}`).join(', ');
+    $('#aventTxt').textContent = nb > c.N ? `Calendrier complet, bravo ! Rendez-vous le 1er pour le suivant.` :
+      c.openDay(nb) > day ? `Prochaine case (n° ${nb}) le ${c.openDay(nb)} ${MOIS[c.m]}. À gagner ce mois-ci : ${rw}.` :
+      `Case n° ${nb} : ${defiOf(nb, c.m)[0]} (+50 XP).${c.fails ? ' Joker : la prochaine séance l’ouvre même si tu rates le défi.' : ''} À gagner ce mois-ci : ${rw}.`;
   }
   // collection
   const L = look();
-  $('#coll').innerHTML = ITEMS.map(it => { const u = unlocked(it), on = L[it.slot] === it.id; return `<button data-item="${it.id}" class="${on ? 'on' : ''}" ${u ? '' : 'disabled'}><canvas width="120" height="96"></canvas><span>${esc(it.name)}</span><small>${u ? (on ? 'Porté' : 'Mettre') : it.lvl ? 'Niveau ' + it.lvl : it.avent + ' case' + (it.avent > 1 ? 's' : '') + ' de l’Avent'}</small></button>`; }).join('');
+  $('#coll').innerHTML = ITEMS.map(it => { const u = unlocked(it), on = L[it.slot] === it.id; return `<button data-item="${it.id}" class="${on ? 'on' : ''}" ${u ? '' : 'disabled'}><canvas width="120" height="96"></canvas><span>${esc(it.name)}</span><small>${u ? (on ? 'Porté' : 'Mettre') : it.lvl ? 'Niveau ' + it.lvl : calTitle(it.cal[0]).replace('Calendrier de ', 'Calendrier de ')}</small></button>`; }).join('');
   $('#coll').querySelectorAll('button').forEach(b => { const it = ITEMS.find(i => i.id === b.dataset.item), c = b.querySelector('canvas'), x = c.getContext('2d'); const Lp = Object.assign({}, L, { [it.slot]: it.id }); bird(x, 58, 54, 24, 1, 0, false, PLUMES[Lp.plumes] || undefined, Lp); if (it.slot === 'trainee') { x.fillStyle = it.id === 'guirlande' ? '#5ee08a' : '#ff9ad5'; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(24 - i * 5, 60 + (i % 2) * 6, 3, 0, 7); x.fill(); } } });
   $('#decors').innerHTML = `<button data-decor="auto" class="${L.decor === 'auto' ? 'on' : ''}">Auto</button>` + STAGES.map((s, i) => { const u = i < g.reached; return `<button data-decor="${s[2]}" class="${L.decor === s[2] ? 'on' : ''}" ${u ? '' : 'disabled'} style="--a:${THEMES[s[2]].sky[0]};--b:${THEMES[s[2]].sky[2]}">${esc(THEMES[s[2]].name)}</button>`; }).join('');
   // km cumulés par semaine
@@ -1465,11 +1504,13 @@ document.addEventListener('click', e => {
 /* bilan de fin : ce que la séance a débloqué */
 function gainText(before, after) {
   const out = [`+${after.xp - before.xp} XP`];
-  if (after.lvl > before.lvl) { const its = ITEMS.filter(i => i.lvl > before.lvl && i.lvl <= after.lvl).map(i => i.name); out.push(`Niveau ${after.lvl} !${its.length ? ' Nouvelle tenue : ' + its.join(', ') : ''}`); }
+  if (after.lvl > before.lvl) out.push(`Niveau ${after.lvl} !`);
+  const its = ITEMS.filter(i => unlockedIn(after, i) && !unlockedIn(before, i)).map(i => i.name);
+  if (its.length) out.push('Nouvelle tenue : ' + its.join(', '));
   if (after.si !== before.si || after.lap !== before.lap) out.push(`Tu arrives à ${STAGES[after.si][0]} : nouveau décor ${THEMES[STAGES[after.si][2]].name}`);
   after.quests.forEach((s, i) => { if (s.done && !(before.quests[i] && before.quests[i].done)) out.push('Quête accomplie : ' + s.q.txt); });
-  if (after.av.length > before.av.length) out.push(`Case ${after.av[after.av.length - 1].b} de l’Avent ouverte${after.av.length === 1 ? ' : bonnet de Noël débloqué' : after.av.length === 8 ? ' : guirlande débloquée' : ''}`);
-  if (after.week >= GOAL && before.week < GOAL) out.push('Objectif de la semaine atteint !');
+  if (after.cal.opened.length > before.cal.opened.length) { const o = after.cal.opened[after.cal.opened.length - 1]; out.push(`Case ${o.b} du calendrier ouverte${o.joker ? ' (joker)' : ''}`); }
+  if (after.week >= goal() && before.week < goal()) out.push('Objectif de la semaine atteint !');
   return out;
 }
 
