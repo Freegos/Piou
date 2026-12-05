@@ -207,11 +207,34 @@ small.n{font-size:13px;color:var(--mute)}
 .pl.blank i{display:block;height:.55em;margin:.4em 0;border-radius:4px;background:#ffffff1f;width:80%}
 .pbar{height:4px;border-radius:2px;background:#ffffff1a;margin-top:10px;overflow:hidden}.pbar i{display:block;height:100%;width:calc(var(--pf,0)*100%);background:var(--honey)}
 #dash.withpoem .dmain{visibility:hidden}
+/* Apprentissage : panneau sur le tiers droit de l'écran d'ordinateur, bandeau compact en haut du téléphone */
+@media (min-width:900px) and (min-aspect-ratio:4/3){
+  #ride.study .poem{left:auto;right:max(3vw,12px);transform:none;top:186px;width:min(33vw,560px);max-height:calc(100% - 282px);display:flex;flex-direction:column}#ride.study .poem.geo{bottom:96px;max-height:none}
+  #ride.study .poem .pl{font-size:clamp(19px,1.7vw,26px)}
+  #ride.study .gmap{flex:1;height:auto;min-height:150px}
+  #ride.study #prof{width:calc(100% - min(33vw,560px) - 3*max(3vw,12px))}
+  #ride.study .live{right:calc(min(33vw,560px) + max(3vw,12px))}
+  #ride.study .bgauge{left:calc((100% - min(33vw,560px) - max(3vw,12px)) / 2);width:min(480px,50vw)}
+  #ride.study .toast{left:calc((100% - min(33vw,560px)) / 2)}
+  #ride.study #dash{padding-right:calc(min(33vw,560px) + 2*max(3vw,12px) + 10px)}
+  #ride.study #dash.withpoem .dmain{visibility:visible}
+  #ride.study .dval{font-size:clamp(80px,12vw,170px)}
+}
+@media (max-width:899px),(max-aspect-ratio:4/3){
+  #ride.study .poem{top:146px;max-height:40vh;padding:10px 14px 12px}
+  #ride.study .poem .pl{font-size:18px;line-height:1.25}
+  #ride.study .phead b{font-size:17px}#ride.study .plab{margin:4px 0;font-size:14px}
+  #ride.study .gmap{height:clamp(110px,17vh,170px)}#ride.study .geo .gq{font-size:21px}#ride.study .ga{font-size:22px;margin-top:6px}
+  #ride.study #dash{padding-top:calc(40vh + 156px);padding-bottom:140px;gap:6px}
+  #ride.study #dash.withpoem .dmain{visibility:visible}
+  #ride.study .dval{font-size:clamp(54px,15vw,84px)}#ride.study #dblk{display:none}#ride.study .dside{margin-top:6px!important}
+  #ride.study #dprof{height:56px}
+}
 .geo .gq{margin:2px 0 8px;font-family:Fredoka,sans-serif;font-size:clamp(22px,3.2vw,30px);font-weight:600;line-height:1.15}
 .gmap{height:clamp(170px,30vh,300px);border-radius:12px;background:#0b2246;overflow:hidden}.gmap svg{width:100%;height:100%;display:block;transition:none}
 .gmap path{fill:#33407e;stroke:#0b2246;stroke-width:.4;vector-effect:non-scaling-stroke}.gmap path.hi{fill:#ffb347;stroke:#fff;stroke-width:2}
 .ga{margin:10px 0 0;font-family:Fredoka,sans-serif;font-size:clamp(24px,3.6vw,34px);font-weight:600;color:#7a7fb8;min-height:1.2em}.ga.on{color:#ffe2b8}
-.bgauge{position:absolute;left:50%;transform:translateX(-50%);bottom:186px;width:min(520px,84vw);height:18px;border-radius:9px;background:#00000055}
+.bgauge{position:absolute;left:50%;transform:translateX(-50%);bottom:214px;width:min(520px,84vw);height:18px;border-radius:9px;background:#00000055}
 .bgauge i{position:absolute;top:0;bottom:0;border-radius:9px;border:2px solid #6ee7a8;background:#6ee7a855}
 .bgauge b{position:absolute;top:-7px;width:6px;height:32px;border-radius:3px;background:var(--honey);transform:translateX(-3px);transition:left .4s}
 @media (max-height:520px){.poem{top:70px;max-height:calc(100% - 200px)}.bgauge{bottom:120px}}
@@ -221,8 +244,8 @@ small.n{font-size:13px;color:var(--mute)}
 .blk small{display:block;font:500 14px system-ui,sans-serif;opacity:.85}
 .clock{text-align:right;font-family:Fredoka,sans-serif;font-size:clamp(28px,6vw,44px);font-weight:600;text-shadow:0 2px 8px #000a;white-space:nowrap}
 .clock small{display:block;font:600 16px Fredoka,sans-serif;color:var(--honey)}
-#prof{position:absolute;left:max(3vw,12px);width:calc(100% - 2*max(3vw,12px));height:26px;bottom:146px;border-radius:8px;opacity:.9}
-@media (max-height:520px){#prof{bottom:112px;height:16px}.live{bottom:68px;font-size:22px}}
+#prof{position:absolute;left:max(3vw,12px);width:calc(100% - 2*max(3vw,12px));height:64px;bottom:138px;border-radius:10px}
+@media (max-height:520px){#prof{bottom:108px;height:42px}.live{bottom:68px;font-size:22px}}
 .live{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;gap:22px;font-family:Fredoka,sans-serif;font-size:clamp(22px,4.6vw,32px);font-weight:600;text-shadow:0 2px 8px #000a;white-space:nowrap}
 .live small{font-size:.55em;opacity:.8;margin-left:2px}
 .bar{position:absolute;left:0;right:0;bottom:0;padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:space-between;align-items:center;background:linear-gradient(#0000,#0009)}
@@ -239,7 +262,7 @@ small.n{font-size:13px;color:var(--mute)}
 .over{position:absolute;inset:0;background:#0b1030d9;backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
 .over .box{width:min(460px,100%);display:grid;gap:12px;text-align:center}
 .pmode{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center;font-size:14px;color:var(--mute)}.pmode button{padding:0 6px;font-size:14px}.pmode button[aria-pressed=true]{background:var(--honey);color:#2a1b05}
-#hMode{font-size:13px}
+#hMode{font-size:13px;white-space:nowrap}
 .over h2{font-size:clamp(36px,8vw,52px)}
 .over p{margin:0;color:var(--mute)}
 .over .big{font-size:20px;min-height:60px}
@@ -450,7 +473,7 @@ function applyResistance(force) {
   const simBytes = pct => { const g = Math.round(pct * 100); return [0x11, 0, 0, g & 255, (g >> 8) & 255, 40, 51]; };
   if (!ride || ride.paused || ride.done) { key = 'rest'; bytes = simBytes(-2); }
   else if ((ride.ctrl === 'cad' || ride.test) && !ride.ergRel) { const w = Math.round(targetAt(ride.t).f * ride.ftp / 5) * 5; key = 'e' + w; bytes = [0x05, w & 255, (w >> 8) & 255]; }
-  else { let g = gearGrade(ride.gear); if (ride.mode === 'jeu' && gameAt(ride) === 'col') g += colGrade(targetAt(ride.t).f); if (ride.ev && ride.ev.k === 'vent') g -= 1.5; g = Math.round(g * 2) / 2; key = 'g' + g; bytes = simBytes(g); }
+  else { let g = gearGrade(ride.gear); if (ride.mode === 'jeu' && gameAt(ride) === 'col') g += colGrade(targetAt(ride.t).f); if (ride.mode === 'balade' && W3 && W3.on) g += clamp(gradeAt((ride.dist || 0) + 10), -4, 8) * .6; if (ride.ev && ride.ev.k === 'vent') g -= 1.5; g = Math.round(g * 2) / 2; key = 'g' + g; bytes = simBytes(g); }
   if (key !== ble.lastKey || force) { ble.lastKey = key; write(bytes); }
 }
 
@@ -809,7 +832,7 @@ function particles(x, dt, bx, by) {
 }
 function drawGame() {
   const c = $('#game'), [x, W, H] = fit(c), r = ride, dt = 1 / 60;
-  const ground = H - (H < 520 ? 128 : 168), top = 74, prog = clamp(r.t / r.total, 0, 1);
+  const ground = H - (H < 520 ? 156 : 212), top = 74, prog = clamp(r.t / r.total, 0, 1);
   const pow = r.ctrl === 'pow', [lo, hi] = rangeOf(r);
   const yOf = v => ground - 14 - clamp((v - lo) / (hi - lo), 0, 1) * (ground - 14 - top);
   const sp = SPEED[r.speed] || SPEED.calme, G = r.G || 4;
@@ -895,6 +918,35 @@ function drawCorde(x, W, H, ground, dt) {
   particles(x, dt, lx, cy);
   if (effects.flash > 0) { x.fillStyle = `rgba(255,80,120,${effects.flash * .35})`; x.fillRect(0, 0, W, H); effects.flash = Math.max(0, effects.flash - dt * 2.5); }
 }
+/* Bandeau « à venir » : les 10 prochaines minutes en grand, hauteur = intensité, nom et délai de chaque bloc ;
+   en dessous, toute la séance en miniature. */
+function drawAhead(c) {
+  const [x, W, H] = fit(c), r = ride; x.clearRect(0, 0, W, H);
+  const HM = H > 50 ? 7 : 5, H1 = H - HM - 3, win = Math.min(600, r.total), t0 = clamp(r.t - win * .08, 0, Math.max(0, r.total - win)), sx = W / win;
+  let lo = 9, hi = 0; for (const s of r.segs) { lo = Math.min(lo, s.p0, s.p1); hi = Math.max(hi, s.p0, s.p1); } // échelle propre à la séance : les écarts sautent aux yeux
+  lo = (lo - .08) * (r.adj || 1); hi = Math.max(hi * (r.adj || 1), lo + .3);
+  const hOf = f => H1 * (.1 + .9 * clamp((f - lo) / (hi - lo), 0, 1) ** 1.5), X = t => (t - t0) * sx;
+  x.fillStyle = '#0b1030b0'; x.beginPath(); x.roundRect(0, 0, W, H1, 8); x.fill();
+  x.save(); x.beginPath(); x.roundRect(0, 0, W, H1, 8); x.clip();
+  for (const s of r.segs) {
+    if (s.t0 > t0 + win || s.t0 + s.dur < t0) continue;
+    const st = Math.max(1, s.dur / 40);
+    for (let t = 0; t < s.dur; t += st) { const f = lerp(s.p0, s.p1, t / s.dur) * (r.adj || 1), h = hOf(f); x.fillStyle = zoneCol(f); x.globalAlpha = s.t0 + t + st < r.t ? .35 : .92; x.fillRect(X(s.t0 + t), H1 - h, st * sx + .7, h); }
+  }
+  x.globalAlpha = 1; x.font = `600 ${H > 50 ? 12 : 10}px system-ui,sans-serif`; x.textBaseline = 'top';
+  for (const s of r.segs) {
+    const a = Math.max(X(s.t0), X(r.t) + 4), b = X(s.t0 + s.dur); if (b - a < 46 || a > W) continue;
+    const f = Math.max(s.p0, s.p1) * (r.adj || 1), top = H1 - hOf(f), dt = s.t0 - r.t;
+    const lab = s.name + (dt > 0 ? ' · ' + mmss(dt) : ''), y = top > 16 ? top - 14 : top + 3;
+    x.fillStyle = top > 16 ? '#fff' : '#1a1430'; x.fillText(lab.length * 6.5 > b - a - 6 ? s.name : lab, a + 4, Math.max(2, y), b - a - 6);
+  }
+  x.fillStyle = '#fff'; x.fillRect(X(r.t) - 1, 0, 3, H1); x.restore();
+  // miniature de toute la séance
+  const sy = H - HM, sw = W / r.total; x.fillStyle = '#ffffff22'; x.fillRect(0, sy, W, HM);
+  for (const s of r.segs) { x.fillStyle = zoneCol(Math.max(s.p0, s.p1)); x.globalAlpha = .8; x.fillRect(s.t0 * sw, sy, s.dur * sw + .5, HM); }
+  x.globalAlpha = 1; x.fillStyle = '#0b1030aa'; x.fillRect(0, sy, r.t * sw, HM);
+  x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(t0 * sw, sy - .5, win * sw, HM + 1);
+}
 function drawProfile(c, big) {
   const [x, W, H] = fit(c), r = ride; x.clearRect(0, 0, W, H);
   const mx = 1.4, sx = W / r.total;
@@ -917,7 +969,7 @@ function paintHud() {
     $('#bmark').style.left = pc(r.val ?? lo) + '%';
   }
   paintPoem(r); paintGeo(r);
-  $('#hlive').innerHTML = r.mode === 'balade' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${(((W3 && W3.v) || 0) * 3.6).toFixed(1)}<small>km/h</small></span><span>${((r.dist || 0) / 1000).toFixed(2)}<small>km</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : r.mode === 'jeu' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${Math.round(r.cad || 0)}<small>rpm</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : '';
+  $('#hlive').innerHTML = r.mode === 'balade' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${(((W3 && W3.v) || 0) * 3.6).toFixed(1)}<small>km/h</small></span><span>${((r.dist || 0) / 1000).toFixed(2)}<small>km</small></span><span>${W3 && W3.on ? Math.round(gradeAt((r.dist || 0) + 10)) : 0}<small>%</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : r.mode === 'jeu' ? `<span>${Math.round(r.pw || 0)}<small>W</small></span><span>${Math.round(r.cad || 0)}<small>rpm</small></span>${r.hr ? `<span>${Math.round(r.hr)}<small>♥</small></span>` : ''}` : '';
   if (r.mode === 'neutre') {
     const pow = r.ctrl === 'pow', v = pow ? (r.pw || 0) : r.ctrl === 'hr' ? (r.hr || 0) : (r.cad || 0);
     $('#dblk').textContent = nx ? 'Ensuite : ' + nx.name : 'Dernier bloc';
@@ -933,7 +985,7 @@ function paintHud() {
     $('#dblkt').innerHTML = mmss(blkLeft) + '<small>fin du bloc</small>';
     $('#davg').innerHTML = Math.round(avg) + ' W<small>moyenne</small>';
     drawProfile($('#dprof'), true);
-  } else drawProfile($('#prof'), false);
+  } else drawAhead($('#prof'));
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1586,8 +1638,8 @@ function drawOverlay() {
     const left = Math.ceil(r.ev.end - r.t), e = EVENTS[r.ev.k];
     const txt = r.ev.k === 'filante' ? (r.ev.ok ? 'Étoile filante attrapée !' : `Étoile filante : ${Math.round(r.ev.hold)}/6 s au-dessus de ${Math.round(r.ev.ref)}${r.ctrl === 'cad' ? ' rpm' : ' W'}`) : e.name;
     x.font = '600 15px system-ui'; const tw = x.measureText(txt).width + 70;
-    x.fillStyle = '#000a'; x.beginPath(); x.roundRect(W / 2 - tw / 2, H - 236, tw, 34, 17); x.fill();
-    x.fillStyle = '#ffe08a'; x.textAlign = 'center'; x.fillText(`★ ${txt} · ${left} s`, W / 2, H - 213);
+    x.fillStyle = '#000a'; x.beginPath(); x.roundRect(W / 2 - tw / 2, H - 262, tw, 34, 17); x.fill();
+    x.fillStyle = '#ffe08a'; x.textAlign = 'center'; x.fillText(`★ ${txt} · ${left} s`, W / 2, H - 239);
     if (r.ev.k === 'filante' && !r.ev.ok) { const p = ((now * .6) % 1); x.strokeStyle = '#fff'; x.lineWidth = 3; x.globalAlpha = 1 - p; x.beginPath(); x.moveTo(W * (1 - p * .8), 90 + p * 120); x.lineTo(W * (1 - p * .8) + 70, 90 + p * 120 - 28); x.stroke(); x.globalAlpha = 1; }
     if (r.ev.k === 'vent') { x.strokeStyle = '#ffffff55'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { const yy = 140 + i * 60, xx = W - ((now * 420 + i * 137) % (W + 120)); x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + 60, yy); x.stroke(); } }
   }
@@ -2271,7 +2323,7 @@ function poemStep(r, dt, hard) {
 function paintPoem(r) {
   const box = $('#poem'); if (!box) return;
   const on = !!(r && r.poem && !r.done); box.classList.toggle('hide', !on);
-  $('#dash').classList.toggle('withpoem', on || !!(r && r.geo && !r.done));
+  $('#dash').classList.toggle('withpoem', on || !!(r && r.geo && !r.done)); $('#ride').classList.toggle('study', on || !!(r && r.geo && !r.done));
   if (!on) return;
   const ps = r.ps;
   if (!ps || ps.idle || !ps.job) { if (ps && ps.dirty !== 'idle') { box.innerHTML = '<p class="plab">Tout est su ou révisé pour aujourd’hui. Bravo ! Profite de la route.</p>'; ps.dirty = 'idle'; } return; }
@@ -2324,7 +2376,21 @@ function vnoise(x, z) {
 const fbm = (x, z) => vnoise(x, z) * .55 + vnoise(x * 2.03 + 7, z * 2.03 + 3) * .28 + vnoise(x * 4.1 + 1, z * 4.1 + 9) * .17;
 const sstep = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const pathX = z => 16 * Math.sin(z / 90) + 7 * Math.sin(z / 31 + 1);
-const pathY = z => 7 + 4 * Math.sin(z / 160) + 2.5 * Math.sin(z / 57 + 2) + Math.sin(z / 23);
+/* Le relief du chemin suit la séance : on monte pendant les efforts, on redescend en récup.
+   Le profil est tracé mètre par mètre devant le cycliste, puis figé (les tronçons restent cohérents). */
+const PROF = { h: [7], g: 0, bio: new Map(), plan: null, reset(plan) { this.h = [7]; this.g = 0; this.bio = new Map(); this.plan = plan; } };
+const gradeFor = f => f < .6 ? -2.5 : f < .78 ? 1 : f < .9 ? 2.5 : f < 1.02 ? 4 : 6;
+function extendProf(toZ) {
+  const H = PROF.h;
+  while (H.length - 1 < toZ + 2) {
+    const z = H.length - 1, y = H[z];
+    let gT = gradeFor(PROF.plan ? PROF.plan(z) : .7) + Math.sin(z / 47) * .9 + Math.sin(z / 13) * .3;
+    if (y > 160) gT = Math.min(gT, 0); if (y < 4) gT = Math.max(gT, .3);
+    PROF.g += (gT - PROF.g) * .04; H.push(y + PROF.g / 100);
+  }
+}
+const pathY = z => { if (z <= 0) return PROF.h[0]; if (z > PROF.h.length - 2) extendProf(z); const i = Math.floor(z); return lerp(PROF.h[i], PROF.h[i + 1], z - i); };
+const gradeAt = z => (pathY(z + 6) - pathY(z - 6)) / 12 * 100;
 const BIOMES = [
   { k: 'cote', name: 'Côte de granit rose', place: 'Ploumanac’h' },
   { k: 'lande', name: 'Landes et ajoncs', place: 'Cap Fréhel' },
@@ -2334,8 +2400,16 @@ const BIOMES = [
   { k: 'carnac', name: 'Alignements de menhirs', place: 'Carnac' },
   { k: 'bocage', name: 'Bocage et chemins creux', place: 'Huelgoat' },
 ];
-const biomeAt = z => { const seg = Math.floor(z / 300); return seg <= 0 ? BIOMES[2] : BIOMES[Math.floor(hash(seg, 77) * BIOMES.length)]; };
-const coastX = z => { const k = biomeAt(z).k; return pathX(z) - ({ plage: 30, falaise: 8, village: 16, cote: 11 }[k] || 12) - 5 * (Math.sin(z / 61) + 1); };
+function biomeAt(z) {
+  const seg = Math.floor(z / 300); let b = PROF.bio.get(seg);
+  if (!b) {
+    b = seg <= 0 ? BIOMES[2] : BIOMES[Math.floor(hash(seg, 77) * BIOMES.length)];
+    if ((b.k === 'plage' || b.k === 'village') && pathY(Math.max(0, seg * 300)) > 25) b = BIOMES[hash(seg, 5) < .5 ? 1 : 6]; // en altitude : landes ou bocage
+    PROF.bio.set(seg, b);
+  }
+  return b;
+}
+const coastX = z => { const k = biomeAt(z).k; return pathX(z) - ({ plage: 30, falaise: 8, village: 16, cote: 11 }[k] || 12) - 5 * (Math.sin(z / 61) + 1) - Math.max(0, pathY(z) - 12) * .35; };
 function heightAt(x, z) {
   const px = pathX(z), py = pathY(z), k = biomeAt(z).k, cx = coastX(z), d = x - cx;
   if (Math.abs(x - px) < 2.2) return py;
@@ -2343,7 +2417,7 @@ function heightAt(x, z) {
   if (x < px) {
     if (d < 0) return -1.2 - Math.min(1, -d / 30) * 9 - fbm(x / 18, z / 18) * 2.5 + (k === 'cote' ? Math.max(0, fbm(x / 6, z / 6) - .62) * 14 : 0);
     if (k === 'plage' || k === 'village') { const t = d / Math.max(1, px - 2.2 - cx); h = lerp(.25, py, sstep(t * 1.15)) + (fbm(x / 7, z / 7) - .5) * .8 * t; }
-    else h = lerp(-1.2, py - 1.2 + (fbm(x / 9, z / 9) - .5) * 3, sstep(d / (k === 'falaise' ? 1.6 : 3.2)));
+    else h = lerp(-1.2, py - 1.2 + (fbm(x / 9, z / 9) - .5) * 3, sstep(d / Math.max(k === 'falaise' ? 1.6 : 3.2, py * (k === 'falaise' ? .12 : .25))));
     const dp = px - x; if (dp < 6) h = lerp(py, h, sstep((dp - 2.2) / 3.8));
     return h;
   }
@@ -2404,9 +2478,18 @@ function groundColor(x, z, h, slope) {
 function buildChunk(ci) {
   const P = protos(), z0 = ci * CH, nx = (XMAX - XMIN) / STEP + 1, nz = CH / STEP + 1;
   const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), c = new THREE.Color();
+  // altitudes calculées une seule fois, avec une bordure pour les normales et le décor
+  const GX = nx + 2, GZ = nz + 2, gx0 = XMIN - STEP, gz0 = z0 - STEP, HG = new Float32Array(GX * GZ);
+  for (let iz = 0; iz < GZ; iz++) for (let ix = 0; ix < GX; ix++) HG[iz * GX + ix] = heightAt(gx0 + ix * STEP, gz0 + iz * STEP);
+  const hg = (ix, iz) => HG[(iz + 1) * GX + ix + 1];
+  const gy = (x, z) => {
+    const fx = (x - gx0) / STEP, fz = (z - gz0) / STEP; if (fx < 0 || fz < 0 || fx >= GX - 1 || fz >= GZ - 1) return heightAt(x, z);
+    const ix = fx | 0, iz = fz | 0, tx = fx - ix, tz = fz - iz, k = iz * GX + ix;
+    return lerp(lerp(HG[k], HG[k + 1], tx), lerp(HG[k + GX], HG[k + GX + 1], tx), tz);
+  };
   for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
-    const x = XMIN + ix * STEP, z = z0 + iz * STEP, h = heightAt(x, z), i = (iz * nx + ix) * 3;
-    const hx = heightAt(x + STEP, z) - heightAt(x - STEP, z), hz = heightAt(x, z + STEP) - heightAt(x, z - STEP);
+    const x = XMIN + ix * STEP, z = z0 + iz * STEP, h = hg(ix, iz), i = (iz * nx + ix) * 3;
+    const hx = hg(ix + 1, iz) - hg(ix - 1, iz), hz = hg(ix, iz + 1) - hg(ix, iz - 1);
     const nX = -hx / (2 * STEP), nZ = -hz / (2 * STEP), L = Math.hypot(nX, 1, nZ), slope = Math.hypot(hx, hz) / (2 * STEP);
     pos[i] = x; pos[i + 1] = h; pos[i + 2] = z; nor[i] = nX / L; nor[i + 1] = 1 / L; nor[i + 2] = nZ / L;
     c.setHex(groundColor(x, z, h, slope)); const v = .9 + vnoise(x * .9, z * .9) * .2;
@@ -2426,9 +2509,9 @@ function buildChunk(ci) {
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setAttribute('normal', new THREE.Float32BufferAttribute(rn, 3)); rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rg.setIndex(ri);
   const road = new THREE.Mesh(rg, W3.mat); road.receiveShadow = true; group.add(road);
   // décor
-  const B = Bag(), gy = (x, z) => heightAt(x, z);
+  const B = Bag();
   const free = (x, z, m = 4.5) => Math.abs(x - pathX(z)) > m && x - coastX(z) > 3;
-  const slopeAt = (x, z) => Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2;
+  const slopeAt = (x, z) => Math.hypot(gy(x + 1, z) - gy(x - 1, z), gy(x, z + 1) - gy(x, z - 1)) / 2;
   const pine = (x, z, s) => { const y = gy(x, z); B.add(P.cyl, x, y + 1.2 * s, z, .35 * s, 2.4 * s, .35 * s, 0, WC.trunk); for (let i = 0; i < 3; i++) B.add(P.cone, x, y + (2.2 + i * 1.3) * s, z, (3 - i * .7) * s, 2.4 * s, (3 - i * .7) * s, hash(x, i) * 3, WC.pine, .15); };
   const tree = (x, z, s) => { const y = gy(x, z); B.add(P.cyl, x, y + 1.3 * s, z, .4 * s, 2.6 * s, .4 * s, 0, WC.trunk); B.add(P.ico1, x, y + 3.4 * s, z, 3.6 * s, 3 * s, 3.6 * s, hash(z, x) * 6, hash(x, z) < .5 ? WC.leaf : WC.leaf2, .2); B.add(P.ico, x + .9 * s, y + 4.2 * s, z - .4 * s, 2.2 * s, 2 * s, 2.2 * s, 1, WC.leaf2, .2); };
   const bush = (x, z, s, hex) => B.add(P.ico1, x, gy(x, z) + .35 * s, z, 1.4 * s, .9 * s, 1.4 * s, hash(x, z) * 6, hex, .2);
@@ -2533,9 +2616,27 @@ async function worldStart() {
   await loadThree();
   if (W3 && W3.hq !== (prefs.q3d === 'belle')) { for (const [, g] of W3.chunks) W3.scene.remove(g); W3.renderer.dispose(); W3 = null; }
   if (!W3) W3 = worldBuild();
+  if (ride && W3.rid !== ride.started) { // nouvelle séance : nouveau relief, tracé d'après le programme
+    for (const [, g] of W3.chunks) { W3.scene.remove(g); g.traverse(o => o.geometry && o.geometry.dispose()); } W3.chunks.clear();
+    W3.rid = ride.started; W3.v = 0; W3.place = '';
+    const r = ride; PROF.reset(z => { if (!r.segs || !r.total) return .7; const t = r.t + (z - (r.dist || 0) - 10) / Math.max(W3.v, 5); return targetAt(clamp(t, 0, r.total - 1)).f / (r.adj || 1); });
+  }
   W3.on = true; worldResize();
 }
 function worldStop() { if (W3) W3.on = false; }
+/* Qualité automatique : si l'image rame, on allège par paliers (définition, ombres, distance de vue). */
+function worldPerf(dt) {
+  const q = W3.perf || (W3.perf = { t: 0, n: 0, lvl: 0, wait: 8 });
+  q.t += dt; q.n++; if (q.t < 4) return;
+  const fps = q.lastFps = q.n / q.t, busy = (q.b || 0) > 6; q.t = 0; q.n = 0; q.b = 0; // fenêtre où l'on a construit beaucoup de terrain : pas représentative
+  if (q.wait > 0 || busy) { q.wait -= 4; return; }
+  if (fps >= 40 || q.lvl >= 3) return;
+  q.lvl++; q.wait = 4;
+  if (q.lvl === 1) W3.renderer.setPixelRatio(1);
+  if (q.lvl === 2 && W3.hq) { W3.renderer.shadowMap.enabled = false; W3.sun.castShadow = false; W3.mat.needsUpdate = W3.mat2.needsUpdate = true; W3.water.material.needsUpdate = true; }
+  if (q.lvl === 3) { W3.renderer.setPixelRatio(.75); W3.camera.far = 260; W3.scene.fog.far = 240; W3.sky.scale.setScalar(.6); }
+  worldResize(); if (q.lvl >= 2) toast('3D allégée pour rester fluide');
+}
 function worldResize() {
   if (!W3) return; const cv = $('#world'), w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return; W3.renderer.setSize(w, h, false); W3.camera.aspect = w / h; W3.camera.fov = w < h ? 80 : 60; W3.camera.updateProjectionMatrix();
@@ -2543,16 +2644,17 @@ function worldResize() {
 const tmpC = () => new THREE.Color();
 function worldFrame(dt, r) {
   if (!W3 || !W3.on) return;
-  const target = r.paused || r.cd > 0 ? 0 : speedFor(r.pw || 0, 0);
+  worldPerf(dt);
+  const target = r.paused || r.cd > 0 ? 0 : speedFor(r.pw || 0, clamp(gradeAt(r.dist + 10), -6, 10));
   W3.v += (target - W3.v) * Math.min(1, dt * 1.5);
   r.dist = (r.dist || 0) + W3.v * dt; const z = r.dist + 10;
   const ci0 = Math.floor(z / CH) - 1, ci1 = ci0 + AHEAD + 1;
   let built = 0;
-  for (let ci = ci0; ci <= ci1; ci++) if (!W3.chunks.has(ci) && built < 1) { const g = buildChunk(ci); W3.scene.add(g); W3.chunks.set(ci, g); built++; }
+  for (let ci = ci0; ci <= ci1; ci++) if (!W3.chunks.has(ci) && built < 1) { const g = buildChunk(ci); W3.scene.add(g); W3.chunks.set(ci, g); built++; if (W3.perf) W3.perf.b = (W3.perf.b || 0) + 1; }
   for (const [ci, g] of W3.chunks) if (ci < ci0 - 1 || ci > ci1 + 1) { W3.scene.remove(g); g.traverse(o => o.geometry && o.geometry.dispose()); W3.chunks.delete(ci); }
   // caméra à hauteur d'yeux de cycliste, légère inclinaison dans les virages
   const now = performance.now() / 1000, bob = Math.sin(now * Math.max(r.cad || 0, 1) / 60 * Math.PI * 2) * .035 * Math.min(W3.v / 6, 1);
-  const px = pathX(z), py = lerp(pathY(z), pathY(z + 1), z % 1), cam = W3.camera;
+  const px = pathX(z), py = pathY(z), cam = W3.camera;
   cam.position.set(px, py + 1.75 + bob, z);
   cam.up.set(-(pathX(z + 6) - 2 * px + pathX(z - 6)) * .02, 1, 0);
   cam.lookAt(pathX(z + 14) - 3, pathY(z + 14) + 1.2, z + 14);
@@ -2568,8 +2670,8 @@ function worldFrame(dt, r) {
   W3.sky.position.copy(cam.position);
   W3.water.position.set(px, -.25, z + 150); W3.nmap.offset.set(now * .006, now * .011);
   W3.water.material.color.setHex(0x1d6e98).lerp(tmpC().setHex(0x9a6a6a), prog * .3);
-  W3.clouds.position.set(px, 0, z - 160 + (now * 1.2) % 60);
-  for (const g of W3.gulls) { g.a += dt * g.s; const gx = coastX(z + 40) - 10 + Math.cos(g.a) * g.r, gz = z + 45 + Math.sin(g.a) * g.r; g.m.position.set(gx, g.h + Math.sin(now * 1.3 + g.r) * 1.5, gz); g.m.rotation.y = -g.a; g.m.scale.y = 1.3 * (.4 + Math.abs(Math.sin(now * 6 + g.r)) * .9); }
+  W3.clouds.position.set(px, py * .6, z - 160 + (now * 1.2) % 60);
+  for (const g of W3.gulls) { g.a += dt * g.s; const gx = coastX(z + 40) - 10 + Math.cos(g.a) * g.r, gz = z + 45 + Math.sin(g.a) * g.r; g.m.position.set(gx, py * .7 + g.h + Math.sin(now * 1.3 + g.r) * 1.5, gz); g.m.rotation.y = -g.a; g.m.scale.y = 1.3 * (.4 + Math.abs(Math.sin(now * 6 + g.r)) * .9); }
   const bio = biomeAt(z + 60);
   if (bio.place !== W3.place) { if (W3.place) toast(`Vers ${bio.place} · ${bio.name}`); W3.place = bio.place; }
   W3.renderer.render(W3.scene, cam);
@@ -2658,7 +2760,7 @@ function geoView(it) {
 function paintGeo(r) {
   const box = $('#geoBox'); if (!box) return;
   const on = !!(r && r.geo && !r.done); box.classList.toggle('hide', !on);
-  if (on) $('#dash').classList.add('withpoem');
+  if (on) { $('#dash').classList.add('withpoem'); $('#ride').classList.add('study'); }
   if (!on) return;
   if (!GEO) { $('#gq').textContent = r.geoErr ? 'Les cartes ne se chargent pas ici : ouvre Piou depuis son adresse GitHub.' : 'Chargement des cartes…'; return; }
   const gs = r.gs; if (!gs) return;
@@ -2742,7 +2844,7 @@ refreshGM();
 show('home');
 if (tok()) setTimeout(() => doSync(false), 800);
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
-if (location.search.includes('test')) window.piou = { geoDurs, loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
+if (location.search.includes('test')) window.piou = { PROF, gradeAt, buildChunk, geoDurs, loadGeo, get GEO() { return GEO; }, get W3() { return W3; }, POEMS, pget, poemStep, doSync, mergeData, gami, refreshGM, bossIdx, fitFile, connectHR, cutTime, buildSession, PROGS, rDown, rUp, sim, get ride() { return ride; }, targetAt, addFive, pause, finish };
 }
 </script>
 </body>
