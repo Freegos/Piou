@@ -2596,6 +2596,7 @@ $('#favSave').addEventListener('click', () => {
 });
 
 window.addEventListener('resize', worldResize);
+if (/\bOPR\/|Opera|OPT\//.test(navigator.userAgent)) setTimeout(() => say('Tu utilises Opera : le Bluetooth y marche moins bien que dans Chrome. Si une montre ou le Kickr n’apparaît pas, ouvre Piou dans Chrome.', true), 300);
 refreshGM();
 show('home');
 if (tok()) setTimeout(() => doSync(false), 800);
