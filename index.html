@@ -41,6 +41,8 @@ button:disabled{opacity:.45;cursor:default}
 .card{background:var(--bg2);border-radius:20px;padding:16px;display:grid;gap:12px}
 .chead{display:flex;justify-content:space-between;align-items:center;gap:10px}.chead b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
 button.smb{min-height:40px;padding:0 12px;font-size:14px;flex:none;white-space:nowrap}
+.tonight{display:grid;gap:10px}.tmin{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center}.tmin span{font-weight:600;color:var(--mute);padding-right:4px}.tmin button{min-height:44px;padding:0 6px}.tmin button[aria-pressed=true]{background:var(--honey);color:#2a1b05;border-color:var(--honey)}
+.tprop{background:var(--bg2);border:2px solid var(--honey);border-radius:20px;padding:14px 16px;display:grid;gap:4px}.tprop small{font-size:13px;font-weight:600;color:var(--honey)}.tprop b{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;line-height:1.2}.tprop span{font-size:14px;color:var(--mute)}.tprop .acts{display:flex;gap:8px;margin-top:8px}.tprop .acts button{flex:1;min-height:44px}.tprop .acts .primary{flex:2}.more{display:grid;gap:12px}
 .replay{width:100%;text-align:left;background:var(--honey);color:#2a1b05;border-radius:20px;padding:16px 18px;display:grid;gap:2px;min-height:auto}
 .replay small{font-size:13px;font-weight:600}.replay b{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600}.replay span{font-size:13px}
 .favs{display:grid;gap:8px}.fav{display:flex;gap:6px}.fav .go{flex:1;text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:10px 14px;display:grid;gap:2px;min-height:auto}
@@ -128,6 +130,8 @@ small.n{font-size:13px;color:var(--mute)}
     <div id="resumeBox" class="banner hide"><span id="resumeTxt"></span><span><button id="resumeGo" class="primary">Reprendre</button> <button id="resumeDrop" class="ghost">Oublier</button></span></div>
     <p id="msg" class="msg">Chrome sur PC ou Android. Ferme Zwift et l’appli Wahoo avant de connecter.</p>
     <h2 class="h2">Ce soir</h2>
+    <div class="tonight" id="tonight"><div class="tmin" id="tMin"><span>J’ai</span><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">60 min</button></div><div id="tProp"></div></div>
+    <details class="acc" id="dMore"><summary><span>Autres choix</span><span class="sv" id="svMore">plan, favoris, séance sur mesure</span></summary><div class="accb more">
     <div id="planBox"></div>
     <details class="acc" id="dPlans"><summary><span>Plans de 6 semaines</span><span class="sv" id="svPlans"></span></summary><div class="accb"><small class="n">Deux séances par semaine : une courte (25 min) et une longue (45 min), à raccourcir ou rallonger au lancement. La semaine 4 est allégée. Ton mode (jeu, balade, mixte…) et ton intensité restent ceux que tu as choisis.</small><div id="plansList" class="plansList"></div></div></details>
     <div id="replay"></div>
@@ -139,6 +143,7 @@ small.n{font-size:13px;color:var(--mute)}
       <small class="n" id="modeHelp"></small></div><div class="row mixRow"><span class="lab">Mixte : pendant le calme</span><div class="seg" data-k="mixCalm"><button data-v="balade">Balade 3D</button><button data-v="neutre">Neutre</button></div></div><div class="row gameRow"><span class="lab">Jeu</span><div class="seg grid3" data-k="game"><button data-v="piou">Piou</button><button data-v="orbite">Orbite</button><button data-v="corde">Tir à la corde</button><button data-v="runner">Runner</button><button data-v="col">Le Col</button><button data-v="rythme">Rythme</button><button data-v="rotation">Rotation</button></div>
       <small class="n" id="gameHelp"></small></div><div class="row"><span class="lab">Programme</span><div class="seg progs" data-k="prog" id="progs"></div><div class="zwo"><div class="two"><label class="ghost smb filebtn" for="zwoIn">Importer une séance (.zwo)</label><label class="ghost smb filebtn" for="planIn">Importer un plan (plusieurs .zwo ou .zip)</label></div><input type="file" id="zwoIn" accept=".zwo,.xml" multiple hidden><input type="file" id="planIn" accept=".zwo,.xml,.zip" multiple hidden><small class="n" id="zwoMsg">Des milliers de séances gratuites se téléchargent en .zwo, par exemple sur whatsonzwift.com. Leur durée est celle de la séance.</small><div id="zwoList" class="zlist"></div></div></div><div class="row"><span class="lab">Durée</span><div class="seg" data-k="dur"><button data-v="15">15</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60 min</button></div></div><div class="row"><span class="lab">Intensité</span><div class="seg" data-k="inten"><button data-v="douce">Douce</button><button data-v="normale">Normale</button><button data-v="costaud">Costaud</button></div></div></div></details>
     </section>
+    </div></details>
    </div>
    <div class="colB">
     <section class="card snap" id="advSnap"></section>

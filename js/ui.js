@@ -6,7 +6,7 @@ function paintStatus() {
   const map = { ok: ['ok', 'Connecté'], connecting: ['wait', 'Connexion…'], lost: ['bad', 'Perdu, reconnexion…'], idle: ['', 'Non connecté'] };
   const [cls, txt] = sim.on ? ['wait', 'Démo'] : map[ble.status];
   for (const [d, s] of [['#hdot', '#hstat'], ['#rdot', '#rstat']]) { $(d).className = 'dot ' + cls; $(s).textContent = txt; }
-  $('#btnStart').textContent = sim.on || ble.status === 'ok' ? 'C’est parti' : 'Connecter le Kickr pour démarrer'; paintSummaries();
+  $('#btnStart').textContent = sim.on || ble.status === 'ok' ? 'C’est parti' : 'Connecter le Kickr pour démarrer'; paintSummaries(); if (typeof paintTonight === 'function' && typeof tIdx !== 'undefined') paintTonight();
   $('#btnConn').textContent = ble.status === 'ok' ? 'Connecté ✓' : 'Connecter le Kickr';
 }
 function paintSeg() {
@@ -123,6 +123,7 @@ function paintPlan() {
     <div class="acts">${s ? `<button class="primary" data-pl="go">Lancer cette séance</button>${s.fixed ? '' : `<button class="ghost mn" data-pl="less" ${s.mins <= s.lo ? 'disabled' : ''}>−5 min</button><button class="ghost mn" data-pl="more" ${s.mins >= s.hi ? 'disabled' : ''}>+5 min</button>`}<button class="ghost" data-pl="skip">Passer</button>` : `<button class="ghost" data-pl="restart">Recommencer</button>`}${p.next > 0 ? `<button class="ghost" data-pl="back">◀ Précédente</button>` : ''}${others.length ? `<button class="ghost" data-pl="switch">Autre plan (${others.length})</button>` : ''}<button class="ghost" data-pl="${p.builtin ? 'quit' : 'del'}">${p.builtin ? 'Mettre en pause' : 'Supprimer'}</button></div></div>`;
 }
 function paintPlansList() {
+  if (typeof tIdx !== 'undefined' && $('#tProp')) setTimeout(paintTonight);
   const el = $('#plansList'); if (!el) return; const P = plget();
   el.innerHTML = BUILTIN_PLANS.map(pl => { const p = P.d['b-' + pl.id], on = P.cur === 'b-' + pl.id; return `<button data-bp="${pl.id}" class="${on ? 'on' : ''}"><b>${esc(pl.name)}</b><span>${esc(pl.desc)}</span>${p ? `<em>${on ? 'En cours' : 'Reprendre'} · ${p.next}/12 faites</em>` : '<em>Commencer</em>'}</button>`; }).join('');
   const c = P.d[P.cur]; const sv = $('#svPlans'); if (sv) sv.textContent = c && !c.del ? `${c.name} · ${c.next}/${planLen(c)}` : 'aucun en cours';
@@ -196,7 +197,7 @@ $('#eFit').addEventListener('click', () => { if (last) downloadFit(last); });
 $('#ftp').addEventListener('change', e => { prefs.ftp = clamp(Math.round(+e.target.value || 200), 80, 500); e.target.value = prefs.ftp; savePrefs(); });
 $('#btnConn').addEventListener('click', () => { if (ble.status !== 'ok') connect(); });
 $('#btnDemo').addEventListener('click', () => { sim.on = true; paintStatus(); say('Mode démo : règle ton « effort » avec le curseur ou les flèches ↑ ↓.'); });
-$('#btnStart').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return connect(); unlockAudio(); newRide(null); });
+$('#btnStart').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return connect(); tLaunch(); }); // lance la proposition « Ce soir »
 $('#resumeGo').addEventListener('click', () => { unlockAudio(); newRide(store.get('snap', null)); });
 $('#resumeDrop').addEventListener('click', () => { store.del('snap'); paintHome(); });
 $('#bPause').addEventListener('click', () => ride && (ride.paused ? resume() : pause('manuel')));

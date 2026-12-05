@@ -18,6 +18,7 @@ async def page(b, prefs, vp=DESK, demo=True, start=True):
     pg.on("pageerror", lambda e: pg.errs.append(str(e)))
     await pg.goto(URL); await pg.evaluate("p => { localStorage.clear(); localStorage.setItem('piou.prefs', JSON.stringify(p)); }", prefs)
     await pg.reload(); await pg.wait_for_timeout(400)
+    await ev(pg, "document.querySelector('#dMore').open = true")  # « Autres choix » est replié par défaut
     if demo: await pg.click("#dGear > summary"); await pg.click("#btnDemo")
     if start: await pg.click("#btnStart"); await pg.wait_for_timeout(3800)
     return ctx, pg
@@ -205,6 +206,18 @@ async def plans_integres(b):
     await to_end(pg)
     P = await ev(pg, "JSON.parse(localStorage['piou.plans'])")
     check(P['d']['b-reprise']['next'] == 1 and P['d']['b-reprise'].get('dm') is None, f'le plan avance : {P}')
+    await done(ctx, pg)
+
+@test
+async def ce_soir(b):
+    ctx, pg = await page(b, {"mode": "jeu", "dur": 30, "favs": [{"name": "Rapide", "cfg": {"mode": "neutre", "game": "piou", "prog": "ss", "dur": 20, "inten": "normale", "ctrl": "pow", "study": "none", "deck": "capitales", "speed": "rapide", "tolw": "normale", "amb": "normale", "surp": True, "ghost": False}}]}, PHONE, start=False)
+    await ev(pg, "document.querySelector('#dMore').open = false")
+    await pg.click("#tMin [data-m='45']")
+    check('45 min' in await ev(pg, "document.querySelector('#btnStart').textContent"), 'le bouton du bas reprend la durée')
+    await pg.click("#tNext"); check('favori' in await ev(pg, "document.querySelector('#tProp').textContent"), 'autre idée : le favori')
+    await pg.evaluate("scrollTo(0, 0)"); await pg.screenshot(path=os.path.join(OUT, 'ce_soir.png'))
+    await pg.click("#tGo"); await pg.wait_for_timeout(3500)
+    check(await ev(pg, "[piou.ride.mode, piou.ride.prog, piou.ride.total]") == ['neutre', 'ss', 2700], 'favori lancé en 45 min')
     await done(ctx, pg)
 
 async def main(only):
