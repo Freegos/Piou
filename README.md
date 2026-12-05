@@ -13,7 +13,10 @@ Mini-jeux et séances de 15 à 60 min pour home trainer connecté (testé pour u
 - **Surprises** (désactivables) : corbeau géant à battre sur le dernier bloc dur, étoiles filantes (sprint facultatif), pluie d'étoiles, bouclier, vent de dos.
 - **Progrès** : km cumulés sur 12 semaines, records par programme, course contre ton fantôme.
 - **Export .fit** à importer dans Garmin Connect, Strava ou intervals.icu.
-- **Balade 3D** : un sentier côtier breton en cubes (three.js), généré à l'infini : côte de granit rose, landes et ajoncs, ports aux maisons de granite, plages, phares, alignements de Carnac, bocage. La vitesse suit tes watts.
+- **Balade 3D** : un sentier côtier breton en relief (three.js), généré à l'infini : falaises, mer animée, ciel qui passe au coucher de soleil, côte de granit rose, landes, ports, plages, phares, menhirs, bocage. Le chemin monte pendant les efforts et redescend en récup ; vitesse et résistance suivent la pente. Qualité Fluide ou Belle (ombres), allégée automatiquement si ça rame.
+- **Mode Mixte** : le jeu pendant les efforts, le calme (balade ou neutre) pendant les récups, à peu près moitié-moitié, annoncé 10 s avant. On peut aussi changer de mode à tout moment pendant une séance.
+- **Séances Zwift (.zwo) et plans** : import d'une séance, ou d'un plan entier (plusieurs .zwo ou un .zip) qu'on avance séance après séance.
+- **Prolonger** une séance terminée (+5/+10/+15 min en zone 2 ou en jeu), comptée comme une seule séance.
 - **Poésie** : 20 grands poèmes français du domaine public à apprendre par cœur pendant les séances (mode Neutre ou Balade), sans clic ni voix : lecture, boule de neige avec initiales, récitation sans aide, révisions espacées ; pause automatique pendant les efforts durs.
 - **Géographie** (modes Neutre et Balade) : pays sur la carte du monde, capitales dans les deux sens, départements français (numéro ↔ nom et chef-lieu) sur la carte de France ; cartes mémoire mains libres avec révisions espacées. Données : world-atlas (Natural Earth), france-geojson, découpage administratif d'Etalab.
 - **Accueil** : rejouer la dernière séance ou un favori en un geste, séance sur mesure en pastilles, réglages repliés avec leur valeur actuelle ; deux colonnes sur ordinateur.
@@ -25,6 +28,8 @@ Mini-jeux et séances de 15 à 60 min pour home trainer connecté (testé pour u
 
 ## Technique
 
-Un seul fichier `index.html` (HTML + CSS + JavaScript), sans serveur ni bibliothèque. Le navigateur parle au home trainer par Web Bluetooth avec le protocole standard FTMS (lecture 0x2AD2, commandes 0x2AD9). Le jeu est dessiné en Canvas 2D.
+`index.html` (page et styles) et des scripts classiques dans `js/` (cœur, Bluetooth, séances, dessin, interface, jeux, aventure, synchro, poèmes, 3D, cartes, accueil), sans étape de construction ; three.js est chargé seulement pour la balade. Le navigateur parle au home trainer par Web Bluetooth avec le protocole standard FTMS (lecture 0x2AD2, commandes 0x2AD9). Le jeu est dessiné en Canvas 2D.
+
+Tests automatiques : `python3 tests/suite.py` (Playwright), lancés aussi par GitHub Actions à chaque envoi.
 
 Ajoute `?test` à l'adresse pour exposer quelques fonctions de débogage dans la console.

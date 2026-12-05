@@ -1,0 +1,19 @@
+<workout_file>
+    <author>Test</author>
+    <name>Sweet Spot 3x8</name>
+    <description>Trois blocs de 8 minutes à 90 %.</description>
+    <sportType>bike</sportType>
+    <tags/>
+    <workout>
+        <Warmup Duration="600" PowerLow="0.40" PowerHigh="0.75" pace="0"/>
+        <IntervalsT Repeat="3" OnDuration="20" OffDuration="40" OnPower="1.10" OffPower="0.55" Cadence="100" CadenceResting="85"/>
+        <SteadyState Duration="480" Power="0.90" Cadence="90">
+            <textevent timeoffset="10" message="Allez !"/>
+        </SteadyState>
+        <SteadyState Duration="240" Power="0.55"/>
+        <SteadyState Duration="480" Power="0.90"/>
+        <Ramp Duration="300" PowerLow="0.6" PowerHigh="1.0"/>
+        <FreeRide Duration="120" FlatRoad="1"/>
+        <Cooldown Duration="300" PowerLow="0.65" PowerHigh="0.40"/>
+    </workout>
+</workout_file>
