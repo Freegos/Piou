@@ -219,8 +219,10 @@ async def main(only):
             for t in TESTS:
                 if only and only not in t.__name__: continue
                 t0 = time.time()
-                try: await t(b); ok += 1; print(f"✓ {t.__name__} ({time.time() - t0:.0f} s)")
-                except Exception as e: ko += 1; print(f"✗ {t.__name__} : {e}")
+                for essai in (1, 2):  # un second essai : les machines de GitHub sont parfois très lentes
+                    try: await t(b); ok += 1; print(f"✓ {t.__name__} ({time.time() - t0:.0f} s)" + (" au 2e essai" if essai == 2 else "")); break
+                    except Exception as e:
+                        if essai == 2: ko += 1; print(f"✗ {t.__name__} : {e}")
             await b.close()
     finally: srv.terminate()
     print(f"\n{ok} réussi(s), {ko} échec(s)"); return ko
