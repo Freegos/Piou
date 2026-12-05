@@ -140,7 +140,7 @@ small.n{font-size:13px;color:var(--mute)}
    </div>
    <div class="colB">
     <section class="card snap" id="advSnap"></section>
-    <details class="acc" id="dLearn"><summary><span>Apprendre pendant la séance</span><span class="sv" id="svLearn"></span></summary><div class="accb"><div class="row studyRow"><span class="lab">Apprendre pendant la séance (modes Neutre et Balade 3D)</span><div class="seg" data-k="study"><button data-v="none">Rien</button><button data-v="poem">Un poème</button><button data-v="geo">Géographie</button></div>
+    <details class="acc" id="dLearn"><summary><span>Apprendre pendant la séance</span><span class="sv" id="svLearn"></span></summary><div class="accb"><div class="row studyRow"><span class="lab">Apprendre pendant la séance (modes Neutre et Balade 3D)</span><div class="seg" data-k="study"><button data-v="none">Rien</button><button data-v="poem">Un poème</button><button data-v="geo">Géographie</button><button data-v="en">Anglais</button></div>
       <small class="n" id="studyHelp"></small></div>
     <div class="row geoRow"><span class="lab">Paquet de géographie</span><div class="seg wrap" data-k="deck" id="deckSeg"></div>
       <div class="udecks"><div id="uList" class="plist"></div><button class="ghost smb" id="uNew">Créer un paquet perso</button>
@@ -151,6 +151,10 @@ small.n{font-size:13px;color:var(--mute)}
       <p class="msg" id="geoSum"></p><small class="n">Mains libres : la question s’affiche, tu réponds dans ta tête, la réponse arrive toute seule. Capitales et départements dans les deux sens.</small>
       <div class="rng"><label for="gThink">Temps pour répondre</label><input id="gThink" type="range" min="2" max="15" step="0.5"><output id="gThinkV"></output></div>
       <div class="rng"><label for="gShow">Temps d’affichage de la réponse</label><input id="gShow" type="range" min="1.5" max="8" step="0.5"><output id="gShowV"></output></div></div><div class="row poemRow"><span class="lab">Vitesse de défilement du poème</span><div class="seg" data-k="pSpeed"><button data-v="lente">Lente</button><button data-v="normale">Normale</button><button data-v="rapide">Rapide</button></div><small class="n">Règle le temps laissé pour lire et réciter chaque vers.</small></div>
+    <div class="row enRow"><span class="lab">Anglais à voix haute</span><p class="msg" id="enSum"></p>
+      <div class="rng"><label for="eThink">Temps pour dire la phrase (endurance ; +50 % en tempo)</label><input id="eThink" type="range" min="4" max="14" step="0.5"><output id="eThinkV"></output></div>
+      <div class="seg" data-k="enVoice"><button data-v="true">Voix anglaise (UK et US)</button><button data-v="false">Sans voix</button></div>
+      <small class="n">Un point de grammaire par séance à l’échauffement, puis une phrase en français : dis-la en anglais, la bonne version s’affiche et se fait entendre, répète-la. Pendant la réponse, « − » la marque à revoir. Silence pendant les efforts durs, mini-monologue une récup longue sur deux. Programmes conseillés : « Anglais : vagues douces » et « Anglais : tempo + parole ».</small></div>
     <div class="row poemRow"><span class="lab">Tes poèmes</span><p class="msg" id="poemSum"></p><div id="poemList" class="plist"></div><small class="n">Touche un poème pour l’apprendre ensuite. Les révisions passent toujours en premier.</small></div></div></details>
     <details class="acc" id="dPilot"><summary><span>Pilotage et cibles</span><span class="sv" id="svPilot"></span></summary><div class="accb"><div class="row" id="ctrlRow"><span class="lab">Pilotage</span><div class="seg" data-k="ctrl"><button data-v="pow">Watts, résistance libre</button><button data-v="cad">Cadence, ERG</button><button data-v="hr">Cardio</button></div>
       <small class="n" id="ctrlHelp"></small></div><div class="row"><span class="lab">Largeur des cibles (portes, couloirs)</span><div class="seg" data-k="tolw"><button data-v="etroite">Étroite</button><button data-v="normale">Normale</button><button data-v="large">Large</button></div></div><div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div><div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><button id="btnTest" class="ghost">Faire le test FTP (~20 min)</button></div>
@@ -242,6 +246,7 @@ small.n{font-size:13px;color:var(--mute)}
 .gmap{height:clamp(170px,30vh,300px);border-radius:12px;background:#0b2246;overflow:hidden}.gmap svg{width:100%;height:100%;display:block;transition:none}
 .gmap path{fill:#33407e;stroke:#0b2246;stroke-width:.4;vector-effect:non-scaling-stroke}.gmap path.hi{fill:#ffb347;stroke:#fff;stroke-width:2}
 .ga{margin:10px 0 0;font-family:Fredoka,sans-serif;font-size:clamp(24px,3.6vw,34px);font-weight:600;color:#7a7fb8;min-height:1.2em}.ga.on{color:#ffe2b8}
+.en .gq small{display:block;font:500 15px system-ui,sans-serif;color:var(--mute);margin-bottom:6px}.en .er{font:500 clamp(17px,2vw,21px)/1.4 system-ui,sans-serif}.en .ga{font-size:clamp(22px,3vw,30px)}.eph{display:block;font:600 17px/1.45 system-ui,sans-serif}.etip{display:block;color:var(--mute);font-size:13px;margin-top:6px;min-height:1em}
 .bgauge{position:absolute;left:50%;transform:translateX(-50%);bottom:214px;width:min(520px,84vw);height:18px;border-radius:9px;background:#00000055}
 .bgauge i{position:absolute;top:0;bottom:0;border-radius:9px;border:2px solid #6ee7a8;background:#6ee7a855}
 .bgauge b{position:absolute;top:-7px;width:6px;height:32px;border-radius:3px;background:var(--honey);transform:translateX(-3px);transition:left .4s}
@@ -299,6 +304,7 @@ small.n{font-size:13px;color:var(--mute)}
   </div>
   <div class="hud"><div class="blk" id="hblk">–</div><div><div class="clock" id="hclock">0:00</div><div style="text-align:right"><button class="chip" id="hchip"><i class="dot" id="rdot"></i><span id="rstat">–</span></button></div><div style="text-align:right;margin-top:6px"><button class="chip" id="hMode" title="Changer de mode (touche M)"><span id="hModeT">Jeu</span> ⇄</button></div></div></div>
   <div id="poem" class="poem hide"></div>
+  <div id="enBox" class="poem geo en hide"><div class="phead" id="eh"></div><p class="plab" id="elab"></p><p class="gq" id="eq"></p><p class="ga" id="ea"></p><small class="etip" id="etip"></small><div class="pbar"><i></i></div></div>
   <div id="geoBox" class="poem geo hide"><div class="phead" id="gh"></div><p class="plab" id="glab"></p><p class="gq" id="gq"></p><div class="gmap" id="gmap"></div><p class="ga" id="ga"></p><div class="pbar"><i></i></div></div>
   <div id="bgauge" class="bgauge hide"><i id="bband"></i><b id="bmark"></b></div>
   <canvas id="prof"></canvas>
@@ -356,6 +362,8 @@ small.n{font-size:13px;color:var(--mute)}
 <script src="js/poems.js"></script>
 <script src="js/world3d.js"></script>
 <script src="js/cards.js"></script>
+<script src="js/english-data.js"></script>
+<script src="js/english.js"></script>
 <script src="js/home.js"></script>
 </body>
 </html>

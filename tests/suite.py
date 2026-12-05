@@ -159,6 +159,33 @@ async def export_fit(b):
     sig = await ev(pg, "(() => { const f = piou.fitFile(piou.ride); return String.fromCharCode(...Array.from(f).slice(8, 12)) + ':' + f.length; })()")
     check(sig.startswith('.FIT') and int(sig.split(':')[1]) > 200, f'fichier .fit : {sig}'); await done(ctx, pg)
 
+@test
+async def anglais(b):
+    ctx, pg = await page(b, {"mode": "neutre", "study": "none", "prog": "envag", "dur": 30, "eThink": 4}, PHONE)
+    check(await ev(pg, "piou.ride.en === true"), 'le programme anglais active l’anglais')
+    await pg.wait_for_timeout(2500)
+    check(await ev(pg, "piou.ride.es && piou.ride.es.ph === 'cap'"), 'capsule de grammaire à l’échauffement')
+    await pg.screenshot(path=os.path.join(OUT, 'anglais_capsule.png'))
+    await ev(pg, "piou.ride.es.cap = 3; piou.ride.es.ph = 'next'"); await pg.wait_for_timeout(1500)
+    check(await ev(pg, "piou.ride.es.ph") == 'q', 'phrase à dire')
+    await until(pg, "piou.ride.es.ph === 'a'", 15000)
+    await pg.screenshot(path=os.path.join(OUT, 'anglais_reponse.png'))
+    await pg.keyboard.press("-"); await pg.wait_for_timeout(300)
+    check(await ev(pg, "piou.ride.es.cur.miss === true && piou.ride.gear === 6"), '« − » marque à revoir sans changer de vitesse')
+    await until(pg, "piou.ride.es.learn.length === 1", 20000)
+    # récup longue : monologue (une sur deux)
+    t = await ev(pg, "(() => { const s = piou.ride.segs.find(x => x.name === 'Récup'); return s.t0 + 2; })()")
+    await ev(pg, f"piou.ride.t = {t}; piou.ride.es.ph = 'next'"); await pg.wait_for_timeout(1200)
+    check(await ev(pg, "piou.ride.es.ph") == 'mono', 'monologue en récup longue')
+    await pg.screenshot(path=os.path.join(OUT, 'anglais_monologue.png'))
+    # effort dur : silence
+    await ev(pg, "piou.ride.segs.splice(3, 0, { name: 'Seuil', dur: 120, p0: 1, p1: 1, cad: 90, kind: 'main' }); (() => { let t = 0; for (const s of piou.ride.segs) { s.t0 = t; t += s.dur; } piou.ride.total = t; })(); piou.ride.t = piou.ride.segs[3].t0 + 5")
+    await pg.wait_for_timeout(800)
+    check(await ev(pg, "piou.ride.es.hold === true"), 'silence pendant l’effort dur')
+    s = await ev(pg, "JSON.parse(localStorage['piou.en'])")
+    check(s['pt'] == 1 and len(s['c']) >= 1, f'progrès enregistré : {s}')
+    await done(ctx, pg, 'anglais')
+
 async def main(only):
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):

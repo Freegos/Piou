@@ -5,7 +5,7 @@ function step(dt) {
   const raw = r.ctrl === 'pow' ? d.p / r.ftp : r.ctrl === 'hr' ? d.hr : d.c;
   r.val = r.val == null ? raw : r.val + (raw - r.val) * (1 - Math.exp(-dt / 0.7));
   r.pw = d.p; r.cad = d.c; r.hr = d.hr;
-  poemStep(r, dt, !r.test && targetAt(r.t).f >= .95); geoStep(r, dt, !r.test && targetAt(r.t).f >= .95);
+  poemStep(r, dt, !r.test && targetAt(r.t).f >= .95); geoStep(r, dt, !r.test && targetAt(r.t).f >= .95); enStep(r, dt, !r.test && targetAt(r.t).f >= .95);
   const moving = d.p >= 15 || d.c >= 20;
   if (!r.paused && r.cd <= 0) { r.still = moving ? 0 : (r.still || 0) + dt; if (r.still > 4) { if (r.test && r.t > 300) return finish(false); pause('auto'); } }
   if (r.paused && (r.pauseWhy === 'auto' || r.pauseWhy === 'back')) { r.moveFor = moving ? (r.moveFor || 0) + dt : 0; if (r.moveFor > 1.5 && (sim.on || ble.status === 'ok')) resume(); }
@@ -265,7 +265,7 @@ function paintHud() {
     $('#bband').style.cssText = `left:${pc(g.v - g.tol)}%;width:${pc(g.v + g.tol) - pc(g.v - g.tol)}%;border-color:${zoneCol(g.f)};background:${zoneCol(g.f)}55`;
     $('#bmark').style.left = pc(r.val ?? lo) + '%';
   }
-  paintPoem(r); paintGeo(r);
+  paintPoem(r); paintGeo(r); paintEn(r);
   const lv = (VIEWS[r.mode] || VIEWS.neutre).live(r); $('#hlive').innerHTML = lv && r.hr ? lv + liveCell(Math.round(r.hr), '♥') : lv;
   if (r.mode === 'neutre') {
     const pow = r.ctrl === 'pow', v = pow ? (r.pw || 0) : r.ctrl === 'hr' ? (r.hr || 0) : (r.cad || 0);

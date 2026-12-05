@@ -13,7 +13,7 @@ const MODE_N = LBL.mode, INT_N = LBL.inten;
 const oui = v => v ? 'oui' : 'non';
 const progName = id => (PROGS.find(p => p.id === id) || {}).name || id;
 const durOf = c => (PROGS.find(p => p.id === c.prog) || {}).min || c.dur;
-const studyName = c => !hasStudy(c.mode) || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : 'géo · ' + (DECKS[c.deck] || {}).name;
+const studyName = c => !hasStudy(c.mode) || !c.study || c.study === 'none' ? '' : c.study === 'poem' ? 'poème' : c.study === 'en' ? 'anglais' : 'géo · ' + (DECKS[c.deck] || {}).name;
 function cfgText(c) { return [c.mode === 'jeu' ? gameName(c.game) : c.mode === 'mixte' ? 'Mixte · ' + gameName(c.game) : MODE_N[c.mode], progName(c.prog), durOf(c) + ' min', studyName(c)].filter(Boolean).join(' · '); }
 function applyCfg(c) { Object.assign(prefs, c); savePrefs(); paintHome(); }
 function launchCfg(c) {

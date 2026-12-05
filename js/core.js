@@ -8,6 +8,6 @@ const store = {
   set(k, v) { try { localStorage.setItem('piou.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('piou.' + k); } catch {} },
 };
-const prefs = Object.assign({ mixCalm: 'balade', q3d: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'fluide' : 'belle', gThink: 6, gShow: 3.5, pSpeed: 'normale', study: 'none', deck: 'capitales', favs: [], lastCfg: null, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
+const prefs = Object.assign({ eThink: 7, enVoice: true, mixCalm: 'balade', q3d: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'fluide' : 'belle', gThink: 6, gShow: 3.5, pSpeed: 'normale', study: 'none', deck: 'capitales', favs: [], lastCfg: null, goal: 2, surp: true, look: {}, tolw: 'normale', amb: 'normale', hrmax: 185, ghost: false, game: 'piou', speed: 'rapide', ftp: 200, mode: 'jeu', ctrl: 'pow', dur: 30, inten: 'normale', prog: 'mix', gear: 6, sound: true }, store.get('prefs', {}));
 if (prefs.poem === true && prefs.study === 'none') prefs.study = 'poem'; delete prefs.poem;
 const savePrefs = () => { store.set('prefs', prefs); store.set('prefsAt', Date.now()); };

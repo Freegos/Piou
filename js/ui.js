@@ -13,8 +13,9 @@ function paintSeg() {
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(prefs[g.dataset.k]) === b.dataset.v)));
   document.querySelectorAll('.gameRow').forEach(e => e.classList.toggle('hide', !hasGame(prefs.mode))); document.querySelectorAll('.mixRow').forEach(e => e.classList.toggle('hide', prefs.mode !== 'mixte'));
   document.querySelectorAll('.poemRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'poem'));
+  document.querySelectorAll('.enRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'en')); if (prefs.study === 'en') paintEnSum();
   document.querySelectorAll('.geoRow').forEach(e => e.classList.toggle('hide', prefs.study !== 'geo'));
-  $('#studyHelp').textContent = !hasStudy(prefs.mode) ? 'S’active quand le mode est Neutre ou Balade 3D (les jeux demandent toute ton attention).' : { none: 'Rien d’autre que la route.', poem: 'Le poème défile tout seul, sans clic ni voix.', geo: 'Cartes mémoire mains libres, avec carte du monde ou de France.' }[prefs.study];
+  $('#studyHelp').textContent = !hasStudy(prefs.mode) ? 'S’active quand le mode est Neutre ou Balade 3D (les jeux demandent toute ton attention).' : { none: 'Rien d’autre que la route.', poem: 'Le poème défile tout seul, sans clic ni voix.', geo: 'Cartes mémoire mains libres, avec carte du monde ou de France.', en: 'Phrases à dire à voix haute, au rythme de l’effort, avec un point de grammaire par séance.' }[prefs.study];
   paintSummaries();
   $('#modeHelp').textContent = { jeu: 'Six mini-jeux pilotés par ton effort, avec surprises et fantôme.', neutre: 'Les chiffres en grand, rien d’autre. Idéal pour apprendre un poème.', balade: 'Tu roules sur la côte bretonne, en montée pendant les efforts. Avec ou sans poème.', mixte: 'Le jeu pendant les efforts, le calme (balade ou neutre, poème ou géo possibles) pendant les récups et longs blocs réguliers. Environ moitié-moitié.' }[prefs.mode];
   $('#gameHelp').textContent = { piou: 'Passe dans les portes et ramasse les étoiles.', orbite: 'Garde la fusée dans le couloir lumineux : 1 étoile par seconde.', corde: 'Reste dans la cible pour tirer la corde. Trop faible, le corbeau gagne.', runner: 'Cours devant l’orage. Dans la cible, Piou saute les haies ; les ravins arrivent pendant les sprints.', col: 'Le Kickr durcit vraiment avec la pente. Une étoile par seconde dans la cible, bonus à chaque lacet.', rythme: 'Des notes tombent au tempo de la cadence cible : pédale juste pour faire « Parfait ». Marche même en mode watts.', rotation: 'Les six jeux tournent toutes les 3 minutes.' }[prefs.game];
@@ -130,7 +131,7 @@ function planAdvance(r, early) {
 }
 function paintHome() {
   paintSeg(); paintStatus(); $('#ftp').value = prefs.ftp; $('#hrmax').value = prefs.hrmax;
-  for (const k of ['gThink', 'gShow']) { $('#' + k).value = prefs[k]; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; }
+  for (const k of ['gThink', 'gShow', 'eThink']) { $('#' + k).value = prefs[k]; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; }
   const h = store.get('hist', []);
   const lbl = x => x.test ? 'Test FTP' : (x.mode === 'jeu' ? gameName(x.game) : MODE_N[x.mode] || 'Neutre') + ' · ' + progName(x.prog);
   $('#hist').innerHTML = h.length ? h.slice(0, 5).map(x => `<li><span>${new Date(x.d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(lbl(x))}</span><span>${x.min} min · ${x.p} W${x.hr ? ' · ' + x.hr + ' bpm' : ''}</span></li>`).join('') : '<li>Rien pour l’instant. La première, c’est ce soir ?</li>';
@@ -158,7 +159,7 @@ document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => 
   const b = e.target.closest('button'); if (!b) return;
   const v = b.dataset.v; prefs[g.dataset.k] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; savePrefs(); paintSeg(); if (g.dataset.k === 'goal') paintAdventure(); if (g.dataset.k === 'deck' || g.dataset.k === 'study') paintGeoSum();
 }));
-for (const k of ['gThink', 'gShow']) $('#' + k).addEventListener('input', e => { prefs[k] = +e.target.value; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; savePrefs(); });
+for (const k of ['gThink', 'gShow', 'eThink']) $('#' + k).addEventListener('input', e => { prefs[k] = +e.target.value; $('#' + k + 'V').textContent = String(prefs[k]).replace('.', ',') + ' s'; savePrefs(); });
 $('#hrmax').addEventListener('change', e => { prefs.hrmax = clamp(Math.round(+e.target.value || 185), 140, 220); e.target.value = prefs.hrmax; savePrefs(); });
 $('#btnTest').addEventListener('click', () => { if (!(sim.on || ble.status === 'ok')) return say('Connecte d’abord le Kickr (ou lance la démo).', true); unlockAudio(); newRide(null, { test: true }); });
 $('#btnHR').addEventListener('click', () => connectHR(false));
@@ -218,7 +219,7 @@ const held = {};
 function rDown(b) { if (held[b]) return; const h = held[b] = { long: false }; h.timer = setTimeout(() => { h.long = true; onLong(); }, 700); }
 function rUp(b) { const h = held[b]; if (!h) return; clearTimeout(h.timer); delete held[b]; if (!h.long) onShort(b === 'plus' ? 1 : -1); }
 const riding = () => screen === 'ride' && ride && !ride.paused && !ride.done;
-function onShort(d) { if (riding()) harder(d); else moveFocus(-d); }
+function onShort(d) { if (riding() && d < 0 && enMarkable()) return enMiss(); if (riding()) harder(d); else moveFocus(-d); }
 function onLong() { beep(440, .15); if (riding()) pause('manuel'); else { const el = document.activeElement; if (focusables().includes(el)) el.click(); else moveFocus(1); } }
 function focusables() {
   const root = screen === 'ride' ? $('#pause') : $('#' + screen);

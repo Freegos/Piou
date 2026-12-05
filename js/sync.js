@@ -13,7 +13,7 @@ async function gh(path, opt = {}) {
 function localData() {
   const ghosts = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('piou.ghost.')) ghosts[k.slice(5)] = JSON.parse(localStorage.getItem(k)); } } catch {}
-  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0), geo: store.get('geo', { c: {} }), decks: store.get('decks', { d: {} }), zwo: store.get('zwo', { d: {} }), plans: store.get('plans', { d: {}, cur: null }) };
+  return { hist: store.get('hist', []), prefs: { ...prefs }, prefsAt: store.get('prefsAt', 0), ghosts, poems: store.get('poems', { cur: null, p: {} }), poemsAt: store.get('poemsAt', 0), geo: store.get('geo', { c: {} }), en: store.get('en', { c: {}, pt: 0 }), decks: store.get('decks', { d: {} }), zwo: store.get('zwo', { d: {} }), plans: store.get('plans', { d: {}, cur: null }) };
 }
 function mergeData(a, b) {
   const byD = new Map();
@@ -35,7 +35,9 @@ function mergeData(a, b) {
   for (const [k, v] of Object.entries((b.zwo || {}).d || {})) if (!zwo.d[k] || (v.at || 0) > (zwo.d[k].at || 0)) zwo.d[k] = v;
   const pla = a.plans || { d: {} }, plb = b.plans || { d: {} }, plans = { d: { ...(pla.d || {}) }, cur: pla.cur || plb.cur || null };
   for (const [k, v] of Object.entries(plb.d || {})) if (!plans.d[k] || (v.at || 0) > (plans.d[k].at || 0)) plans.d[k] = v;
-  return { plans, zwo, decks, geo, hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
+  const ea = a.en || { c: {}, pt: 0 }, eb = b.en || { c: {}, pt: 0 }, en = { c: { ...(ea.c || {}) }, pt: Math.max(ea.pt || 0, eb.pt || 0) };
+  for (const [k, v] of Object.entries(eb.c || {})) if (!en.c[k] || v.n > en.c[k].n) en.c[k] = v;
+  return { en, plans, zwo, decks, geo, hist, prefs: nw.prefs || a.prefs, prefsAt: nw.prefsAt || 0, ghosts, poems, poemsAt: Math.max(a.poemsAt || 0, b.poemsAt || 0) };
 }
 async function readGistFile(f) {
   if (!f) return null;
@@ -60,8 +62,8 @@ async function doSync(manual) {
     store.set('hist', m.hist);
     if (m.prefs) { Object.assign(prefs, m.prefs); store.set('prefs', prefs); store.set('prefsAt', m.prefsAt); }
     for (const [k, g] of Object.entries(m.ghosts)) store.set(k, g);
-    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt); store.set('geo', m.geo); store.set('decks', m.decks); syncUserDecks(); store.set('zwo', m.zwo); syncZwo(); store.set('plans', m.plans); paintPlan();
-    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt, geo: m.geo, decks: m.decks, zwo: m.zwo, plans: m.plans }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
+    store.set('poems', m.poems); store.set('poemsAt', m.poemsAt); store.set('geo', m.geo); store.set('decks', m.decks); syncUserDecks(); store.set('en', m.en); store.set('zwo', m.zwo); syncZwo(); store.set('plans', m.plans); paintPlan();
+    const files = { 'piou.json': { content: JSON.stringify({ v: 1, updated: Date.now(), hist: m.hist, prefs: m.prefs, prefsAt: m.prefsAt, poems: m.poems, poemsAt: m.poemsAt, geo: m.geo, decks: m.decks, zwo: m.zwo, plans: m.plans, en: m.en }) }, 'piou-fantomes.json': { content: JSON.stringify(m.ghosts) } };
     if (id) await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) });
     else id = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: SYNC_DESC, public: false, files }) })).id;
     store.set('gist', id); store.set('syncAt', Date.now());

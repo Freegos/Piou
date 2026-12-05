@@ -56,6 +56,8 @@ const PROGS = [
   { id: 'v4020', name: '40/20', desc: 'VO2 : 40 s fort, 20 s facile', build: M => pack(M, () => rep(6, [C('Fort', 40, 1.15, 100), C('Facile', 20, .5, 85)]), 240) },
   { id: 'vo2', name: 'VO2 3 min', desc: 'Blocs de 3 min à 110 %', build: M => pack(M, () => [C('VO2', 180, 1.1, 95)], 180) },
   { id: 'sprint', name: 'Sprints', desc: '15 s à fond, longue récup', build: M => pack(M, () => [C('Sprint', 15, 1.5, 110), C('Roue libre', 105, .55, 85)], 0) },
+  { id: 'envag', en: true, name: 'Anglais : vagues douces', desc: '4 min d’endurance, 2 min de récup pour parler', build: M => pack(M, () => [C('Endurance', 240, .7, 88)], 120) },
+  { id: 'entempo', en: true, name: 'Anglais : tempo + parole', desc: 'Blocs tempo, récups de 2 min 30 pour parler', build: M => pack(M, () => [C('Tempo', 300, .82, 90)], 150) },
   { id: 'tabata', name: 'Tabata', desc: '8 × (20 s à fond / 10 s)', build: M => pack(M, () => rep(8, [C('Tabata', 20, 1.45, 105), C('Souffle', 10, .4, 80)]), 300) },
 ];
 const scaleK = (segs, k) => segs.map(x => ({ ...x, p0: x.p0 > .6 ? x.p0 * k : x.p0, p1: x.p1 > .6 ? x.p1 * k : x.p1 }));
@@ -86,11 +88,11 @@ function newRide(snap, opt = {}) {
       t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3, lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gv: [], gsc: [],
       gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null, seed: 0 };
   } else if (snap) {
-    ride = { ...snap, ps: null, gs: null, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
+    ride = { ...snap, ps: null, gs: null, es: null, collected: new Set(snap.collected || []), paused: true, pauseWhy: 'reload', cd: 0, val: null, done: false };
   } else {
     const gh = prefs.ghost && prefs.mode === 'jeu' ? store.get(ghostKey(prefs), null) : null;
     const seed = gh ? gh.seed : Math.floor(Math.random() * 1e9);
-    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, poem: prefs.mode !== 'jeu' && prefs.study === 'poem', geo: prefs.mode !== 'jeu' && prefs.study === 'geo' ? prefs.deck : null, gs: null, dist: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
+    ride = { mode: prefs.mode, ctrl: prefs.mode === 'neutre' && prefs.ctrl === 'cad' ? 'cad' : prefs.ctrl, ftp: prefs.ftp, inten: prefs.inten, dur: prefs.dur, prog: prefs.prog, adj: 1, game: prefs.game, speed: prefs.speed, G: SPEED[prefs.speed][1], rope: 0, poem: prefs.mode !== 'jeu' && prefs.study === 'poem', geo: prefs.mode !== 'jeu' && prefs.study === 'geo' ? prefs.deck : null, en: prefs.mode !== 'jeu' && (prefs.study === 'en' || (prefs.study === 'none' && !!(PROGS.find(p => p.id === prefs.prog) || {}).en)), gs: null, dist: 0, surp: prefs.surp, seen: [], seuilS: 0, parf: 0, tolw: prefs.tolw, hrmax: prefs.hrmax, seed, ghost: gh, gv: [], gsc: [], chase: .7,
       segs: buildSession(prefs.dur, prefs.inten, seed, prefs.prog), t: 0, score: 0, combo: 0, best: 0, paused: false, pauseWhy: '', cd: 3,
       lastGate: 0, lastStar: 0, collected: new Set(), st: { inz: 0, g: 0, gok: 0 }, samples: [], gear: prefs.gear, ergRel: false, started: Date.now(), done: false, val: null };
   }
@@ -128,9 +130,9 @@ function setRideMode(m, how = 'pause') {
   if (how === 'pause' && r.base === 'mixte') { r.base = null; r.hold = false; }
   if (how === 'chip' && r.base === 'mixte') r.hold = true; // on garde ce choix jusqu'à la prochaine phase
   if (m === r.mode || !MODE_ORDER.includes(m)) { applyRideView(); return; }
-  if (m === 'jeu') { r.wasPoem = r.poem; r.wasGeo = r.geo; r.poem = false; r.geo = null; paintPoem(null); paintGeo(null); if (r.ctrl === 'cad') { r.ctrl = 'pow'; paintGear(); } }
+  if (m === 'jeu') { r.wasPoem = r.poem; r.wasGeo = r.geo; r.wasEn = r.en; r.poem = false; r.geo = null; r.en = false; paintPoem(null); paintGeo(null); paintEn(null); if (r.ctrl === 'cad') { r.ctrl = 'pow'; paintGear(); } }
   else if (r.mode === 'jeu') {
-    r.poem = r.wasPoem ?? prefs.study === 'poem'; r.geo = r.wasGeo ?? (prefs.study === 'geo' ? prefs.deck : null);
+    r.poem = r.wasPoem ?? prefs.study === 'poem'; r.geo = r.wasGeo ?? (prefs.study === 'geo' ? prefs.deck : null); r.en = r.wasEn ?? prefs.study === 'en';
     if (r.geo && !deckOf(r.geo).user) loadGeo().catch(() => { ride && (ride.geoErr = true); });
   }
   if (r.mode === 'jeu' || m === 'jeu') r.modified = true; // pas de record ni de fantôme sur une partie interrompue
@@ -251,7 +253,7 @@ function finish(early) {
   cells.push([km.toFixed(1) + ' km', 'distance virtuelle']);
   $('#eStats').innerHTML = cells.map(c => `<div>${c[0]}<small>${c[1]}</small></div>`).join('');
   $('#eMore').classList.toggle('hide', !!r.test); $('#eMoreMsg').textContent = '';
-  last = r; ride = null; worldStop(); paintPoem(null); paintGeo(null); show('end');
+  last = r; ride = null; worldStop(); paintPoem(null); paintGeo(null); paintEn(null); show('end');
   if (r.t >= 60) setTimeout(() => doSync(false), 500);
 }
 function saveSnap() {
