@@ -264,6 +264,21 @@ function harder(d) {
   ride.adj = clamp(Math.round(((ride.adj || 1) + d * .05) * 100) / 100, .7, 1.3);
   paintGear(); applyResistance(); toast('Intensité ' + Math.round(ride.adj * 100) + ' %'); beep(d > 0 ? 760 : 520, .05);
 }
+/* Touches d'apprentissage, pour une télécommande à plusieurs boutons (Zwift Click v2 via BikeControl, clavier) :
+   N = suivant (révéler la réponse / passer), X = raté (à revoir), R = réécouter la phrase anglaise. */
+const STUDY_KEYS = { n: 'next', N: 'next', x: 'miss', X: 'miss', r: 'replay', R: 'replay' };
+function studyKey(k) {
+  const r = ride;
+  if (r.en && r.es) { enKey(k); return; }
+  if (r.geo && r.gs && r.gs.cur) { geoKey(k); return; }
+  if (k === 'next') toast('N, X et R servent pendant l’anglais et la géographie');
+}
+const KEY_ACT = { plus: 'plus dur (ou monter dans les menus)', minus: 'plus facile (ou descendre ; « à revoir » pendant une réponse d’anglais)', next: 'suivant (anglais, géo)', miss: 'raté : à revoir (anglais, géo)', replay: 'réécouter la phrase (anglais)' };
+function keyTestShow(e) {
+  const el = $('#keyTest'); if (!el || screen !== 'home') return;
+  const a = STUDY_KEYS[e.key] || keyBtn(e) || (e.key === ' ' ? 'pause' : null);
+  el.textContent = `Touche reçue : « ${e.key === ' ' ? 'Espace' : e.key} » → ${a === 'pause' ? 'pause / reprise' : KEY_ACT[a] || 'aucune action dans Piou'}`;
+}
 const KEYS = { PageUp: 'plus', '+': 'plus', '=': 'plus', ArrowRight: 'plus', PageDown: 'minus', '-': 'minus', ArrowLeft: 'minus' };
 function keyBtn(e) {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return null;
@@ -272,6 +287,8 @@ function keyBtn(e) {
 }
 document.addEventListener('keydown', e => {
   if (sim.on && riding() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); sim.e = clamp(sim.e + (e.key === 'ArrowUp' ? .05 : -.05), 0, 1.7); $('#simE').value = sim.e; return; }
+  keyTestShow(e);
+  const sk = !e.ctrlKey && !e.metaKey && !e.altKey && STUDY_KEYS[e.key]; if (sk && riding() && !e.repeat) { e.preventDefault(); studyKey(sk); return; }
   const b = keyBtn(e); if (b) { e.preventDefault(); rDown(b); return; }
   if (screen === 'ride' && ride && !ride.done && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); setRideMode(nextMode(ride), 'chip'); return; }
   if (screen === 'ride' && ride && !ride.done && (e.key === ' ' || e.key === 'b' || e.key === '.' || (e.key === 'Enter' && riding()))) { e.preventDefault(); ride.paused ? resume() : pause('manuel'); }

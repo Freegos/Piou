@@ -36,3 +36,6 @@ Mini-jeux et séances de 15 à 60 min pour home trainer connecté (testé pour u
 Tests automatiques : `python3 tests/suite.py` (Playwright), lancés aussi par GitHub Actions à chaque envoi.
 
 Ajoute `?test` à l'adresse pour exposer quelques fonctions de débogage dans la console.
+
+
+**Zwift Click v2** : via l'appli BikeControl sur ordinateur, qui transforme les boutons en touches (Page ↑ / Page ↓ pour la résistance, N = suivant, X = raté, R = réécouter pendant l'anglais et la géo). L'accueil affiche la touche reçue pour vérifier le réglage.

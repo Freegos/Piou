@@ -94,16 +94,26 @@ function geoStep(r, dt, hard) {
   if (gs.el < durs[gs.ph]) return;
   gs.el = 0; gs.dirty = true;
   if (gs.ph === 'q') { gs.ph = 'a'; return; }
-  // fin de la carte : on met à jour la mémoire
+  geoEnd(r, gs);
+}
+function geoEnd(r, gs) { // fin de la carte : on met à jour la mémoire
   const c = gs.cur, G = gget(), s = G.c[c.it.id] || (G.c[c.it.id] = { lvl: 0, due: 0, n: 0 });
   s.n++;
-  if (c.kind === 'intro') gs.learn.push({ it: c.it, at: r.t + 20, step: 0 });
+  if (c.miss && c.kind !== 'intro') { // ratée (touche X) : elle repart en apprentissage
+    if (c.kind === 'test') { c.l.step = 0; c.l.at = r.t + 20; } else { s.lvl = 0; s.due = Date.now(); gs.learn.push({ it: c.it, at: r.t + 20, step: 0 }); }
+  } else if (c.kind === 'intro') gs.learn.push({ it: c.it, at: r.t + 20, step: 0 });
   else if (c.kind === 'test') {
     if (c.l.step === 0) { c.l.step = 1; c.l.at = r.t + 90; }
     else { gs.learn.splice(gs.learn.indexOf(c.l), 1); s.lvl = 1; s.due = STUDY.due(1); gs.done.add(c.it.id); gs.n++; }
   } else { s.lvl = Math.min(6, s.lvl + 1); s.due = STUDY.due(s.lvl); gs.done.add(c.it.id); gs.n++; }
   gset(G); r.geoDone = gs.n;
   gs.cur = null;
+}
+function geoKey(k) {
+  const r = ride, gs = r.gs; if (!gs || gs.hold || !gs.cur) return;
+  if (k === 'miss') { if (gs.cur.kind !== 'intro') { gs.cur.miss = true; beep(300, .12); toast('À revoir : elle revient bientôt'); } if (gs.ph === 'q') { gs.ph = 'a'; gs.el = 0; } }
+  else if (k === 'next') { if (gs.ph === 'q') { gs.ph = 'a'; gs.el = 0; } else { geoEnd(r, gs); } }
+  gs.dirty = true;
 }
 /* affichage : la carte SVG est construite une seule fois, on ne change que le surlignage et le cadrage */
 let geoMapKind = '';

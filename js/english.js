@@ -84,6 +84,17 @@ function enDone(r, es, miss) {
 /* pendant la réponse, « − » (télécommande ou clavier) marque la phrase à revoir au lieu de baisser la résistance */
 const enMarkable = () => !!(ride && ride.en && ride.es && ride.es.ph === 'a' && !ride.es.cur.miss);
 function enMiss() { ride.es.cur.miss = true; ride.es.dirty = true; beep(300, .12); toast('À revoir : elle revient dans 90 s'); }
+function enKey(k) {
+  const r = ride, es = r.es; if (!es || es.hold) return;
+  if (k === 'replay') { if (es.ph === 'a' && es.cur) enSpeak(es.cur.it.en); else if (es.mono) enSpeak(es.ph === 'mono2' ? es.mono.q2 : es.mono.t); return; }
+  if (k === 'miss') { if ((es.ph === 'q' || es.ph === 'a') && es.cur && !es.cur.miss) { if (es.ph === 'q') { enSpeak(es.cur.it.en); es.ph = 'a'; es.el = 0; } enMiss(); } return; }
+  // suivant : révéler tout de suite, ou passer à la suite
+  if (es.ph === 'q' && es.cur) { enSpeak(es.cur.it.en); es.ph = 'a'; es.el = 0; }
+  else if (es.ph === 'a' && es.cur) { enDone(r, es, !!es.cur.miss); es.ph = 'next'; es.el = 0; }
+  else if (es.ph === 'cap') { es.cap++; es.el = 0; if (es.cap > 2) es.ph = 'next'; }
+  else if (es.ph === 'mono' || es.ph === 'mono2' || es.ph === 'model') { enHush(); es.ph = 'next'; es.el = 0; }
+  es.dirty = true;
+}
 function paintEn(r) {
   const box = $('#enBox'); if (!box) return;
   const on = !!(r && r.en && !r.done); box.classList.toggle('hide', !on);
@@ -107,7 +118,7 @@ function paintEn(r) {
   if (es.ph === 'model') return set('Phrases modèles : écoute et répète', '', es.mono.m.map(esc).join('<br>'), '');
   if (!it) return set('', '', '', '');
   const lab = { q: es.cur.kind === 'review' ? 'Révision : dis-le en anglais' : es.cur.kind === 'retest' ? 'On y revient : dis-le en anglais' : 'Dis-le en anglais, à voix haute', a: 'Écoute et répète' }[es.ph] || '';
-  set(lab, esc(it.fr), es.ph === 'a' ? esc(it.en) : '…', es.ph === 'a' ? (es.cur.miss ? 'Marquée à revoir.' : 'Raté ? Appuie sur « − » pour la revoir plus tard.') : '');
+  set(lab, esc(it.fr), es.ph === 'a' ? esc(it.en) : '…', es.ph === 'a' ? (es.cur.miss ? 'Marquée à revoir.' : 'Raté ? « − » ou X la fait revenir · N : suivante · R : réécouter') : '');
   $('#ea').classList.toggle('on', es.ph === 'a');
 }
 function paintEnSum() {

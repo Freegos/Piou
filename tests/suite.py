@@ -220,6 +220,26 @@ async def ce_soir(b):
     check(await ev(pg, "[piou.ride.mode, piou.ride.prog, piou.ride.total]") == ['neutre', 'ss', 2700], 'favori lancé en 45 min')
     await done(ctx, pg)
 
+@test
+async def touches_apprentissage(b):
+    ctx, pg = await page(b, {"mode": "neutre", "study": "en", "dur": 30, "eThink": 12}, PHONE)
+    await ev(pg, "piou.ride.paused = false; piou.ride.es.cap = 3; piou.ride.es.ph = 'next'")
+    await until(pg, "piou.ride.es.ph === 'q'", 10000)
+    await pg.keyboard.press("n"); await until(pg, "piou.ride.es.ph === 'a'", 3000)
+    await pg.keyboard.press("x"); await until(pg, "piou.ride.es.cur.miss === true", 3000)
+    await pg.keyboard.press("n"); await until(pg, "piou.ride.es.learn.length === 1", 3000)
+    await done(ctx, pg)
+    ctx, pg = await page(b, {"mode": "neutre", "study": "geo", "deck": "capitales", "gThink": 12, "gShow": 10}, PHONE)
+    await until(pg, "piou.ride.gs && piou.ride.gs.cur", 15000)
+    await ev(pg, "piou.ride.paused = false")
+    await pg.keyboard.press("n"); await pg.wait_for_timeout(300); await pg.keyboard.press("n")
+    await until(pg, "piou.ride.gs.learn.length >= 1 || piou.ride.gs.n >= 1", 5000)
+    await done(ctx, pg)
+    ctx, pg = await page(b, {}, PHONE, demo=False, start=False)
+    await ev(pg, "document.querySelector('#dGear').open = true"); await pg.keyboard.press("x")
+    check('raté' in await ev(pg, "document.querySelector('#keyTest').textContent"), 'test de télécommande')
+    await done(ctx, pg)
+
 async def main(only):
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
