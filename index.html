@@ -165,7 +165,8 @@ small.n{font-size:13px;color:var(--mute)}
       <small class="n">Un point de grammaire par séance à l’échauffement, puis une phrase en français : dis-la en anglais, la bonne version s’affiche et se fait entendre, répète-la. Pendant la réponse, « − » la marque à revoir. Silence pendant les efforts durs, mini-monologue une récup longue sur deux. Programmes conseillés : « Anglais : vagues douces » et « Anglais : tempo + parole ».</small></div>
     <div class="row poemRow"><span class="lab">Tes poèmes</span><p class="msg" id="poemSum"></p><div id="poemList" class="plist"></div><small class="n">Touche un poème pour l’apprendre ensuite. Les révisions passent toujours en premier.</small></div></div></details>
     <details class="acc" id="dPilot"><summary><span>Pilotage et cibles</span><span class="sv" id="svPilot"></span></summary><div class="accb"><div class="row" id="ctrlRow"><span class="lab">Pilotage</span><div class="seg" data-k="ctrl"><button data-v="pow">Watts, résistance libre</button><button data-v="cad">Cadence, ERG</button><button data-v="hr">Cardio</button></div>
-      <small class="n" id="ctrlHelp"></small></div><div class="row"><span class="lab">Largeur des cibles (portes, couloirs)</span><div class="seg" data-k="tolw"><button data-v="etroite">Étroite</button><button data-v="normale">Normale</button><button data-v="large">Large</button></div></div><div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div><div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><button id="btnTest" class="ghost">Faire le test FTP (~20 min)</button></div>
+      <small class="n" id="ctrlHelp"></small></div>
+      <div class="row"><span class="lab">Hors jeu (Neutre, Balade, calme du Mixte)</span><div class="seg" data-k="ergCalm"><button data-v="true">ERG : le Kickr tient les watts</button><button data-v="false">Résistance libre et vitesses</button></div><small class="n">Avec le pilotage « Watts », l’ERG tient la puissance cible tout seul hors des jeux : tu n’as qu’à pédaler, idéal pour apprendre. + / − règlent alors l’intensité au lieu des vitesses.</small></div><div class="row"><span class="lab">Largeur des cibles (portes, couloirs)</span><div class="seg" data-k="tolw"><button data-v="etroite">Étroite</button><button data-v="normale">Normale</button><button data-v="large">Large</button></div></div><div class="row gameRow"><span class="lab">Vitesse de défilement</span><div class="seg" data-k="speed"><button data-v="calme">Tranquille</button><button data-v="rapide">Rapide</button><button data-v="turbo">Turbo</button></div></div><div class="row"><label for="ftp">Ta FTP (watts)</label><div class="conn"><input id="ftp" type="number" min="80" max="500" step="5" inputmode="numeric"><button id="btnTest" class="ghost">Faire le test FTP (~20 min)</button></div>
       <small class="n">Le test : 5 min d’échauffement puis des paliers d’1 min qui montent de 6 % en ERG, jusqu’à ce que tu ne tiennes plus. FTP = 75 % de ta meilleure minute.</small></div><div class="row"><label for="hrmax">Ta FC max (pour le pilotage cardio)</label><div class="conn"><input id="hrmax" type="number" min="140" max="220" step="1" inputmode="numeric"><small class="n">Le cardio réagit avec 20 à 40 s de retard : idéal pour Endurance et Tempo.</small></div></div></div></details>
     <details class="acc" id="dOpts"><summary><span>Ambiance et options de jeu</span><span class="sv" id="svOpts"></span></summary><div class="accb"><div class="row"><span class="lab">Qualité de la balade 3D</span><div class="seg" data-k="q3d"><button data-v="fluide">Fluide</button><button data-v="belle">Belle (ombres)</button></div><small class="n">« Belle » ajoute les ombres et lisse les contours : superbe sur ordinateur, plus gourmand sur téléphone.</small></div>
     <div class="row"><span class="lab">Ambiance</span><div class="seg" data-k="amb"><button data-v="normale">Normale</button><button data-v="douce">Douce</button><button data-v="nuit">Nuit (muet)</button></div>
@@ -241,14 +242,14 @@ small.n{font-size:13px;color:var(--mute)}
   #ride.study .dval{font-size:clamp(80px,12vw,170px)}
 }
 @media (max-width:899px),(max-aspect-ratio:4/3){
-  #ride.study .poem{top:146px;max-height:40vh;padding:10px 14px 12px}
+  #ride.study .poem{top:146px;max-height:40vh;max-height:40dvh;padding:10px 14px 12px}
   #ride.study .poem .pl{font-size:18px;line-height:1.25}
   #ride.study .phead b{font-size:17px}#ride.study .plab{margin:4px 0;font-size:14px}
   #ride.study .gmap{height:clamp(110px,17vh,170px)}#ride.study .geo .gq{font-size:21px}#ride.study .ga{font-size:22px;margin-top:6px}
-  #ride.study #dash{padding-top:calc(40vh + 156px);padding-bottom:140px;gap:6px}
+  #ride.study #dash{padding-top:calc(40vh + 156px);padding-top:calc(40dvh + 156px);padding-bottom:110px;gap:6px}
   #ride.study #dash.withpoem .dmain{visibility:visible}
   #ride.study .dval{font-size:clamp(54px,15vw,84px)}#ride.study #dblk{display:none}#ride.study .dside{margin-top:6px!important}
-  #ride.study #dprof{height:56px}
+  #ride.study #dprof{display:none}
 }
 .geo .gq{margin:2px 0 8px;font-family:Fredoka,sans-serif;font-size:clamp(22px,3.2vw,30px);font-weight:600;line-height:1.15}
 .gmap{height:clamp(170px,30vh,300px);border-radius:12px;background:#0b2246;overflow:hidden}.gmap svg{width:100%;height:100%;display:block;transition:none}
@@ -282,6 +283,9 @@ small.n{font-size:13px;color:var(--mute)}
 .cd{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:min(34vw,200px);font-weight:700;color:var(--honey);text-shadow:0 6px 30px #000c;pointer-events:none}
 .over{position:absolute;inset:0;background:#0b1030d9;backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
 .over .box{width:min(460px,100%);display:grid;gap:12px;text-align:center}
+.studyx{display:none;position:absolute;z-index:6;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#ffffff1f;border:0;color:var(--ink)}#ride.study .studyx{display:block;top:154px;right:calc(4vw + 8px)}#ride.study .phead{padding-right:44px}
+@media (max-width:899px) and (max-height:700px){#ride.study .poem{max-height:34vh;max-height:34dvh}#ride.study #dash{padding-top:calc(34vh + 150px);padding-top:calc(34dvh + 150px)}#ride.study .dval{font-size:52px}#ride.study .dtgt{display:none}#ride.study .gmap{height:84px}#ride.study #dash .gauge{display:none}#ride.study #dash{align-content:end}}
+@media (min-width:900px) and (min-aspect-ratio:4/3){#ride.study .studyx{top:194px;right:calc(max(3vw,12px) + 10px)}}
 .pmode{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center;font-size:14px;color:var(--mute)}.pmode span{grid-column:1/-1}.pmode button{padding:0 6px;font-size:14px}.pmode button[aria-pressed=true]{background:var(--honey);color:#2a1b05}
 #hMode{font-size:13px;white-space:nowrap}
 .over h2{font-size:clamp(36px,8vw,52px)}
@@ -312,6 +316,7 @@ small.n{font-size:13px;color:var(--mute)}
   </div>
   <div class="hud"><div class="blk" id="hblk">–</div><div><div class="clock" id="hclock">0:00</div><div style="text-align:right"><button class="chip" id="hchip"><i class="dot" id="rdot"></i><span id="rstat">–</span></button></div><div style="text-align:right;margin-top:6px"><button class="chip" id="hMode" title="Changer de mode (touche M)"><span id="hModeT">Jeu</span> ⇄</button></div></div></div>
   <div id="poem" class="poem hide"></div>
+  <button id="studyX" class="studyx" title="Arrêter l’apprentissage (touche L)" aria-label="Arrêter l’apprentissage">✕</button>
   <div id="enBox" class="poem geo en hide"><div class="phead" id="eh"></div><p class="plab" id="elab"></p><p class="gq" id="eq"></p><p class="ga" id="ea"></p><small class="etip" id="etip"></small><div class="pbar"><i></i></div></div>
   <div id="geoBox" class="poem geo hide"><div class="phead" id="gh"></div><p class="plab" id="glab"></p><p class="gq" id="gq"></p><div class="gmap" id="gmap"></div><p class="ga" id="ga"></p><div class="pbar"><i></i></div></div>
   <div id="bgauge" class="bgauge hide"><i id="bband"></i><b id="bmark"></b></div>
@@ -329,6 +334,7 @@ small.n{font-size:13px;color:var(--mute)}
     <h2 id="pTitle">Pause</h2><p id="pTxt"></p>
     <button class="primary big" id="pGo">Reprendre</button>
     <div class="two"><button class="big" id="pSub">−2 min 30</button><button class="big" id="pAdd">+5 min</button></div>
+    <button class="ghost" id="pStudy">Arrêter l’apprentissage</button>
     <div class="pmode" id="pMode"><span>Continuer en</span><button data-v="jeu">Jeu</button><button data-v="neutre">Neutre</button><button data-v="balade">Balade 3D</button><button data-v="mixte">Mixte</button></div>
     <button class="ghost" id="pConn">Reconnecter le Kickr</button>
     <button class="ghost" id="pEnd">Terminer la séance</button>
@@ -354,6 +360,7 @@ small.n{font-size:13px;color:var(--mute)}
     <div class="two"><button id="eZ2">Zone 2 tranquille</button><button id="eGame">Nouveau jeu</button></div><small class="n" id="eMoreMsg"></small></div>
   <button class="primary hide" id="eFtp">Enregistrer ma FTP</button>
   <button id="eFit">Exporter la séance (.fit) pour Garmin</button>
+  <button id="eSum" class="ghost">Copier le résumé détaillé (à coller dans une discussion)</button>
   <small class="n">Garmin Connect : sur connect.garmin.com (version ordinateur), icône nuage → « Importer des données ». Strava et intervals.icu acceptent aussi le .fit.</small>
   <button class="primary" id="eAgain">Une autre !</button><button class="ghost" id="eHome">Accueil</button>
 </div></section>

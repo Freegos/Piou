@@ -174,13 +174,14 @@ function paintPause() {
   $('#pause').classList.toggle('hide', !on);
   $('#bPause').textContent = 'Pause';
   if (!on) return;
+  $('#pStudy').classList.toggle('hide', !studyWanted() || r.test); $('#pStudy').textContent = r.studyOff ? 'Reprendre l’apprentissage' : 'Arrêter l’apprentissage';
   const txt = { auto: 'Tu as arrêté de pédaler. Reprends quand tu veux : le jeu repart tout seul dès que tu pédales.', ble: 'Connexion perdue avec le Kickr. Je réessaie toutes les 2 secondes…', back: 'Kickr reconnecté ! Pédale ou appuie sur Reprendre.', cache: 'L’écran a été quitté, la séance t’attend.', reload: 'Séance retrouvée. Reconnecte le Kickr (ou la démo) puis reprends.' }[r.pauseWhy] || 'Prends ton temps, rien ne bouge. La résistance est relâchée.';
   $('#pTitle').textContent = r.pauseWhy === 'ble' ? 'Connexion perdue' : 'Pause';
   $('#pTxt').textContent = `${txt} Reste ${mmss(r.total - r.t)}.`;
   $('#pConn').classList.toggle('hide', sim.on || ble.status === 'ok');
 }
 function paintCd() { const e = $('#cd'), on = ride && ride.cd > 0 && !ride.paused; e.classList.toggle('hide', !on); if (on) e.textContent = Math.ceil(ride.cd); }
-function paintGear() { if (!ride) return; $('#gTxt').innerHTML = ride.ctrl === 'pow' ? '<span class="lg">Vit. </span>' + ride.gear : '<span class="lg">Int. </span>' + Math.round((ride.adj || 1) * 100) + '%'; }
+function paintGear() { if (!ride) return; $('#gTxt').innerHTML = ride.ctrl === 'pow' && !calmErg(ride) ? '<span class="lg">Vit. </span>' + ride.gear : '<span class="lg">Int. </span>' + Math.round((ride.adj || 1) * 100) + '%'; }
 function shift(d) { if (!ride) return; ride.gear = clamp(ride.gear + d, 1, 12); prefs.gear = ride.gear; savePrefs(); paintGear(); applyResistance(); beep(d > 0 ? 760 : 520, .05); }
 
 document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
@@ -194,6 +195,7 @@ $('#btnHR').addEventListener('click', () => connectHR(false));
 $('#btnHRall').addEventListener('click', () => { hrm.dev = null; connectHR(true); });
 $('#eFtp').addEventListener('click', () => { if (!last || !last.ftpNew) return; prefs.ftp = last.ftpNew; savePrefs(); $('#eFtp').textContent = 'FTP enregistrée ✓'; $('#eFtp').disabled = true; });
 $('#eFit').addEventListener('click', () => { if (last) downloadFit(last); });
+$('#eSum').addEventListener('click', async () => { if (!last) return; const t = rideSummary(last); try { await navigator.clipboard.writeText(t); $('#eSum').textContent = 'Résumé copié ✓ : colle-le dans la discussion'; } catch { prompt('Copie ce résumé :', t); } });
 $('#ftp').addEventListener('change', e => { prefs.ftp = clamp(Math.round(+e.target.value || 200), 80, 500); e.target.value = prefs.ftp; savePrefs(); });
 $('#btnConn').addEventListener('click', () => { if (ble.status !== 'ok') connect(); });
 $('#btnDemo').addEventListener('click', () => { sim.on = true; paintStatus(); say('Mode démo : règle ton « effort » avec le curseur ou les flèches ↑ ↓.'); });
@@ -208,6 +210,8 @@ $('#bSub').addEventListener('click', () => cutTime(150));
 $('#pGo').addEventListener('click', resume);
 $('#pConn').addEventListener('click', connect);
 const nextMode = r => r.base === 'mixte' ? (r.mode === 'jeu' ? r.calm : 'jeu') : MODE_ORDER[(MODE_ORDER.indexOf(r.mode) + 1) % 3];
+$('#studyX').addEventListener('click', () => setStudy(false));
+$('#pStudy').addEventListener('click', () => setStudy(!!(ride && ride.studyOff)));
 $('#hMode').addEventListener('click', () => { if (ride) setRideMode(nextMode(ride), 'chip'); });
 $('#pMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRideMode(b.dataset.v); });
 $('#hchip').addEventListener('click', () => { if (!sim.on && ble.status !== 'ok') connect(); });
@@ -260,7 +264,7 @@ function moveFocus(d) {
 }
 function harder(d) {
   if (!ride) return;
-  if (ride.ctrl === 'pow') return shift(d);
+  if (ride.ctrl === 'pow' && !calmErg(ride)) return shift(d); // en ERG, + / − règlent l'intensité
   ride.adj = clamp(Math.round(((ride.adj || 1) + d * .05) * 100) / 100, .7, 1.3);
   paintGear(); applyResistance(); toast('Intensité ' + Math.round(ride.adj * 100) + ' %'); beep(d > 0 ? 760 : 520, .05);
 }
@@ -290,6 +294,7 @@ document.addEventListener('keydown', e => {
   keyTestShow(e);
   const sk = !e.ctrlKey && !e.metaKey && !e.altKey && STUDY_KEYS[e.key]; if (sk && riding() && !e.repeat) { e.preventDefault(); studyKey(sk); return; }
   const b = keyBtn(e); if (b) { e.preventDefault(); rDown(b); return; }
+  if (screen === 'ride' && ride && !ride.done && (e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); setStudy(!!ride.studyOff); return; }
   if (screen === 'ride' && ride && !ride.done && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); setRideMode(nextMode(ride), 'chip'); return; }
   if (screen === 'ride' && ride && !ride.done && (e.key === ' ' || e.key === 'b' || e.key === '.' || (e.key === 'Enter' && riding()))) { e.preventDefault(); ride.paused ? resume() : pause('manuel'); }
 });

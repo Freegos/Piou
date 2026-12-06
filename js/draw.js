@@ -3,15 +3,17 @@ const effects = { parts: [], flash: 0, shake: 0 };
 function step(dt) {
   const d = cur(), r = ride, G = r.G || 4;
   const raw = r.ctrl === 'pow' ? d.p / r.ftp : r.ctrl === 'hr' ? d.hr : d.c;
-  r.val = r.val == null ? raw : r.val + (raw - r.val) * (1 - Math.exp(-dt / 0.7));
-  r.pw = d.p; r.cad = d.c; r.hr = d.hr;
+  // lissage : la puissance instantanée du home trainer saute à chaque coup de pédale ; plus doux hors jeu (≈ 3 s comme Zwift)
+  const tau = r.mode === 'jeu' ? 0.7 : 2;
+  r.val = r.val == null ? raw : r.val + (raw - r.val) * (1 - Math.exp(-dt / tau));
+  r.pw = r.pw == null ? d.p : r.pw + (d.p - r.pw) * (1 - Math.exp(-dt / (tau * .8))); r.cad = d.c; r.hr = d.hr;
   poemStep(r, dt, !r.test && targetAt(r.t).f >= .95); geoStep(r, dt, !r.test && targetAt(r.t).f >= .95); enStep(r, dt, !r.test && targetAt(r.t).f >= .95);
   const moving = d.p >= 15 || d.c >= 20;
   if (!r.paused && r.cd <= 0) { r.still = moving ? 0 : (r.still || 0) + dt; if (r.still > 4) { if (r.test && r.t > 300) return finish(false); pause('auto'); } }
   if (r.paused && (r.pauseWhy === 'auto' || r.pauseWhy === 'back')) { r.moveFor = moving ? (r.moveFor || 0) + dt : 0; if (r.moveFor > 1.5 && (sim.on || ble.status === 'ok')) resume(); }
   if (r.paused) return;
   if (r.cd > 0) { const before = Math.ceil(r.cd); r.cd -= dt; const now = Math.ceil(r.cd); if (now !== before && now > 0) beep(660, .1); if (r.cd <= 0) beep(990, .2); paintCd(); return; }
-  if (r.ctrl === 'cad') {
+  if (r.ctrl === 'cad' || calmErg(r)) {
     if (!r.ergRel && moving && d.c < 45) { r.low = (r.low || 0) + dt; if (r.low > 3) { r.ergRel = true; toast('ERG relâché : remonte la cadence'); applyResistance(); } } else r.low = 0;
     if (r.ergRel && d.c > 60) { r.ergRel = false; toast('ERG réactivé'); applyResistance(); }
   }

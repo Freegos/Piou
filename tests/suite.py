@@ -240,6 +240,22 @@ async def touches_apprentissage(b):
     check('raté' in await ev(pg, "document.querySelector('#keyTest').textContent"), 'test de télécommande')
     await done(ctx, pg)
 
+@test
+async def stabilite_et_pause_apprentissage(b):
+    ctx, pg = await page(b, {"mode": "neutre", "study": "geo", "deck": "pays", "dur": 20}, PHONE)
+    check(await ev(pg, "calmErg(piou.ride) && document.querySelector('#gTxt').textContent.includes('%')"), 'ERG hors jeu : + / − règlent l’intensité')
+    await until(pg, "piou.ride.gs && piou.ride.gs.cur", 15000)
+    await pg.click("#studyX"); await pg.wait_for_timeout(300)
+    check(await ev(pg, "piou.ride.geo === null && piou.ride.studyOff === true && document.querySelector('#geoBox').classList.contains('hide')"), 'apprentissage arrêté')
+    await pg.keyboard.press("l"); await pg.wait_for_timeout(300)
+    check(await ev(pg, "!!piou.ride.geo && !piou.ride.studyOff"), 'apprentissage repris (touche L)')
+    await ev(pg, "piou.ride.t = 400"); await pg.wait_for_timeout(1500)
+    txt = await ev(pg, "rideSummary(piou.ride)")
+    check('écart-type' in txt and 'Échauffement' in txt, 'résumé détaillé')
+    await ev(pg, "piou.setRideMode('jeu')"); await pg.wait_for_timeout(300)
+    check(await ev(pg, "!calmErg(piou.ride) && document.querySelector('#gTxt').textContent.includes('Vit')"), 'en jeu : vitesses virtuelles')
+    await done(ctx, pg)
+
 async def main(only):
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):

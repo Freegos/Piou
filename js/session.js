@@ -77,6 +77,9 @@ function targetAt(t) {
   if (ride.ctrl === 'hr') return { s, i, f, v: Math.round((ride.hrmax || 185) * clamp(.5 + .38 * f, .55, .95)), tol: 6 * tw };
   return { s, i, f, v: s.cad, tol: (s.cad >= 100 ? 9 : 7) * tw };
 }
+/* ERG au calme : en Neutre, Balade (et pendant le calme du Mixte), le Kickr tient les watts tout seul. */
+const calmErg = r => !!r && r.ctrl === 'pow' && !r.test && r.mode !== 'jeu' && prefs.ergCalm !== false;
+const ergOn = r => !r.ergRel && (r.ctrl === 'cad' || r.test || calmErg(r));
 const zoneCol = f => f < .6 ? '#5ec8e5' : f < .76 ? '#8ea2ff' : f < .9 ? '#ffc94d' : f < 1.05 ? '#ff8a4c' : '#ff5f8a';
 
 /* ---------- Séance en cours ---------- */
@@ -108,6 +111,14 @@ function newRide(snap, opt = {}) {
   applyRideView(); paintGear(); lock(); paintPause(); applyResistance(true);
 }
 const MODE_ORDER = ['jeu', 'neutre', 'balade'];
+/* Arrêter ou reprendre l'apprentissage en pleine séance (bouton ✕ du panneau, menu pause, touche L). */
+const studyWanted = () => prefs.study && prefs.study !== 'none';
+function setStudy(on) {
+  const r = ride; if (!r || r.test) return;
+  if (!on) { r.studyOff = true; r.wasPoem = r.poem || r.wasPoem; r.wasGeo = r.geo || r.wasGeo; r.wasEn = r.en || r.wasEn; r.poem = false; r.geo = null; r.en = false; paintPoem(null); paintGeo(null); paintEn(null); toast('Apprentissage arrêté · le reprendre : menu pause ou touche L'); }
+  else { r.studyOff = false; if (r.mode !== 'jeu') { r.poem = r.wasPoem ?? prefs.study === 'poem'; r.geo = r.wasGeo ?? (prefs.study === 'geo' ? prefs.deck : null); r.en = r.wasEn ?? prefs.study === 'en'; if (r.geo && !deckOf(r.geo).user) loadGeo().catch(() => {}); } toast('Apprentissage repris'); }
+  paintPause(); saveSnap();
+}
 /* Ce que chaque mode montre pendant la séance (le Mixte alterne entre « jeu » et une vue calme). */
 const liveCell = (v, u) => `<span>${v}<small>${u}</small></span>`;
 const VIEWS = {
@@ -122,6 +133,7 @@ function applyRideView() {
   $('#hMode').classList.toggle('hide', !!ride.test); $('#hModeT').textContent = (ride.base === 'mixte' ? 'Mixte · ' : '') + MODE_N[m];
   document.querySelectorAll('#pMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (ride.base === 'mixte' ? 'mixte' : m))));
   for (const [k, W] of Object.entries(VIEWS)) if (k !== m && W.stop) W.stop();
+  paintGear();
   if (V.start) V.start();
 }
 /* Changer de mode en pleine séance : le programme, le chrono et les stats continuent. */
@@ -133,8 +145,10 @@ function setRideMode(m, how = 'pause') {
   if (m === r.mode || !MODE_ORDER.includes(m)) { applyRideView(); return; }
   if (m === 'jeu') { r.wasPoem = r.poem; r.wasGeo = r.geo; r.wasEn = r.en; r.poem = false; r.geo = null; r.en = false; paintPoem(null); paintGeo(null); paintEn(null); if (r.ctrl === 'cad') { r.ctrl = 'pow'; paintGear(); } }
   else if (r.mode === 'jeu') {
+    if (!r.studyOff) {
     r.poem = r.wasPoem ?? prefs.study === 'poem'; r.geo = r.wasGeo ?? (prefs.study === 'geo' ? prefs.deck : null); r.en = r.wasEn ?? prefs.study === 'en';
     if (r.geo && !deckOf(r.geo).user) loadGeo().catch(() => { ride && (ride.geoErr = true); });
+    }
   }
   if (r.mode === 'jeu' || m === 'jeu') r.modified = true; // pas de record ni de fantôme sur une partie interrompue
   r.mode = m; r.modes = [...new Set([...(r.modes || []), m])];

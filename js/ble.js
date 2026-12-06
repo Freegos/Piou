@@ -119,7 +119,7 @@ function applyResistance(force) {
   let key, bytes;
   const simBytes = pct => { const g = Math.round(pct * 100); return [0x11, 0, 0, g & 255, (g >> 8) & 255, 40, 51]; };
   if (!ride || ride.paused || ride.done) { key = 'rest'; bytes = simBytes(-2); }
-  else if ((ride.ctrl === 'cad' || ride.test) && !ride.ergRel) { const w = Math.round(targetAt(ride.t).f * ride.ftp / 5) * 5; key = 'e' + w; bytes = [0x05, w & 255, (w >> 8) & 255]; }
+  else if (ergOn(ride)) { const w = Math.round(targetAt(ride.t).f * ride.ftp / 5) * 5; key = 'e' + w; bytes = [0x05, w & 255, (w >> 8) & 255]; }
   else { let g = gearGrade(ride.gear); if (ride.mode === 'jeu' && gameAt(ride) === 'col') g += colGrade(targetAt(ride.t).f); if (ride.mode === 'balade' && W3 && W3.on) g += clamp(gradeAt((ride.dist || 0) + 10), -4, 8) * .6; if (ride.ev && ride.ev.k === 'vent') g -= 1.5; g = Math.round(g * 2) / 2; key = 'g' + g; bytes = simBytes(g); }
   if (key !== ble.lastKey || force) { ble.lastKey = key; write(bytes); }
 }

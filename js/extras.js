@@ -89,6 +89,22 @@ function fitFile(r) {
   f.set(out, 14); const fc = crc(f, 14 + L); f[14 + L] = fc & 255; f[15 + L] = fc >> 8;
   return f;
 }
+/* Résumé texte d'une séance, bloc par bloc : pour comprendre ce qui a coincé (stabilité, cadence, cible). */
+function rideSummary(r) {
+  const sm = r.samples || [], ftp = r.ftp || prefs.ftp, avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+  const sd = a => { if (a.length < 2) return 0; const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.round(Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length)); };
+  const L = [`Piou · ${new Date(r.started || Date.now()).toLocaleString('fr-FR')} · ${Math.round(r.t / 60)} min · mode ${r.base || r.mode} · programme ${progName(r.prog)} · pilotage ${r.ctrl}${calmErg({ ...r, mode: 'neutre' }) ? ' (ERG hors jeu)' : ''} · FTP ${ftp} W · tolérance ${r.tolw} · vitesse ${r.gear}`,
+    `Moyennes : ${avg(sm.map(x => x[0]))} W · ${avg(sm.map(x => x[1]))} rpm · ${avg(sm.map(x => x[2]).filter(Boolean)) || '–'} bpm · temps dans la cible ${Math.round((r.st && r.st.inz || 0) / Math.max(1, r.t) * 100)} %`,
+    'Bloc | cible W | moyenne W | écart-type W (stabilité) | cadence | dans la cible'];
+  for (const s of r.segs) {
+    const a = Math.floor(s.t0), b = Math.min(sm.length, Math.floor(s.t0 + s.dur)); if (b <= a) continue;
+    const part = sm.slice(a, b), p = part.map(x => x[0]), lo = Math.round(Math.min(s.p0, s.p1) * ftp), hi = Math.round(Math.max(s.p0, s.p1) * ftp);
+    const tol = (Math.max(s.p0, s.p1) >= 1 ? .12 : .08) * (TOLW[r.tolw] || 1) * ftp, mid = (s.p0 + s.p1) / 2 * ftp;
+    L.push(`${s.name} (${Math.round(s.dur / 60 * 10) / 10} min) | ${lo === hi ? lo : lo + '–' + hi} | ${avg(p)} | ${sd(p)} | ${avg(part.map(x => x[1]))} | ${Math.round(p.filter(v => Math.abs(v - mid) <= tol).length / p.length * 100)} %`);
+  }
+  if (r.st && r.st.pauses) L.push(`Pauses : ${r.st.pauses}`);
+  return L.join('\n');
+}
 function downloadFit(r) {
   try {
     const d = new Date(r.started), p2 = v => String(v).padStart(2, '0');
